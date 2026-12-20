@@ -657,6 +657,11 @@
     margin:6px 0 4px; color:var(--gold); word-break:break-all;}
   .online-status{min-height:1.6em; margin:10px 2px 0; font-weight:800; font-size:14px; line-height:1.6;}
   .online-status.error{color:var(--bad);}
+  .game-version{text-align:right; margin:8px 4px 0; font-size:11.5px;
+    font-weight:800; letter-spacing:.04em; color:#cdbb93;}
+  .online-version{text-align:right; margin:2px 4px 0; font-size:11.5px;
+    font-weight:800; letter-spacing:.04em; color:var(--sub);}
+  .online-version .version-diff{color:var(--bad);}
   .online-banner{display:flex; align-items:center; gap:10px; margin:0 2px 10px; padding:10px 12px;
     background:var(--panel); border:2px solid #4ade80; border-radius:14px;
     font-size:13px; font-weight:800; line-height:1.55;}
@@ -4911,6 +4916,7 @@
       <button class="btn matchup-open" data-act="matchup-open" data-from="select">デッキ相性表<small>Muse最強＋最終環境Tier14デッキの総当たり勝率</small></button>
       <button class="btn dex-open" data-act="dex-open">カード図鑑<small>構築可能1040種＋進化形態・トークン専用を一覧表示</small></button>
     </div>
+    <p class="game-version" id="gameVersion">エーテルリンク v1.0.1</p>
     <div class="pwa-guide" id="pwaGuide" hidden>
       <img id="pwaGuideIcon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" width="52" height="52" />
       <div class="pwa-text">
@@ -15560,6 +15566,8 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var GAME_VERSION = "1.0.1"; /* bump on every release; shown on the select
+   screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
 var ONLINE_RECONNECT_MS = 3000;      /* guest auto-reconnect interval */
@@ -15590,7 +15598,7 @@ function onlineNewSession(){
     joinTimer:null, ackTimer:null, surrenderArmUntil:0,
     lastSeen:0, hostAttempts:0,
     sessionId:"", guestToken:"", guestTokenHash:"", guestJoined:false,
-    authed:false, pendingConn:null, pendingTimer:null, pendingSince:0,
+    authed:false, pendingConns:[], foeVersion:"",
     busySince:0, lastConnectAt:0,
     reconnecting:false, disconnectedAt:0, reconnectTimer:null,
     reconnectAttempts:0, waitTimer:null, iceTimer:null,
@@ -16495,7 +16503,15 @@ function onlineRenderLobby(){
       + '<button class="btn primary" data-act="online-menu">もう一度試す</button>'
       + '<button class="btn" data-act="online-back">能力者選択へ戻る</button></div>';
   }
-  screen.innerHTML = '<div class="online-scroll">' + body + '</div>';
+  var versionLine = '<p class="online-version">エーテルリンク v'
+    + GAME_VERSION
+    + (ONLINE.foeVersion && ONLINE.foeVersion !== GAME_VERSION
+      ? ' ／ <span class="version-diff">相手は v' + esc(ONLINE.foeVersion)
+        + '（バージョンが違います。両者ともページを再読み込みしてください）</span>'
+      : "")
+    + '</p>';
+  screen.innerHTML = '<div class="online-scroll">' + body + versionLine
+    + '</div>';
 }
 function onlineSetStatus(status, error){
   if(!ONLINE) return;
@@ -16648,18 +16664,42 @@ function onlineSendTo(conn, obj){
   });
   return true;
 }
+function onlineCleanVersion(gv){
+  return (typeof gv === "string" && /^[0-9A-Za-z.\-]{1,16}$/.test(gv))
+    ? gv : "";
+}
+function onlineIsPending(conn){
+  return !!(ONLINE && ONLINE.pendingConns
+    && ONLINE.pendingConns.indexOf(conn) >= 0);
+}
+function onlineDropPending(conn){
+  if(!ONLINE || !ONLINE.pendingConns) return;
+  var i = ONLINE.pendingConns.indexOf(conn);
+  if(i >= 0) ONLINE.pendingConns.splice(i, 1);
+  if(conn && conn._pendingTimer){
+    clearTimeout(conn._pendingTimer);
+    conn._pendingTimer = null;
+  }
+}
+function onlineClosePendingsExcept(keep){
+  if(!ONLINE || !ONLINE.pendingConns) return;
+  ONLINE.pendingConns.slice().forEach(function(c){
+    if(c !== keep){
+      onlineDropPending(c);
+      try{ c.close(); }catch(e){}
+    }
+  });
+}
 function onlineTeardownTransport(sendBye){
   if(!ONLINE) return;
   clearInterval(ONLINE.pingTimer);
   clearTimeout(ONLINE.joinTimer);
   clearTimeout(ONLINE.ackTimer);
-  clearTimeout(ONLINE.pendingTimer);
   clearTimeout(ONLINE.iceTimer);
   if(sendBye && ONLINE.authed) onlineSend({t:"bye"});
-  try{ if(ONLINE.pendingConn) ONLINE.pendingConn.close(); }catch(e){}
+  onlineClosePendingsExcept(null);
   try{ if(ONLINE.conn) ONLINE.conn.close(); }catch(e){}
   try{ if(ONLINE.peer) ONLINE.peer.destroy(); }catch(e){}
-  ONLINE.pendingConn = null;
   ONLINE.conn = null;
   ONLINE.peer = null;
   ONLINE.peerOpen = false;
@@ -16703,10 +16743,18 @@ function onlineStartHeartbeat(){
   clearInterval(ONLINE.pingTimer);
   ONLINE.lastSeen = Date.now();
   ONLINE.pingTimer = setInterval(function(){
-    if(!ONLINE || !ONLINE.connected) return;
+    if(!ONLINE || !ONLINE.connected || !ONLINE.authed) return;
+    /* a connection that still looks open but carries nothing (the
+       other page was reloaded / the network dropped without a close
+       event) is a zombie: no pong for this long means it is dead,
+       so drop it and let the reconnect flow take over */
+    if(!ONLINE.conn || !ONLINE.conn.open
+       || Date.now() - ONLINE.lastSeen > 25000){
+      onlineOnDisconnect();
+      return;
+    }
     onlineSend({t:"ping"});
-    if(Date.now() - ONLINE.lastSeen > 35000) onlineOnDisconnect();
-  }, 10000);
+  }, 5000);
 }
 function onlineScheduleReconnect(delay){
   if(!ONLINE || ONLINE.role !== "guest" || ONLINE.closing || ONLINE.foeLeft)
@@ -16773,15 +16821,14 @@ function onlineWireConn(conn){
   conn._onlineWired = true;
   conn.on("data", function(msg){
     if(!ONLINE) return;
-    if(conn === ONLINE.pendingConn) onlineOnPendingMessage(conn, msg);
+    if(onlineIsPending(conn)) onlineOnPendingMessage(conn, msg);
     else if(conn === ONLINE.conn) onlineOnMessage(msg, conn);
     /* data from replaced / unauthenticated conns is ignored */
   });
   conn.on("close", function(){
     if(!ONLINE) return;
-    if(conn === ONLINE.pendingConn){
-      ONLINE.pendingConn = null;
-      clearTimeout(ONLINE.pendingTimer);
+    if(onlineIsPending(conn)){
+      onlineDropPending(conn);
     } else if(conn === ONLINE.conn){
       if(ONLINE.authed || ONLINE.connected) onlineOnDisconnect();
       else if(ONLINE.role === "guest" && ONLINE.reconnecting){
@@ -16792,7 +16839,8 @@ function onlineWireConn(conn){
   });
   conn.on("error", function(){
     if(!ONLINE) return;
-    if(conn === ONLINE.conn && (ONLINE.authed || ONLINE.connected))
+    if(onlineIsPending(conn)) onlineDropPending(conn);
+    else if(conn === ONLINE.conn && (ONLINE.authed || ONLINE.connected))
       onlineOnDisconnect();
     else if(conn === ONLINE.conn && ONLINE.role === "guest"
             && ONLINE.reconnecting){
@@ -16802,8 +16850,16 @@ function onlineWireConn(conn){
   });
   if(conn.peerConnection && conn.peerConnection.addEventListener){
     conn.peerConnection.addEventListener("iceconnectionstatechange", function(){
-      if(!ONLINE || conn !== ONLINE.conn) return;
+      if(!ONLINE) return;
       var st = conn.peerConnection.iceConnectionState;
+      if(onlineIsPending(conn)){
+        if(st === "failed" || st === "closed"){
+          onlineDropPending(conn);
+          try{ conn.close(); }catch(e){}
+        }
+        return;
+      }
+      if(conn !== ONLINE.conn) return;
       if(st === "connected" || st === "completed"){
         clearTimeout(ONLINE.iceTimer);
         return;
@@ -16835,8 +16891,11 @@ function onlineAfterAuthLobbyUI(){
 }
 function onlinePromoteConn(conn){
   var old = ONLINE.conn;
-  ONLINE.pendingConn = null;
-  clearTimeout(ONLINE.pendingTimer);
+  /* the authenticated connection wins: any older connection that is
+     still open-looking (zombie) and every other unauthenticated
+     pending attempt is closed and replaced by this one */
+  onlineDropPending(conn);
+  onlineClosePendingsExcept(conn);
   ONLINE.conn = conn;
   ONLINE.connected = true;
   ONLINE.authed = true;
@@ -16857,44 +16916,39 @@ function onlinePromoteConn(conn){
 }
 function onlineHostAcceptConn(conn){
   if(!ONLINE || ONLINE.closing){ try{ conn.close(); }catch(e){} return; }
-  if(ONLINE.pendingConn){
-    if(Date.now() - (ONLINE.pendingSince || 0) < 5000){
-      conn.on("open", function(){
-        onlineSendTo(conn, {t:"busy"});
-        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
-      });
-      return;
-    }
-    /* A pending connection that has not authenticated for this long
-       is almost certainly the same guest's previous attempt whose
-       close we have not detected yet (page reload / network drop).
-       Replace it: the new connection still has to authenticate, so
-       this grants nothing to a third party. */
-    var stale = ONLINE.pendingConn;
-    ONLINE.pendingConn = null;
-    clearTimeout(ONLINE.pendingTimer);
-    try{ stale.close(); }catch(e){}
-  }
-  ONLINE.pendingConn = conn;
-  ONLINE.pendingSince = Date.now();
+  /* Never answer "busy". The guest's previous connection (still
+     authenticated and open-looking after a reload, or an earlier
+     unauthenticated attempt whose close we have not detected) must
+     not block a reconnect: keep several unauthenticated pending
+     connections side by side, challenge each of them, and let the
+     first one that proves the session token replace whatever came
+     before it (see onlinePromoteConn). A pending connection cannot
+     touch the match until it authenticates, so this grants nothing
+     to a third party who only knows the room code. */
   onlineWireConn(conn);
-  clearTimeout(ONLINE.pendingTimer);
-  ONLINE.pendingTimer = setTimeout(function(){
-    if(ONLINE && ONLINE.pendingConn === conn){
-      ONLINE.pendingConn = null;
+  if(ONLINE.pendingConns.length >= 6){
+    /* flood guard: evict the oldest unauthenticated attempt */
+    var oldest = ONLINE.pendingConns[0];
+    onlineDropPending(oldest);
+    try{ oldest.close(); }catch(e){}
+  }
+  ONLINE.pendingConns.push(conn);
+  clearTimeout(conn._pendingTimer);
+  conn._pendingTimer = setTimeout(function(){
+    if(ONLINE && onlineIsPending(conn)){
+      onlineDropPending(conn);
       try{ conn.close(); }catch(e){}
     }
   }, 12000);
 }
 function onlineRejectPending(conn, type){
-  onlineSendTo(conn, {t:type});
-  if(ONLINE && ONLINE.pendingConn === conn) ONLINE.pendingConn = null;
-  clearTimeout(ONLINE.pendingTimer);
+  onlineSendTo(conn, {t:type, gv:GAME_VERSION});
+  onlineDropPending(conn);
   setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
 }
 function onlineHostWelcomeGuest(conn, guestToken){
   onlinePromoteConn(conn);
-  var welcome = {t:"welcome", v:ONLINE_PROTOCOL_V,
+  var welcome = {t:"welcome", v:ONLINE_PROTOCOL_V, gv:GAME_VERSION,
     sessionId:ONLINE.sessionId, resumed:!guestToken,
     started:!!ONLINE.started, foeReady:!!ONLINE.myConfig,
     foeConfigKnown:!!ONLINE.foeConfig};
@@ -16916,6 +16970,7 @@ function onlineOnPendingMessage(conn, msg){
     return;
   var S = ONLINE;
   if(msg.t === "hello"){
+    conn._gv = onlineCleanVersion(msg.gv);
     if(msg.v !== ONLINE_PROTOCOL_V){
       onlineRejectPending(conn, "version-error");
       return;
@@ -16940,9 +16995,15 @@ function onlineOnPendingMessage(conn, msg){
     conn._issuing = true;
     var guestToken = onlineRandomToken(24);
     onlineHash(guestToken).then(function(hash){
-      if(ONLINE !== S || ONLINE.pendingConn !== conn || ONLINE.closing) return;
+      if(ONLINE !== S || !onlineIsPending(conn) || ONLINE.closing) return;
+      if(ONLINE.guestJoined){
+        /* another pending connection joined first */
+        onlineRejectPending(conn, "reject-join");
+        return;
+      }
       ONLINE.guestJoined = true;
       ONLINE.guestTokenHash = hash;
+      ONLINE.foeVersion = conn._gv || "";
       onlineHostWelcomeGuest(conn, guestToken);
     });
     return;
@@ -16957,12 +17018,15 @@ function onlineOnPendingMessage(conn, msg){
     conn._nonce = null;
     onlineHash(ONLINE.guestTokenHash + "." + nonce + "." + ONLINE.sessionId)
       .then(function(expected){
-        if(ONLINE !== S || ONLINE.pendingConn !== conn || ONLINE.closing)
+        if(ONLINE !== S || !onlineIsPending(conn) || ONLINE.closing)
           return;
         if(msg.proof !== expected){
           onlineRejectPending(conn, "auth-failed");
           return;
         }
+        /* token proven: this connection replaces the old one even
+           if the old one still looks open (zombie) */
+        ONLINE.foeVersion = conn._gv || "";
         onlineHostWelcomeGuest(conn, null);
       });
   }
@@ -17024,6 +17088,7 @@ function onlineOnMessage(msg, conn){
         ONLINE.guestToken = msg.guestToken;
       }
       ONLINE.guestJoined = true;
+      ONLINE.foeVersion = onlineCleanVersion(msg.gv);
       ONLINE.foeReady = !!msg.foeReady;
       if(msg.started) ONLINE.started = true;
       onlinePromoteConn(conn);
@@ -17058,11 +17123,9 @@ function onlineOnMessage(msg, conn){
          transient, not "room full": keep the saved session and
          retry. A fresh join retries for a bounded time only. */
       var hasSession = !!(ONLINE.sessionId && ONLINE.guestToken);
-      if(ONLINE.role !== "guest" || ONLINE.authed || ONLINE.closing
-         || ONLINE.foeLeft){
-        onlineGuestFatal("その部屋には既に2人入っています。別のコードを確認してください。");
-        break;
-      }
+      if(ONLINE.role !== "guest" || ONLINE.closing || ONLINE.foeLeft)
+        break; /* stale busy from an attempt we already abandoned */
+      if(ONLINE.authed) break; /* already reconnected via another conn */
       if(!ONLINE.busySince) ONLINE.busySince = Date.now();
       if(!hasSession && Date.now() - ONLINE.busySince > 20000){
         onlineGuestFatal("その部屋には既に2人入っています。別のコードを確認してください。");
@@ -17341,7 +17404,7 @@ function onlineGuestConnect(isReconnectAttempt){
       onlineWireConn(conn);
       conn.on("open", function(){
         if(ONLINE !== S || ONLINE.conn !== conn || ONLINE.closing) return;
-        onlineSendTo(conn, {t:"hello", v:ONLINE_PROTOCOL_V,
+        onlineSendTo(conn, {t:"hello", v:ONLINE_PROTOCOL_V, gv:GAME_VERSION,
           mode:(ONLINE.sessionId && ONLINE.guestToken)
             ? "reconnect" : "join"});
       });
@@ -17558,7 +17621,8 @@ function onlineRandomProbe(S, R, slot, limit, onNone){
     R.probeTimer = setTimeout(finish, ONLINE_RANDOM_PROBE_MS);
     conn.on("open", function(){
       if(done || !onlineRandomValid(S, R)) return;
-      onlineSendTo(conn, {t:"random-hello", v:ONLINE_PROTOCOL_V});
+      onlineSendTo(conn, {t:"random-hello", v:ONLINE_PROTOCOL_V,
+        gv:GAME_VERSION});
     });
     conn.on("data", function(msg){
       if(done || !onlineRandomValid(S, R) || !msg || typeof msg !== "object")
@@ -17664,7 +17728,8 @@ function onlineRandomWaiterConn(S, R, conn){
   if(R.candidateConn){
     /* already talking to a searcher: this match stays 1-on-1 */
     conn.on("open", function(){
-      onlineSendTo(conn, {t:"random-busy", v:ONLINE_PROTOCOL_V});
+      onlineSendTo(conn, {t:"random-busy", v:ONLINE_PROTOCOL_V,
+        gv:GAME_VERSION});
       setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
     });
     return;
@@ -17682,7 +17747,8 @@ function onlineRandomWaiterConn(S, R, conn){
        || !msg || typeof msg !== "object") return;
     if(msg.t !== "random-hello") return;
     if(msg.v !== ONLINE_PROTOCOL_V){
-      onlineSendTo(conn, {t:"random-version-error", v:ONLINE_PROTOCOL_V});
+      onlineSendTo(conn, {t:"random-version-error", v:ONLINE_PROTOCOL_V,
+        gv:GAME_VERSION});
       R.candidateConn = null;
       clearTimeout(R.candidateTimer);
       setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
@@ -17692,7 +17758,8 @@ function onlineRandomWaiterConn(S, R, conn){
     R.matched = true;
     clearTimeout(R.candidateTimer);
     var code = onlineGenCode();
-    onlineSendTo(conn, {t:"random-match", v:ONLINE_PROTOCOL_V, code:code});
+    onlineSendTo(conn, {t:"random-match", v:ONLINE_PROTOCOL_V,
+      gv:GAME_VERSION, code:code});
     /* let the match message flush before the queue peer goes away;
        the guest retries joining the room until the host is up */
     setTimeout(function(){
@@ -17987,6 +18054,10 @@ function onlineHandleAct(act, el){
   }
 }
 onlineInitResume();
+(function(){
+  var el = $("gameVersion");
+  if(el) el.textContent = "エーテルリンク v" + GAME_VERSION;
+})();
 document.addEventListener("keydown", function(ev){
   if(ev.key === "Enter" && ev.target && ev.target.id === "onlineCodeInput"){
     ev.preventDefault();
