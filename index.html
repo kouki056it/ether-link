@@ -15590,7 +15590,8 @@ function onlineNewSession(){
     joinTimer:null, ackTimer:null, surrenderArmUntil:0,
     lastSeen:0, hostAttempts:0,
     sessionId:"", guestToken:"", guestTokenHash:"", guestJoined:false,
-    authed:false, pendingConn:null, pendingTimer:null,
+    authed:false, pendingConn:null, pendingTimer:null, pendingSince:0,
+    busySince:0, lastConnectAt:0,
     reconnecting:false, disconnectedAt:0, reconnectTimer:null,
     reconnectAttempts:0, waitTimer:null, iceTimer:null,
     attemptSeq:0, hostPeerSeq:0, hostResume:false, peerOpen:false,
@@ -16744,9 +16745,14 @@ function onlineOnDisconnect(){
     try{ ONLINE.peer.reconnect(); }catch(e){}
   }
 }
-function onlineForceReconnect(){
+function onlineForceReconnect(auto){
   if(!ONLINE || ONLINE.role !== "guest" || ONLINE.closing || ONLINE.foeLeft)
     return;
+  /* visibility / online events can fire while a reconnect attempt is
+     already in flight; starting another one only makes the host see
+     two pending connections from us and answer "busy" to the newer */
+  if(auto && ONLINE.lastConnectAt
+     && Date.now() - ONLINE.lastConnectAt < 4000) return;
   clearTimeout(ONLINE.reconnectTimer);
   if(ONLINE.connected){
     /* manual retry while nominally connected (stuck ack): drop and
@@ -16837,6 +16843,7 @@ function onlinePromoteConn(conn){
   ONLINE.reconnecting = false;
   ONLINE.disconnectedAt = 0;
   ONLINE.reconnectAttempts = 0;
+  ONLINE.busySince = 0;
   ONLINE.randomJoinUntil = 0;
   clearTimeout(ONLINE.reconnectTimer);
   clearInterval(ONLINE.waitTimer);
@@ -16851,13 +16858,25 @@ function onlinePromoteConn(conn){
 function onlineHostAcceptConn(conn){
   if(!ONLINE || ONLINE.closing){ try{ conn.close(); }catch(e){} return; }
   if(ONLINE.pendingConn){
-    conn.on("open", function(){
-      onlineSendTo(conn, {t:"busy"});
-      setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
-    });
-    return;
+    if(Date.now() - (ONLINE.pendingSince || 0) < 5000){
+      conn.on("open", function(){
+        onlineSendTo(conn, {t:"busy"});
+        setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+      });
+      return;
+    }
+    /* A pending connection that has not authenticated for this long
+       is almost certainly the same guest's previous attempt whose
+       close we have not detected yet (page reload / network drop).
+       Replace it: the new connection still has to authenticate, so
+       this grants nothing to a third party. */
+    var stale = ONLINE.pendingConn;
+    ONLINE.pendingConn = null;
+    clearTimeout(ONLINE.pendingTimer);
+    try{ stale.close(); }catch(e){}
   }
   ONLINE.pendingConn = conn;
+  ONLINE.pendingSince = Date.now();
   onlineWireConn(conn);
   clearTimeout(ONLINE.pendingTimer);
   ONLINE.pendingTimer = setTimeout(function(){
@@ -17032,9 +17051,42 @@ function onlineOnMessage(msg, conn){
     case "version-error":
       onlineGuestFatal("相手とゲームのバージョンが違うため対戦できません。両者ともページを再読み込みしてください。");
       break;
-    case "busy":
-      onlineGuestFatal("その部屋には既に2人入っています。別のコードを確認してください。");
+    case "busy": {
+      /* "busy" only means the host still holds an unauthenticated
+         pending connection -- very often our own previous reconnect
+         attempt, whose close the host has not detected yet. That is
+         transient, not "room full": keep the saved session and
+         retry. A fresh join retries for a bounded time only. */
+      var hasSession = !!(ONLINE.sessionId && ONLINE.guestToken);
+      if(ONLINE.role !== "guest" || ONLINE.authed || ONLINE.closing
+         || ONLINE.foeLeft){
+        onlineGuestFatal("その部屋には既に2人入っています。別のコードを確認してください。");
+        break;
+      }
+      if(!ONLINE.busySince) ONLINE.busySince = Date.now();
+      if(!hasSession && Date.now() - ONLINE.busySince > 20000){
+        onlineGuestFatal("その部屋には既に2人入っています。別のコードを確認してください。");
+        break;
+      }
+      if(hasSession && !ONLINE.disconnectedAt)
+        ONLINE.disconnectedAt = Date.now();
+      ONLINE.status = hasSession ? "再接続しています…" : "接続しています…";
+      ONLINE.lastConnectAt = Date.now(); /* don't let auto events retry at once */
+      onlineTeardownTransport(false);
+      if(!$("onlineScreen").classList.contains("hidden"))
+        onlineRenderLobby();
+      if(hasSession){
+        onlineScheduleReconnect();
+      } else {
+        var busyS = ONLINE;
+        clearTimeout(ONLINE.reconnectTimer);
+        ONLINE.reconnectTimer = setTimeout(function(){
+          if(ONLINE === busyS && !ONLINE.connected && !ONLINE.closing
+             && !ONLINE.foeLeft) onlineGuestConnect(false);
+        }, ONLINE_RECONNECT_MS);
+      }
       break;
+    }
     case "config":
       if(ONLINE.role !== "host" || ONLINE.started) break;
       if(!onlineValidConfig(msg.config)){
@@ -17264,10 +17316,12 @@ function onlineJoinRoom(code){
   ONLINE.started = false;
   ONLINE.reconnecting = false;
   ONLINE.disconnectedAt = 0;
+  ONLINE.busySince = 0;
   onlineGuestConnect(false);
 }
 function onlineGuestConnect(isReconnectAttempt){
   var S = ONLINE;
+  ONLINE.lastConnectAt = Date.now();
   var seq = ++ONLINE.attemptSeq;
   ONLINE.reconnectAttempts = (ONLINE.reconnectAttempts || 0) + 1;
   onlineLoadPeerJs().then(function(Peer){
@@ -17783,7 +17837,7 @@ function onlineInitResume(){
 window.addEventListener("online", function(){
   if(!ONLINE || ONLINE.closing || ONLINE.foeLeft) return;
   if(ONLINE.role === "guest" && ONLINE.reconnecting && !ONLINE.connected)
-    onlineForceReconnect();
+    onlineForceReconnect(true);
   else if(ONLINE.role === "host" && ONLINE.peer && ONLINE.peer.disconnected
           && !ONLINE.peer.destroyed){
     try{ ONLINE.peer.reconnect(); }catch(e){}
@@ -17792,7 +17846,7 @@ window.addEventListener("online", function(){
 document.addEventListener("visibilitychange", function(){
   if(document.hidden || !ONLINE || ONLINE.closing || ONLINE.foeLeft) return;
   if(ONLINE.role === "guest" && ONLINE.reconnecting && !ONLINE.connected)
-    onlineForceReconnect();
+    onlineForceReconnect(true);
   else if(ONLINE.role === "host" && ONLINE.peer && ONLINE.peer.disconnected
           && !ONLINE.peer.destroyed){
     try{ ONLINE.peer.reconnect(); }catch(e){}
