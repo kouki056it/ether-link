@@ -4906,7 +4906,7 @@
     <p class="select-lead" id="selectLead">登録デッキから選ぶか、能力者（全16人）・スキル・デッキを自由に組んで対戦できます。CPUは最終環境Tier表の14デッキから、Tier1多めの比率（Tier1 50%／Tier2 30%／Tier3 20%）で選んで使います。</p>
     <div class="mode-bar">
       <button class="btn primary" data-act="preset-open">登録デッキから選択<small>Muse最強デッキ＋最終環境Tier表14デッキ＋その他10デッキ・<br>能力者とギアと20枚がセット済み</small></button>
-      <button class="btn online-open" data-act="online-open">オンライン対戦<small>部屋コードで友達と1対1対戦</small></button>
+      <button class="btn online-open" data-act="online-open">オンライン対戦<small>ランダムマッチ／部屋コードで1対1対戦</small></button>
       <button class="btn muse-mode" data-act="muse-mode-toggle" aria-pressed="false">Muse最強デッキと対戦<small>CPUがユキノの最強デッキ固定。押してから自分の構成を選択</small></button>
       <button class="btn matchup-open" data-act="matchup-open" data-from="select">デッキ相性表<small>Muse最強＋最終環境Tier14デッキの総当たり勝率</small></button>
       <button class="btn dex-open" data-act="dex-open">カード図鑑<small>構築可能1040種＋進化形態・トークン専用を一覧表示</small></button>
@@ -15537,7 +15537,7 @@ function onViewportResize(){
 window.addEventListener("resize", onViewportResize);
 if(window.visualViewport) window.visualViewport.addEventListener("resize", onViewportResize);
 
-/* ================= online battle (room code, PeerJS / WebRTC) =================
+/* ================= online battle (room code + random match, PeerJS) =================
    Host-authoritative: the host runs the existing engine with
    player=host / cpu=guest. The guest sends action intents; the host
    validates and applies them, then broadcasts a sanitized snapshot
@@ -15565,6 +15565,19 @@ var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
 var ONLINE_RECONNECT_MS = 3000;      /* guest auto-reconnect interval */
 var ONLINE_FORFEIT_MS = 2 * 60 * 1000; /* wait before forfeit choice */
 var ONLINE_RESUME_MAX_MS = 24 * 60 * 60 * 1000; /* older saves are discarded */
+/* Random match: searchers probe a row of fixed queue-slot peer ids on
+   the public PeerJS broker. A waiting player holds the lowest free
+   slot; a searcher who finds one is handed a fresh room code and
+   joins it as guest while the waiter becomes the room host, so the
+   match itself (host authority, secrecy, reconnect session) is
+   exactly the room-code flow. A waiter above slot 0 periodically
+   re-probes the lower slots, which resolves two players who start
+   searching at the same moment and both end up waiting. */
+var ONLINE_RANDOM_PREFIX = "ether-link-queue-";
+var ONLINE_RANDOM_SLOTS = 8;
+var ONLINE_RANDOM_TIMEOUT_MS = 60 * 1000; /* then offer retry / keep waiting */
+var ONLINE_RANDOM_PROBE_MS = 3500;  /* wait for one slot to answer */
+var ONLINE_RANDOM_REPROBE_MS = 4000; /* waiter re-checks lower slots */
 var peerJsPromise = null;
 var onlineSavedResume = null; /* saved session offered at startup / in the menu */
 
@@ -15580,7 +15593,8 @@ function onlineNewSession(){
     authed:false, pendingConn:null, pendingTimer:null,
     reconnecting:false, disconnectedAt:0, reconnectTimer:null,
     reconnectAttempts:0, waitTimer:null, iceTimer:null,
-    attemptSeq:0, hostPeerSeq:0, hostResume:false, peerOpen:false };
+    attemptSeq:0, hostPeerSeq:0, hostResume:false, peerOpen:false,
+    random:null, randomMatch:false, randomJoinUntil:0 };
 }
 function onlineFlipSide(side){ return side === "player" ? "cpu" : side === "cpu" ? "player" : side; }
 function onlineFlipLog(msg){
@@ -15746,6 +15760,7 @@ function onlineSaveSession(){
     data.guestToken = ONLINE.guestToken;
   }
   try{ onlineStorage("set", JSON.stringify(data)); }catch(e){}
+  onlineSavedResume = null; /* the live session is the saved one now */
 }
 function onlineLoadSaved(){
   var raw = onlineStorage("get");
@@ -16382,12 +16397,13 @@ function onlineRenderLobby(){
       : "";
     body = resumeCard
       + '<div class="online-card"><h2>オンライン対戦</h2>'
-      + '<p>部屋コードを共有して、友達と1対1で対戦できます。'
-      + '部屋を作る側がコードを発行し、入る側がコードを入力します。'
+      + '<p>ランダムマッチでは、相手を自動で探して1対1で対戦できます。'
+      + '友達とは部屋コードを共有して対戦できます（作る側がコードを発行し、入る側が入力）。'
       + '接続後、両者が能力者・ギアスキル・デッキを選んで確定すると対戦が始まります。'
-      + '通信が切れても同じ部屋コードで自動再接続し、対戦を続けられます。</p>'
+      + '通信が切れても自動再接続し、対戦を続けられます。</p>'
       + '<div class="online-actions">'
-      + '<button class="btn primary" data-act="online-host">部屋を作る<small>6文字の部屋コードを発行します</small></button>'
+      + '<button class="btn primary" data-act="online-random">ランダムマッチ<small>相手を自動で探して対戦します</small></button>'
+      + '<button class="btn" data-act="online-host">部屋を作る<small>6文字の部屋コードを発行します</small></button>'
       + '<div class="online-join-row">'
       + '<input class="online-code-input" id="onlineCodeInput" type="text" '
       + 'inputmode="text" autocomplete="off" autocapitalize="characters" '
@@ -16395,6 +16411,24 @@ function onlineRenderLobby(){
       + '<button class="btn" data-act="online-join">部屋に入る</button></div>'
       + '</div>' + status + '</div>'
       + '<div class="online-actions"><button class="btn" data-act="online-back">能力者選択へ戻る</button></div>';
+  } else if(ONLINE.ui === "random-searching"){
+    body = '<div class="online-card"><h2>ランダムマッチ</h2>'
+      + '<p>相手を探しています…</p>'
+      + '<p class="online-status" id="onlineRandomElapsed" aria-live="off">'
+      + esc(onlineRandomElapsedText()) + '</p>'
+      + '<p>相手が見つかると自動で接続し、能力者・ギアスキル・デッキの選択へ進みます。</p>'
+      + status + '</div>'
+      + '<div class="online-actions"><button class="btn" data-act="online-cancel">キャンセル</button></div>';
+  } else if(ONLINE.ui === "random-timeout"){
+    body = '<div class="online-card"><h2>相手が見つかりません</h2>'
+      + '<p>1分ほど探しましたが、まだ相手が見つかりません。'
+      + 'このまま待つことも、探し直すこともできます。'
+      + '相手が見つかれば自動で接続します。</p>'
+      + status + '</div>'
+      + '<div class="online-actions">'
+      + '<button class="btn primary" data-act="online-random-keep">このまま待つ</button>'
+      + '<button class="btn" data-act="online-random-retry">再検索する</button>'
+      + '<button class="btn" data-act="online-cancel">メニューへ戻る</button></div>';
   } else if(ONLINE.ui === "loading"){
     body = '<div class="online-card"><h2>オンライン対戦</h2>'
       + '<p>接続を準備しています…</p>' + status + '</div>'
@@ -16410,7 +16444,9 @@ function onlineRenderLobby(){
       + '<div class="online-actions"><button class="btn" data-act="online-cancel">部屋を閉じる</button></div>';
   } else if(ONLINE.ui === "joining"){
     body = '<div class="online-card"><h2>部屋に入っています</h2>'
-      + '<p>コード「'+esc(ONLINE.code)+'」の部屋へ接続しています…</p>'
+      + '<p>' + (ONLINE.randomMatch
+          ? '相手が見つかりました。接続しています…'
+          : 'コード「'+esc(ONLINE.code)+'」の部屋へ接続しています…') + '</p>'
       + status + '</div>'
       + '<div class="online-actions"><button class="btn" data-act="online-cancel">キャンセル</button></div>';
   } else if(ONLINE.ui === "connected"){
@@ -16631,6 +16667,8 @@ function onlineTeardownTransport(sendBye){
 }
 function onlineDestroyPeer(sendBye){
   if(!ONLINE) return;
+  onlineRandomCleanup();
+  ONLINE.randomJoinUntil = 0;
   ONLINE.closing = true;
   ONLINE.reconnecting = false;
   ONLINE.attemptSeq++;
@@ -16799,6 +16837,7 @@ function onlinePromoteConn(conn){
   ONLINE.reconnecting = false;
   ONLINE.disconnectedAt = 0;
   ONLINE.reconnectAttempts = 0;
+  ONLINE.randomJoinUntil = 0;
   clearTimeout(ONLINE.reconnectTimer);
   clearInterval(ONLINE.waitTimer);
   clearTimeout(ONLINE.joinTimer);
@@ -17088,6 +17127,7 @@ function onlineOnMessage(msg, conn){
 }
 function onlineCreateRoom(){
   if(!ONLINE) return;
+  ONLINE.randomMatch = false;
   ONLINE.role = "host";
   ONLINE.hostResume = false;
   ONLINE.hostAttempts = 0;
@@ -17130,6 +17170,10 @@ function onlineHostStart(){
       } else if(ONLINE.guestJoined){
         onlineAfterAuthLobbyUI();
         if(!ONLINE.connected) onlineShowDisconnectOverlay();
+      } else if(ONLINE.randomMatch){
+        /* the matched guest is on its way; no code to share */
+        ONLINE.status = "相手が見つかりました。接続しています…";
+        onlineShowLobby("loading");
       } else {
         onlineShowLobby("hosting");
       }
@@ -17208,6 +17252,7 @@ function onlineHostStart(){
 }
 function onlineJoinRoom(code){
   if(!ONLINE) return;
+  if(!ONLINE.randomJoinUntil) ONLINE.randomMatch = false;
   ONLINE.role = "guest";
   ONLINE.code = code;
   ONLINE.sessionId = "";
@@ -17255,6 +17300,15 @@ function onlineGuestConnect(isReconnectAttempt){
         onlineScheduleReconnect();
         return;
       }
+      if(ONLINE.randomJoinUntil > Date.now()){
+        /* random match: the host may not have claimed its room id yet */
+        onlineTeardownTransport(false);
+        setTimeout(function(){
+          if(ONLINE === S && !ONLINE.closing && !ONLINE.connected
+             && !ONLINE.foeLeft) onlineGuestConnect(false);
+        }, 900);
+        return;
+      }
       ONLINE.ui = "error";
       onlineSetStatus("", err && err.type === "peer-unavailable"
         ? "そのコードの部屋が見つかりませんでした。コードを確認してください。"
@@ -17279,11 +17333,18 @@ function onlineGuestConnect(isReconnectAttempt){
         onlineScheduleReconnect();
         return;
       }
+      if(ONLINE.randomJoinUntil > Date.now()){
+        onlineTeardownTransport(false);
+        onlineGuestConnect(false);
+        return;
+      }
       ONLINE.ui = "error";
-      onlineSetStatus("", "部屋に接続できませんでした。コードが正しいか、相手が待機中か確認してください。");
+      onlineSetStatus("", ONLINE.randomMatch
+        ? "相手との接続に失敗しました。もう一度ランダムマッチを試してください。"
+        : "部屋に接続できませんでした。コードが正しいか、相手が待機中か確認してください。");
       onlineTeardownTransport(false);
       onlineShowLobby("error");
-    }, isReconnectAttempt ? 9000 : 20000);
+    }, isReconnectAttempt ? 9000 : ONLINE.randomJoinUntil ? 6000 : 20000);
   }).catch(function(){
     if(ONLINE !== S || ONLINE.closing) return;
     if(ONLINE.reconnecting){
@@ -17294,6 +17355,344 @@ function onlineGuestConnect(isReconnectAttempt){
     onlineSetStatus("", "オンライン対戦の読み込みに失敗しました。通信環境を確認してください（CPU対戦はそのまま遊べます）。");
     onlineShowLobby("error");
   });
+}
+/* ---------- random match (queue slots on the PeerJS broker) ---------- */
+function onlineRandomElapsedText(){
+  if(!ONLINE || !ONLINE.random) return "";
+  var sec = Math.max(0, Math.floor((Date.now() - ONLINE.random.startedAt) / 1000));
+  var m = Math.floor(sec / 60), r = sec % 60;
+  return "経過 " + m + "分" + (r < 10 ? "0" : "") + r + "秒";
+}
+function onlineRandomCleanup(){
+  if(!ONLINE || !ONLINE.random) return;
+  var R = ONLINE.random;
+  ONLINE.random = null;
+  clearInterval(R.tickTimer);
+  clearTimeout(R.probeTimer);
+  clearTimeout(R.reprobeTimer);
+  clearTimeout(R.candidateTimer);
+  R.probeFail = null;
+  try{ if(R.candidateConn) R.candidateConn.close(); }catch(e){}
+  try{ if(R.probeConn) R.probeConn.close(); }catch(e){}
+  try{ if(R.queuePeer) R.queuePeer.destroy(); }catch(e){}
+  try{ if(R.probePeer) R.probePeer.destroy(); }catch(e){}
+  R.candidateConn = null;
+  R.probeConn = null;
+  R.queuePeer = null;
+  R.probePeer = null;
+}
+function onlineRandomValid(S, R){
+  return ONLINE === S && ONLINE.random === R && !R.matched && !ONLINE.closing;
+}
+function onlineRandomNoteVersion(S, R){
+  if(!onlineRandomValid(S, R)) return;
+  ONLINE.status = "バージョンの違う相手がいたため、検索を続けています。"
+    + "ページを再読み込みすると最新版になります。";
+  if(ONLINE.ui === "random-searching" || ONLINE.ui === "random-timeout")
+    onlineRenderLobby();
+}
+function onlineRandomStart(){
+  if(!ONLINE) ONLINE = onlineNewSession();
+  onlineRandomCleanup();
+  ONLINE.role = null;
+  ONLINE.code = "";
+  ONLINE.sessionId = "";
+  ONLINE.guestToken = "";
+  ONLINE.guestTokenHash = "";
+  ONLINE.guestJoined = false;
+  ONLINE.myConfig = null;
+  ONLINE.foeConfig = null;
+  ONLINE.foeReady = false;
+  ONLINE.started = false;
+  ONLINE.reconnecting = false;
+  ONLINE.disconnectedAt = 0;
+  ONLINE.foeLeft = false;
+  ONLINE.closing = false;
+  ONLINE.randomMatch = false;
+  ONLINE.randomJoinUntil = 0;
+  ONLINE.status = "";
+  ONLINE.error = "";
+  var S = ONLINE;
+  var R = { phase:"probing", startedAt:Date.now(), timeoutShown:false,
+    matched:false, slot:-1, seq:0, Peer:null,
+    queuePeer:null, probePeer:null, probeConn:null, probeFail:null,
+    candidateConn:null, tickTimer:null, probeTimer:null,
+    reprobeTimer:null, candidateTimer:null };
+  ONLINE.random = R;
+  onlineShowLobby("random-searching");
+  R.tickTimer = setInterval(function(){
+    if(!onlineRandomValid(S, R)){ clearInterval(R.tickTimer); return; }
+    var el = $("onlineRandomElapsed");
+    if(el) el.textContent = onlineRandomElapsedText();
+    if(!R.timeoutShown
+       && Date.now() - R.startedAt >= ONLINE_RANDOM_TIMEOUT_MS
+       && ONLINE.ui === "random-searching"){
+      /* keep searching in the background; a match still connects */
+      R.timeoutShown = true;
+      onlineShowLobby("random-timeout");
+    }
+  }, 500);
+  onlineLoadPeerJs().then(function(Peer){
+    if(!onlineRandomValid(S, R)) return;
+    R.Peer = Peer;
+    onlineRandomProbe(S, R, 0, ONLINE_RANDOM_SLOTS, function(){
+      onlineRandomClaim(S, R, 0);
+    });
+  }).catch(function(){
+    if(!onlineRandomValid(S, R)) return;
+    onlineRandomCleanup();
+    ONLINE.ui = "error";
+    onlineSetStatus("", "オンライン対戦の読み込みに失敗しました。通信環境を確認してください（CPU対戦はそのまま遊べます）。");
+    onlineShowLobby("error");
+  });
+}
+/* Probe queue slots [slot, limit) one at a time for a waiting player.
+   Sequential probing means at most one waiter is disturbed, and the
+   first waiter to answer wins; busy / version-mismatched waiters are
+   skipped. onNone runs when no slot produced a match. */
+function onlineRandomProbe(S, R, slot, limit, onNone){
+  if(!onlineRandomValid(S, R)) return;
+  if(slot >= limit){ onNone(); return; }
+  if(!R.probePeer){
+    var peer = new R.Peer({debug:0});
+    R.probePeer = peer;
+    peer.on("error", function(err){
+      if(!onlineRandomValid(S, R) || R.probePeer !== peer) return;
+      if(err && err.type === "peer-unavailable" && R.probeFail){
+        var fail = R.probeFail;
+        R.probeFail = null;
+        fail();
+        return;
+      }
+      /* broker trouble: drop the probe peer and retry the search */
+      try{ peer.destroy(); }catch(e){}
+      if(R.probePeer === peer) R.probePeer = null;
+      R.probeFail = null;
+      clearTimeout(R.probeTimer);
+      clearTimeout(R.reprobeTimer);
+      R.reprobeTimer = setTimeout(function(){
+        onlineRandomProbe(S, R, 0, R.queuePeer ? R.slot : ONLINE_RANDOM_SLOTS,
+          R.queuePeer
+            ? function(){ onlineRandomScheduleReprobe(S, R); }
+            : function(){ onlineRandomClaim(S, R, 0); });
+      }, 2000);
+    });
+    peer.on("disconnected", function(){
+      if(R.probePeer === peer && !peer.destroyed){
+        try{ peer.reconnect(); }catch(e){}
+      }
+    });
+  }
+  var probePeer = R.probePeer;
+  var begin = function(){
+    if(!onlineRandomValid(S, R) || R.probePeer !== probePeer) return;
+    var seq = ++R.seq;
+    var done = false;
+    var conn = probePeer.connect(ONLINE_RANDOM_PREFIX + slot, {reliable:true});
+    R.probeConn = conn;
+    var finish = function(){
+      if(done || R.seq !== seq || !onlineRandomValid(S, R)) return;
+      done = true;
+      clearTimeout(R.probeTimer);
+      if(R.probeConn === conn) R.probeConn = null;
+      R.probeFail = null;
+      try{ conn.close(); }catch(e){}
+      onlineRandomProbe(S, R, slot + 1, limit, onNone);
+    };
+    R.probeFail = finish;
+    clearTimeout(R.probeTimer);
+    R.probeTimer = setTimeout(finish, ONLINE_RANDOM_PROBE_MS);
+    conn.on("open", function(){
+      if(done || !onlineRandomValid(S, R)) return;
+      onlineSendTo(conn, {t:"random-hello", v:ONLINE_PROTOCOL_V});
+    });
+    conn.on("data", function(msg){
+      if(done || !onlineRandomValid(S, R) || !msg || typeof msg !== "object")
+        return;
+      if(msg.t === "random-match"){
+        if(msg.v !== ONLINE_PROTOCOL_V
+           || typeof msg.code !== "string"
+           || !/^[A-Z0-9]{6}$/.test(msg.code)){
+          onlineRandomNoteVersion(S, R);
+          finish();
+          return;
+        }
+        done = true;
+        clearTimeout(R.probeTimer);
+        R.probeFail = null;
+        onlineRandomMatchedAsGuest(S, R, msg.code);
+      } else if(msg.t === "random-version-error"){
+        onlineRandomNoteVersion(S, R);
+        finish();
+      } else if(msg.t === "random-busy"){
+        finish();
+      }
+    });
+    conn.on("close", finish);
+    conn.on("error", finish);
+  };
+  if(probePeer.open) begin();
+  else probePeer.on("open", begin);
+}
+/* Claim the lowest free queue slot and wait for a searcher. */
+function onlineRandomClaim(S, R, slot){
+  if(!onlineRandomValid(S, R)) return;
+  if(slot >= ONLINE_RANDOM_SLOTS){
+    /* every slot is held by a waiter who did not match us (busy or
+       version mismatch): pause, then probe again */
+    clearTimeout(R.reprobeTimer);
+    R.reprobeTimer = setTimeout(function(){
+      onlineRandomProbe(S, R, 0, ONLINE_RANDOM_SLOTS, function(){
+        onlineRandomClaim(S, R, 0);
+      });
+    }, ONLINE_RANDOM_REPROBE_MS);
+    return;
+  }
+  R.phase = "claiming";
+  var peer = new R.Peer(ONLINE_RANDOM_PREFIX + slot, {debug:0});
+  R.queuePeer = peer;
+  R.slot = slot;
+  peer.on("open", function(){
+    if(!onlineRandomValid(S, R) || R.queuePeer !== peer) return;
+    R.phase = "waiting";
+    if(slot > 0) onlineRandomScheduleReprobe(S, R);
+  });
+  peer.on("connection", function(conn){
+    if(!onlineRandomValid(S, R) || R.queuePeer !== peer){
+      try{ conn.close(); }catch(e){}
+      return;
+    }
+    onlineRandomWaiterConn(S, R, conn);
+  });
+  peer.on("error", function(err){
+    if(!onlineRandomValid(S, R) || R.queuePeer !== peer) return;
+    try{ peer.destroy(); }catch(e){}
+    R.queuePeer = null;
+    clearTimeout(R.reprobeTimer);
+    if(err && err.type === "unavailable-id"){
+      onlineRandomClaim(S, R, slot + 1);
+    } else {
+      R.reprobeTimer = setTimeout(function(){
+        onlineRandomProbe(S, R, 0, ONLINE_RANDOM_SLOTS, function(){
+          onlineRandomClaim(S, R, 0);
+        });
+      }, 2000);
+    }
+  });
+  peer.on("disconnected", function(){
+    if(!onlineRandomValid(S, R) || R.queuePeer !== peer) return;
+    try{ peer.reconnect(); }catch(e){}
+    setTimeout(function(){
+      if(onlineRandomValid(S, R) && R.queuePeer === peer && !peer.open){
+        try{ peer.destroy(); }catch(e){}
+        R.queuePeer = null;
+        onlineRandomProbe(S, R, 0, ONLINE_RANDOM_SLOTS, function(){
+          onlineRandomClaim(S, R, 0);
+        });
+      }
+    }, 8000);
+  });
+}
+/* A waiter above slot 0 re-probes the lower slots: if another waiter
+   is there (e.g. both started searching at the same moment), this
+   side leaves its slot and joins that waiter as guest. */
+function onlineRandomScheduleReprobe(S, R){
+  clearTimeout(R.reprobeTimer);
+  R.reprobeTimer = setTimeout(function(){
+    if(!onlineRandomValid(S, R) || !R.queuePeer) return;
+    onlineRandomProbe(S, R, 0, R.slot, function(){
+      if(onlineRandomValid(S, R) && R.queuePeer)
+        onlineRandomScheduleReprobe(S, R);
+    });
+  }, ONLINE_RANDOM_REPROBE_MS);
+}
+function onlineRandomWaiterConn(S, R, conn){
+  if(R.candidateConn){
+    /* already talking to a searcher: this match stays 1-on-1 */
+    conn.on("open", function(){
+      onlineSendTo(conn, {t:"random-busy", v:ONLINE_PROTOCOL_V});
+      setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+    });
+    return;
+  }
+  R.candidateConn = conn;
+  clearTimeout(R.candidateTimer);
+  R.candidateTimer = setTimeout(function(){
+    if(R.candidateConn === conn && !R.matched){
+      R.candidateConn = null;
+      try{ conn.close(); }catch(e){}
+    }
+  }, 6000);
+  conn.on("data", function(msg){
+    if(!onlineRandomValid(S, R) || R.candidateConn !== conn
+       || !msg || typeof msg !== "object") return;
+    if(msg.t !== "random-hello") return;
+    if(msg.v !== ONLINE_PROTOCOL_V){
+      onlineSendTo(conn, {t:"random-version-error", v:ONLINE_PROTOCOL_V});
+      R.candidateConn = null;
+      clearTimeout(R.candidateTimer);
+      setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+      onlineRandomNoteVersion(S, R);
+      return;
+    }
+    R.matched = true;
+    clearTimeout(R.candidateTimer);
+    var code = onlineGenCode();
+    onlineSendTo(conn, {t:"random-match", v:ONLINE_PROTOCOL_V, code:code});
+    /* let the match message flush before the queue peer goes away;
+       the guest retries joining the room until the host is up */
+    setTimeout(function(){
+      if(ONLINE === S && !ONLINE.closing)
+        onlineRandomMatchedAsHost(S, code);
+    }, 350);
+  });
+  conn.on("close", function(){
+    if(R.candidateConn === conn && !R.matched){
+      R.candidateConn = null;
+      clearTimeout(R.candidateTimer);
+    }
+  });
+}
+function onlineRandomMatchedAsHost(S, code){
+  onlineRandomCleanup();
+  ONLINE.randomMatch = true;
+  ONLINE.role = "host";
+  ONLINE.hostResume = false;
+  ONLINE.hostAttempts = 0;
+  ONLINE.code = code;
+  ONLINE.sessionId = onlineRandomToken(16);
+  ONLINE.guestJoined = false;
+  ONLINE.guestToken = "";
+  ONLINE.guestTokenHash = "";
+  ONLINE.myConfig = null;
+  ONLINE.foeConfig = null;
+  ONLINE.foeReady = false;
+  ONLINE.started = false;
+  ONLINE.status = "相手が見つかりました。接続しています…";
+  ONLINE.error = "";
+  onlineShowLobby("loading");
+  clearTimeout(ONLINE.joinTimer);
+  ONLINE.joinTimer = setTimeout(function(){
+    if(ONLINE !== S || ONLINE.connected || ONLINE.closing
+       || ONLINE.guestJoined) return;
+    onlineDestroyPeer(false);
+    onlineClearSaved();
+    ONLINE.ui = "error";
+    onlineSetStatus("", "相手との接続に失敗しました。もう一度ランダムマッチを試してください。");
+    onlineShowLobby("error");
+  }, 25000);
+  onlineHostStart();
+}
+function onlineRandomMatchedAsGuest(S, R, code){
+  R.matched = true;
+  onlineRandomCleanup();
+  ONLINE.randomMatch = true;
+  /* the host needs a moment to claim its room id: retry the join */
+  ONLINE.randomJoinUntil = Date.now() + 25000;
+  ONLINE.status = "相手が見つかりました。接続しています…";
+  ONLINE.error = "";
+  onlineShowLobby("joining");
+  onlineJoinRoom(code);
 }
 function onlineResumeSaved(saved){
   if(!saved) return;
@@ -17428,6 +17827,7 @@ function onlineHandleAct(act, el){
     if(ONLINE.connected) onlineShowLobby(ONLINE.myConfig ? "waiting" : "connected");
     else if(ONLINE.sessionId && (ONLINE.reconnecting || ONLINE.disconnectedAt))
       onlineShowLobby("reconnecting");
+    else if(ONLINE.random) onlineShowLobby(ONLINE.ui);
     else if(ONLINE.peer) onlineShowLobby(ONLINE.ui);
     else onlineShowLobby("menu");
     return;
@@ -17449,7 +17849,17 @@ function onlineHandleAct(act, el){
     return;
   }
   if(!ONLINE) return;
-  if(act === "online-host"){
+  if(act === "online-random"){
+    onlineRandomStart();
+  } else if(act === "online-random-retry"){
+    onlineRandomStart();
+  } else if(act === "online-random-keep"){
+    if(ONLINE.random){
+      ONLINE.random.startedAt = Date.now();
+      ONLINE.random.timeoutShown = false;
+    }
+    onlineShowLobby("random-searching");
+  } else if(act === "online-host"){
     ONLINE.error = ""; ONLINE.status = "";
     ONLINE.hostAttempts = 0;
     onlineShowLobby("loading");
@@ -17474,15 +17884,18 @@ function onlineHandleAct(act, el){
       onlineSetStatus("コードは「"+ONLINE.code+"」です。");
     }
   } else if(act === "online-cancel"){
+    /* cancelling a random search must not discard a saved room */
+    var hadRoom = !!(ONLINE.sessionId || ONLINE.code);
     onlineDestroyPeer(false);
-    onlineClearSaved();
+    if(hadRoom) onlineClearSaved();
     var keep = onlineNewSession();
     keep.status = "キャンセルしました。";
     ONLINE = keep;
     onlineShowLobby("menu");
   } else if(act === "online-menu"){
+    var hadRoom2 = !!(ONLINE.sessionId || ONLINE.code);
     onlineDestroyPeer(false);
-    onlineClearSaved();
+    if(hadRoom2) onlineClearSaved();
     ONLINE = onlineNewSession();
     onlineShowLobby("menu");
   } else if(act === "online-back"){
