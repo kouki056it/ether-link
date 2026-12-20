@@ -657,6 +657,14 @@
     margin:6px 0 4px; color:var(--gold); word-break:break-all;}
   .online-status{min-height:1.6em; margin:10px 2px 0; font-weight:800; font-size:14px; line-height:1.6;}
   .online-status.error{color:var(--bad);}
+  .online-spinner{width:34px; height:34px; margin:14px auto 4px; border-radius:50%;
+    border:4px solid var(--line); border-top-color:var(--gold);
+    animation:online-spin .9s linear infinite;}
+  .online-overlay-card .online-spinner{margin:6px auto 12px;}
+  @keyframes online-spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){
+    .online-spinner{animation:none;}
+  }
   .game-version{text-align:right; margin:8px 4px 0; font-size:11.5px;
     font-weight:800; letter-spacing:.04em; color:#cdbb93;}
   .online-version{text-align:right; margin:2px 4px 0; font-size:11.5px;
@@ -4897,7 +4905,7 @@
           <li><b>カードプール</b>：スタンダード相当の全230種（クリーチャー190種・マジック40種）と、凰牙の聖戦相当の94種（クリーチャー84種・マジック10種）、パズル＆ドラゴンズ相当の222種（デッキに入れられるクリーチャー205種・マジック17種。進化後の姿71種はデッキには入らず、進化でのみ登場します）、神々の招集者相当の172種（デッキに入れられるクリーチャー167種・マジック5種。進化後の姿2種とトークンマジック1種はデッキには入らず、効果でのみ登場します）、パズル＆ドラゴンズR相当の267種（デッキに入れられるクリーチャー263種・マジック4種。進化後の姿34種とトークンカードはデッキには入らず、進化・効果でのみ登場します。いずれもスキン解放カードは通常版と同一性能のため1種にまとめています）、エクストラパック相当の55種（デッキに入れられるクリーチャー46種・マジック9種。ブタ・変化の幻狐・幻影分身など旧コモンパック専用カードを含み、進化後の姿1種はデッキには入らず進化でのみ登場します）の合計1040種を実装しています。カード名はオリジナルですが、コスト・攻撃力・ライフ・レアリティ・タイプ（スペード／ハート／ダイヤ／クラブと、人型・竜・獣・水棲・精霊・物質・悪魔・死霊）と能力は各パック相当です。能力はカードをタップした詳細パネルに表示されます。デッキ編集画面では、名前・効果文の検索と、種類・パック・属性・タイプ・レアリティの絞り込みをしながら20枚を選べます。スキル条件タイプがデッキに何枚入っているかも表示されます。</li>
           <li><b>能力と状態</b>：サモン時・死亡時・相手リーダーへのダメージ時・ターン終了時などの能力が発動します。<b>挑発</b>は敵の攻撃対象を挑発持ちに限定し（複数いればどれでも攻撃可）、ステルスと同時にかかると挑発は無効になります。<b>速攻</b>はセット後すぐにサモンされ、セット状態に戻されてもすぐサモンし直して再び行動できます。<b>蘇生</b>はセットを経ずサモン状態で場に戻ります。常時効果はすぐ有効になり、サモン時効果も発動し、自分のターンであればそのターンに攻撃できます。蘇生はセットではないため、セットされるたびに発動する効果は発動しません。<b>2回行動</b>は1ターンに2回攻撃でき、行動済みのクリーチャーに付与した場合は次のターンから2回行動できます。<b>ステルス</b>は攻撃・マジック・スキルの単体対象にならず（味方からも対象にできません。ランダム・全体効果は当たります）、攻撃するか1以上のダメージを受けると解除されます。<b>シールド</b>は2以下のダメージを無効化し、3以上のダメージでは壊れてダメージを3軽減します。<b>マジックターゲット</b>持ちがいる場合、敵クリーチャーを対象にできるマジックはそのクリーチャー以外を対象にできません（盤面全体へのマジックは影響を受けません）。<b>キラー</b>は指定タイプのクリーチャーを攻撃した際に追加で固定3ダメージを与えます。<b>反撃</b>は敵クリーチャーの攻撃でダメージを受けて生き残った時、自身の攻撃力で攻撃側に反撃します（シールドで無効化した場合は反撃しません）。<b>貫通</b>は敵クリーチャーを攻撃するたび、相手リーダーにも攻撃力分のダメージを与えます（防御力で軽減されます）。<b>クリーチャーキラー</b>は敵クリーチャーにしか、<b>能力者キラー</b>は相手リーダーにしか攻撃できません。手札から直接セットする能力や、ドローしたカードをそのままセットする能力では、場に同じレジェンダリーがいる場合はセットされません。変身（幻影分身・変化の幻狐・ブタ）は対戦中ずっと続き、手札に戻っても墓地へ行っても変身した姿のままです。<b>ステルス無効</b>はステルス状態の敵クリーチャーも攻撃でき、<b>挑発無効</b>は挑発の影響を受けずに攻撃対象を選べます。<b>剛体</b>はサモンしたターンの終了時までダメージを受けません（即死は防げません）。<b>トークン生成</b>で手札や場に加わるカードは使い切りで、墓地へは行かず消滅します（手札上限9枚を超えて手札に入れず墓地へ送られる場合を除きます）。タイプが変化する<b>スタイル</b>は、相手リーダーへのダメージや撃破・セットをきっかけに進化してタイプが入れ替わります。<b>進化</b>はパズドラ・神々・パズドラR相当のカードの能力で、条件（相手リーダーへのダメージ・敵クリーチャーの撃破・レベル最大など）を満たすと進化後の姿に変化します。進化時は攻撃力・ライフの増減、ダメージ、付与された効果、状態異常が全てリセットされ、コストやレアリティも進化後のものになります。状態異常無効でも進化は止まりません。進化したカードは手札に戻っても墓地へ行っても進化後の姿のままで、そのままセットすることもできます。2回行動を付与されたクリーチャーが1回目の攻撃で進化した場合、そのターンはもう攻撃できません。</li>
           <li><b>状態異常</b>：<b>毒</b>は持ち主のターン開始時にライフが1、2、4、8…と倍々に減ります。<b>麻痺</b>は持ち主のターン終了時まで攻撃できませんが、スキル条件のアイコンや未攻撃MP回復は通常通りです。<b>石化</b>は持ち主のターン終了時まで攻撃できず、攻撃・マジック・スキルの単体対象にもならず、ダメージや効果も無効化され（ランダム移動と状態異常無効の付与だけは受けます）、スキル条件のアイコンにも数えず、未攻撃MP回復も発生しません。石化したクリーチャーの上に重ねてレベルアップすることはできます。毒は麻痺・石化で上書きされると消え、麻痺は毒で上書きされると消えます。<b>状態異常無効</b>は即死・麻痺・変化・石化・毒を無効化し（セット中も有効）、付与されると毒と石化が解除されます。手札に戻す効果は防げません。<b>変化</b>（ブタ化）はその対戦中ずっと続き、手札に戻っても墓地へ行ってもブタのままです。<b>強制サモン</b>とダメージで倒された場合、サモン時効果は発動せず死亡時効果だけが発動します。<b>トークン</b>は手札に戻すと手札に入りますが、破壊・使用で墓地へは行かず消滅します（手札が上限9枚のときに手札へ戻る場合は、墓地へ送られます）。破壊されたクリーチャーと使用したマジックは墓地へ行き、蘇生・消滅の対象になります。手札に戻ったクリーチャーはレベル1に戻ります。</li>
-          <li><b>オンライン対戦</b>：能力者選択画面の「オンライン対戦」から部屋を作ると6文字の部屋コードが発行されます。友達が同じページで「オンライン対戦」→コードを入力すると接続でき、両者が能力者・ギアスキル・デッキ（登録デッキ／編集デッキ）を確定すると対戦が始まります。相手の手札・山札の順番・セット中カードの中身（コスト以外）は相手に送られず、透視が有効な間だけ見えます。対戦中は中央の「降参」ボタン（2回タップで確定）で降参でき、決着後は同じ構成での再戦希望か、部屋を閉じるかを選べます。通信が切れた場合は自動で再接続を試み、同じ部屋コードのまま対戦を続けられます。ゲームを再度立ち上げたときに進行中の部屋・対戦が残っていれば、確認を待たずに自動で再接続を開始し、部屋コードを入力し直さずに対戦へ戻れます（再接続中はキャンセルして破棄することもできます。決着・降参・部屋を閉じた後は自動再接続しません）。再接続を待っている間は対戦が止まり、2分待っても戻らない場合は相手の降参として終了できます。対戦中の部屋には、同じコードを知っていても第三者は参加できません。</li>
+          <li><b>オンライン対戦</b>：能力者選択画面の「オンライン対戦」から部屋を作ると6文字の部屋コードが発行されます。友達が同じページで「オンライン対戦」→コードを入力すると接続でき、両者が能力者・ギアスキル・デッキ（登録デッキ／編集デッキ）を確定すると対戦が始まります。相手の手札・山札の順番・セット中カードの中身（コスト以外）は相手に送られず、透視が有効な間だけ見えます。対戦中は中央の「降参」ボタン（2回タップで確定）で降参でき、決着後は同じ構成での再戦希望か、部屋を閉じるかを選べます。通信が切れた場合は自動で再接続を試み、同じ部屋コードのまま対戦を続けられます。ゲームを再度立ち上げたときに進行中の部屋・対戦が残っていれば、確認を待たずに自動で再接続を開始し、部屋コードを入力し直さずに対戦へ戻れます（再接続中は表示のみで、自動で試し続けます。決着・降参・部屋を閉じた後は自動再接続しません）。再接続を待っている間は対戦が止まり、2分待っても戻らない場合は相手の降参として終了できます。対戦中の部屋には、同じコードを知っていても第三者は参加できません。</li>
           <li><b>ドラッグ操作</b>：手札のクリーチャーを自分の枠へドラッグ＆ドロップでセット／レベルアップ、攻撃できるクリーチャーを相手クリーチャーや相手リーダーへドロップで攻撃できます。マジックは盤面中央へ（対象が必要なものは対象の上へ）ドロップで発動します。ドロップできない場所で離すと元の位置に戻ります。</li>
         </ul>
       </div>
@@ -4916,7 +4924,7 @@
       <button class="btn matchup-open" data-act="matchup-open" data-from="select">デッキ相性表<small>Muse最強＋最終環境Tier14デッキの総当たり勝率</small></button>
       <button class="btn dex-open" data-act="dex-open">カード図鑑<small>構築可能1040種＋進化形態・トークン専用を一覧表示</small></button>
     </div>
-    <p class="game-version" id="gameVersion">エーテルリンク v1.0.2</p>
+    <p class="game-version" id="gameVersion">エーテルリンク v1.0.3</p>
     <div class="pwa-guide" id="pwaGuide" hidden>
       <img id="pwaGuideIcon" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" width="52" height="52" />
       <div class="pwa-text">
@@ -15566,16 +15574,18 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.0.2"; /* bump on every release; shown on the select
+var GAME_VERSION = "1.0.3"; /* bump on every release; shown on the select
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
 var ONLINE_RECONNECT_MS = 3000;      /* guest auto-reconnect interval */
 var ONLINE_FORFEIT_MS = 2 * 60 * 1000; /* wait before forfeit choice */
 var ONLINE_RESUME_MAX_MS = 24 * 60 * 60 * 1000; /* older saves are discarded */
-var ONLINE_AUTO_STALL_MS = 60 * 1000; /* auto-reconnect this long without
-   success: surface manual retry / discard choices explicitly (the
-   automatic retries keep running in the background either way) */
+/* While automatic reconnection runs, the UI is display-only (spinner
+   + status text, no cancel / discard / manual-retry buttons and no
+   timed choice prompt); the retries keep running underneath. The one
+   exception is the waiting host, who may end the match as the
+   opponent's forfeit after ONLINE_FORFEIT_MS. */
 /* Random match: searchers probe a row of fixed queue-slot peer ids on
    the public PeerJS broker. A waiting player holds the lowest free
    slot; a searcher who finds one is handed a fresh room code and
@@ -15604,7 +15614,7 @@ function onlineNewSession(){
     authed:false, pendingConns:[], foeVersion:"",
     busySince:0, lastConnectAt:0,
     reconnecting:false, disconnectedAt:0, reconnectTimer:null,
-    autoSince:0, autoStalled:false,
+    autoSince:0,
     reconnectAttempts:0, waitTimer:null, iceTimer:null,
     attemptSeq:0, hostPeerSeq:0, hostResume:false, peerOpen:false,
     random:null, randomMatch:false, randomJoinUntil:0 };
@@ -16389,6 +16399,9 @@ function onlineShowLobby(ui){
   onlineRenderLobby();
   window.scrollTo(0,0);
 }
+function onlineSpinnerHtml(){
+  return '<div class="online-spinner" aria-hidden="true"></div>';
+}
 function onlineRenderLobby(){
   var screen = $("onlineScreen");
   if(!screen || screen.classList.contains("hidden") || !ONLINE) return;
@@ -16443,19 +16456,15 @@ function onlineRenderLobby(){
       + '<button class="btn" data-act="online-random-retry">再検索する</button>'
       + '<button class="btn" data-act="online-cancel">メニューへ戻る</button></div>';
   } else if(ONLINE.ui === "loading"){
+    /* automatic reconnection (e.g. host room recovery at launch) is
+       display-only: spinner + status, no buttons at all */
     body = '<div class="online-card"><h2>オンライン対戦</h2>'
+      + (ONLINE.autoSince ? onlineSpinnerHtml() : "")
       + '<p>接続を準備しています…</p>'
-      + (ONLINE.autoStalled
-          ? '<p class="online-status error" role="alert">まだ再接続できていません。'
-            + '自動で試し続けていますが、手動で再試行するか、'
-            + 'キャンセルして破棄することもできます。</p>'
-          : "")
       + status + '</div>'
-      + '<div class="online-actions">'
-      + (ONLINE.autoStalled
-          ? '<button class="btn primary" data-act="online-reconnect-now">今すぐ再接続を試す</button>'
-          : "")
-      + '<button class="btn" data-act="online-cancel">キャンセル</button></div>';
+      + (ONLINE.autoSince ? ""
+          : '<div class="online-actions">'
+            + '<button class="btn" data-act="online-cancel">キャンセル</button></div>');
   } else if(ONLINE.ui === "hosting"){
     body = '<div class="online-card"><h2>部屋コード</h2>'
       + '<p>友達にこのコードを伝えてください。友達が同じページで'
@@ -16503,24 +16512,19 @@ function onlineRenderLobby(){
             + "相手の再接続を待っています。その間、対戦は止まっています。"
           : "再接続しています…（部屋コード: "+esc(ONLINE.code)+"）"
             + "相手が戻るまで自動で試し続けます。その間、対戦は止まっています。")
-      + '</p>'
-      + (ONLINE.autoStalled
-          ? '<p class="online-status error" role="alert">まだ再接続できていません。'
-            + '自動で試し続けていますが、手動で再試行するか、'
-            + 'キャンセルして破棄することもできます。</p>'
-          : "")
+      + '</p>' + onlineSpinnerHtml()
       + (ONLINE.disconnectedAt
           ? '<p class="online-status" id="onlineWaitElapsed">'
             + esc(onlineWaitElapsedText()) + '</p>'
           : "")
       + status + '</div>'
-      + '<div class="online-actions">'
-      + '<button class="btn primary" data-act="online-reconnect-now">今すぐ再接続を試す</button>'
-      + (ONLINE.started && ONLINE.disconnectedAt
+      /* display-only while reconnecting; the waiting host alone keeps
+         the forfeit choice once the wait reaches ONLINE_FORFEIT_MS */
+      + (ONLINE.role === "host" && ONLINE.started && ONLINE.disconnectedAt
           && Date.now() - ONLINE.disconnectedAt >= ONLINE_FORFEIT_MS
-          ? '<button class="btn" data-act="online-forfeit-win">相手の降参として終了する</button>'
-          : "")
-      + '<button class="btn" data-act="online-close-room">キャンセル（破棄して戻る）</button></div>';
+          ? '<div class="online-actions">'
+            + '<button class="btn" data-act="online-forfeit-win">相手の降参として終了する</button></div>'
+          : "");
   } else if(ONLINE.ui === "error"){
     body = '<div class="online-card"><h2>オンライン対戦</h2>' + status + '</div>'
       + '<div class="online-actions">'
@@ -16549,7 +16553,9 @@ function onlineShowOverlay(title, message, opts){
   opts = opts || {};
   var ov = $("onlineOverlay");
   ov.innerHTML = '<div class="online-overlay-card" role="alertdialog" aria-label="'+esc(title)+'">'
-    + '<h2>'+esc(title)+'</h2><p>'+esc(message)+'</p>'
+    + '<h2>'+esc(title)+'</h2>'
+    + (opts.spinner ? onlineSpinnerHtml() : "")
+    + '<p>'+esc(message)+'</p>' 
     + (opts.elapsed ? '<p class="online-wait-elapsed" id="onlineWaitElapsed">'
         + esc(opts.elapsed) + '</p>' : "")
     + (opts.reconnect
@@ -16559,9 +16565,10 @@ function onlineShowOverlay(title, message, opts){
           + '" data-act="online-overlay-close">このまま待つ</button>' : "")
     + (opts.forfeit
         ? '<button class="btn" data-act="online-forfeit-win">相手の降参として終了する</button>' : "")
-    + '<button class="btn'+(opts.keepWaiting || opts.reconnect ? "" : " primary")
-    + '" data-act="online-close-room">'
-    + esc(opts.closeLabel || "部屋を閉じて戻る") + '</button>'
+    + (opts.hideClose ? ""
+        : '<button class="btn'+(opts.keepWaiting || opts.reconnect ? "" : " primary")
+          + '" data-act="online-close-room">'
+          + esc(opts.closeLabel || "部屋を閉じて戻る") + '</button>')
     + '</div>';
   ov.classList.remove("hidden");
 }
@@ -16570,7 +16577,8 @@ function onlineWaitElapsedText(){
   var sec = Math.max(0, Math.floor((Date.now() - ONLINE.disconnectedAt) / 1000));
   var m = Math.floor(sec / 60), r = sec % 60;
   return "切断から " + m + "分" + (r < 10 ? "0" : "") + r + "秒"
-    + (ONLINE.started && G && !G.winner && sec * 1000 < ONLINE_FORFEIT_MS
+    + (ONLINE.role === "host" && ONLINE.started && G && !G.winner
+        && sec * 1000 < ONLINE_FORFEIT_MS
         ? "（2分待っても戻らなければ、相手の降参として終了できます）" : "");
 }
 function onlineShowDisconnectOverlay(){
@@ -16579,26 +16587,20 @@ function onlineShowDisconnectOverlay(){
     && ONLINE.disconnectedAt
     && Date.now() - ONLINE.disconnectedAt >= ONLINE_FORFEIT_MS);
   if(ONLINE.role === "guest"){
+    /* reconnecting side: display only, no buttons however long it takes */
     onlineShowOverlay("接続が切れました",
       "再接続しています…（部屋コード: " + ONLINE.code + "）"
-      + (ONLINE.autoStalled
-          ? "まだ再接続できていません。自動で試し続けていますが、"
-            + "手動で再試行するか、キャンセルして破棄することもできます。"
-          : "相手が戻るまで自動で試し続けます。")
-      + "その間、対戦は止まっています。",
-      {reconnect:true, forfeit:canForfeit, elapsed:onlineWaitElapsedText(),
-       closeLabel:"キャンセル（破棄して戻る）"});
+      + "相手が戻るまで自動で試し続けます。その間、対戦は止まっています。",
+      {spinner:true, hideClose:true, elapsed:onlineWaitElapsedText()});
   } else {
+    /* waiting side: display only, except the forfeit choice after
+       ONLINE_FORFEIT_MS */
     onlineShowOverlay("相手の接続が切れました",
       "相手の再接続を待っています…（部屋コード: " + ONLINE.code + "）"
-      + (ONLINE.autoStalled
-          ? "まだ相手が戻っていません。待ち続けていますが、"
-            + "部屋の復旧を手動で試し直すか、キャンセルして破棄することもできます。"
-          : "相手が同じ部屋へ自動で再接続すると対戦を続けられます。")
+      + "相手が同じ部屋へ自動で再接続すると対戦を続けられます。"
       + "その間、対戦は止まっています。",
-      {reconnect:!!ONLINE.autoStalled, forfeit:canForfeit,
-       elapsed:onlineWaitElapsedText(),
-       closeLabel:"キャンセル（破棄して戻る）"});
+      {spinner:true, hideClose:true, forfeit:canForfeit,
+       elapsed:onlineWaitElapsedText()});
   }
 }
 function onlineStartWaitTimer(){
@@ -16611,16 +16613,11 @@ function onlineStartWaitTimer(){
     }
     var el = $("onlineWaitElapsed");
     if(el) el.textContent = onlineWaitElapsedText();
-    /* auto-reconnect has not succeeded for a while: switch the visible
-       UI to the stalled variant offering manual retry / discard, while
-       the automatic retries keep running underneath */
-    if(!ONLINE.autoStalled && ONLINE.autoSince
-       && Date.now() - ONLINE.autoSince >= ONLINE_AUTO_STALL_MS){
-      ONLINE.autoStalled = true;
-      onlineRefreshReconnectUI();
-    }
-    /* reveal the forfeit choice once the wait is long enough */
-    if(ONLINE.started && ONLINE.disconnectedAt
+    /* no timed choice prompt while reconnecting: the display stays
+       as-is however long the automatic retries take */
+    /* reveal the waiting host's forfeit choice once the wait is long
+       enough (the reconnecting guest never gets a button) */
+    if(ONLINE.role === "host" && ONLINE.started && ONLINE.disconnectedAt
        && Date.now() - ONLINE.disconnectedAt >= ONLINE_FORFEIT_MS
        && !document.querySelector('[data-act="online-forfeit-win"]')){
       if(!$("onlineOverlay").classList.contains("hidden"))
@@ -16809,16 +16806,14 @@ function onlineStartHeartbeat(){
 }
 /* Automatic reconnection runs from launch (saved session) and from
    any mid-match drop, with no button press needed. autoSince marks
-   when the current automatic attempt sequence began; after
-   ONLINE_AUTO_STALL_MS the UI additionally offers manual retry /
-   discard so the screen never sits frozen without a choice. */
+   when the current automatic attempt sequence began; while it runs
+   the reconnecting UI is display-only (spinner + status). */
 function onlineBeginAutoReconnect(){
   if(ONLINE && !ONLINE.autoSince) ONLINE.autoSince = Date.now();
 }
 function onlineEndAutoReconnect(){
   if(!ONLINE) return;
   ONLINE.autoSince = 0;
-  ONLINE.autoStalled = false;
 }
 function onlineRefreshReconnectUI(){
   if(!ONLINE) return;
@@ -16872,7 +16867,6 @@ function onlineForceReconnect(auto){
        the guest's automatic reconnect): reclaim the same room code */
     if(auto || ONLINE.connected) return;
     ONLINE.autoSince = Date.now();
-    ONLINE.autoStalled = false;
     onlineTeardownTransport(false);
     onlineRefreshReconnectUI();
     onlineHostStart();
@@ -16880,10 +16874,9 @@ function onlineForceReconnect(auto){
   }
   if(ONLINE.role !== "guest") return;
   if(!auto){
-    /* a manual retry restarts the stall clock; automatic triggers
-       (online / visibility) keep it so the stalled choices appear */
+    /* a manual retry restarts the auto-reconnect clock; automatic
+       triggers (online / visibility) keep the original start */
     ONLINE.autoSince = Date.now();
-    ONLINE.autoStalled = false;
     onlineRefreshReconnectUI();
   }
   /* visibility / online events can fire while a reconnect attempt is
@@ -17975,10 +17968,9 @@ function onlineResumeSaved(saved){
 /* On launch, a saved online session (lobby or battle) reconnects
    automatically: no confirmation and no room code to type again.
    The resume path shows 「再接続しています…（部屋コード: XXXXXX）」
-   (host: room recovery + waiting for the opponent) with a
-   キャンセル（破棄して戻る）choice, and after ONLINE_AUTO_STALL_MS
-   without success it additionally surfaces manual retry / discard
-   while the automatic retries keep running. No save, a finished
+   (host: room recovery + waiting for the opponent) as a display-only
+   spinner screen with no buttons while the automatic retries run.
+   No save, a finished
    match, or a save older than 24h (all rejected by onlineLoadSaved)
    leaves the normal first screen untouched. */
 function onlineInitResume(){
