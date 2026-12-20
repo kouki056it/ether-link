@@ -20,7 +20,8 @@
   };
   window.__etherIcons = icons;
   try{
-    var startUrl = window.location.href.split("#")[0];
+    /* start_url/id are omitted: they default to this page's URL,
+       which is what home-screen launch should open. */
     var manifest = {
       name: "エーテルリンク ― 星刻の召喚士たち ―",
       short_name: "エーテルリンク",
@@ -31,8 +32,6 @@
       orientation: "portrait",
       background_color: "#081630",
       theme_color: "#0d1120",
-      start_url: startUrl,
-      id: startUrl,
       icons: [
         { src: icons.icon192, sizes: "192x192", type: "image/png", purpose: "any" },
         { src: icons.icon512, sizes: "512x512", type: "image/png", purpose: "any" },
@@ -675,6 +674,7 @@
   .online-overlay-card p{color:var(--sub); font-weight:700; font-size:14px; line-height:1.7; margin:0 0 8px;}
   .online-overlay-card .btn{display:block; width:100%; margin-top:10px; padding:12px;}
   #resultOnlineStatus{color:var(--gold); font-weight:800;}
+  .online-overlay-card .online-wait-elapsed{color:var(--gold); font-size:13px;}
 
   /* ================= one-screen layout =================
      The whole game (leader select and battle) fits the visible
@@ -4890,7 +4890,7 @@
           <li><b>カードプール</b>：スタンダード相当の全230種（クリーチャー190種・マジック40種）と、凰牙の聖戦相当の94種（クリーチャー84種・マジック10種）、パズル＆ドラゴンズ相当の222種（デッキに入れられるクリーチャー205種・マジック17種。進化後の姿71種はデッキには入らず、進化でのみ登場します）、神々の招集者相当の172種（デッキに入れられるクリーチャー167種・マジック5種。進化後の姿2種とトークンマジック1種はデッキには入らず、効果でのみ登場します）、パズル＆ドラゴンズR相当の267種（デッキに入れられるクリーチャー263種・マジック4種。進化後の姿34種とトークンカードはデッキには入らず、進化・効果でのみ登場します。いずれもスキン解放カードは通常版と同一性能のため1種にまとめています）、エクストラパック相当の55種（デッキに入れられるクリーチャー46種・マジック9種。ブタ・変化の幻狐・幻影分身など旧コモンパック専用カードを含み、進化後の姿1種はデッキには入らず進化でのみ登場します）の合計1040種を実装しています。カード名はオリジナルですが、コスト・攻撃力・ライフ・レアリティ・タイプ（スペード／ハート／ダイヤ／クラブと、人型・竜・獣・水棲・精霊・物質・悪魔・死霊）と能力は各パック相当です。能力はカードをタップした詳細パネルに表示されます。デッキ編集画面では、名前・効果文の検索と、種類・パック・属性・タイプ・レアリティの絞り込みをしながら20枚を選べます。スキル条件タイプがデッキに何枚入っているかも表示されます。</li>
           <li><b>能力と状態</b>：サモン時・死亡時・相手リーダーへのダメージ時・ターン終了時などの能力が発動します。<b>挑発</b>は敵の攻撃対象を挑発持ちに限定し（複数いればどれでも攻撃可）、ステルスと同時にかかると挑発は無効になります。<b>速攻</b>はセット後すぐにサモンされ、セット状態に戻されてもすぐサモンし直して再び行動できます。<b>蘇生</b>はセットを経ずサモン状態で場に戻ります。常時効果はすぐ有効になり、サモン時効果も発動し、自分のターンであればそのターンに攻撃できます。蘇生はセットではないため、セットされるたびに発動する効果は発動しません。<b>2回行動</b>は1ターンに2回攻撃でき、行動済みのクリーチャーに付与した場合は次のターンから2回行動できます。<b>ステルス</b>は攻撃・マジック・スキルの単体対象にならず（味方からも対象にできません。ランダム・全体効果は当たります）、攻撃するか1以上のダメージを受けると解除されます。<b>シールド</b>は2以下のダメージを無効化し、3以上のダメージでは壊れてダメージを3軽減します。<b>マジックターゲット</b>持ちがいる場合、敵クリーチャーを対象にできるマジックはそのクリーチャー以外を対象にできません（盤面全体へのマジックは影響を受けません）。<b>キラー</b>は指定タイプのクリーチャーを攻撃した際に追加で固定3ダメージを与えます。<b>反撃</b>は敵クリーチャーの攻撃でダメージを受けて生き残った時、自身の攻撃力で攻撃側に反撃します（シールドで無効化した場合は反撃しません）。<b>貫通</b>は敵クリーチャーを攻撃するたび、相手リーダーにも攻撃力分のダメージを与えます（防御力で軽減されます）。<b>クリーチャーキラー</b>は敵クリーチャーにしか、<b>能力者キラー</b>は相手リーダーにしか攻撃できません。手札から直接セットする能力や、ドローしたカードをそのままセットする能力では、場に同じレジェンダリーがいる場合はセットされません。変身（幻影分身・変化の幻狐・ブタ）は対戦中ずっと続き、手札に戻っても墓地へ行っても変身した姿のままです。<b>ステルス無効</b>はステルス状態の敵クリーチャーも攻撃でき、<b>挑発無効</b>は挑発の影響を受けずに攻撃対象を選べます。<b>剛体</b>はサモンしたターンの終了時までダメージを受けません（即死は防げません）。<b>トークン生成</b>で手札や場に加わるカードは使い切りで、墓地へは行かず消滅します（手札上限9枚を超えて手札に入れず墓地へ送られる場合を除きます）。タイプが変化する<b>スタイル</b>は、相手リーダーへのダメージや撃破・セットをきっかけに進化してタイプが入れ替わります。<b>進化</b>はパズドラ・神々・パズドラR相当のカードの能力で、条件（相手リーダーへのダメージ・敵クリーチャーの撃破・レベル最大など）を満たすと進化後の姿に変化します。進化時は攻撃力・ライフの増減、ダメージ、付与された効果、状態異常が全てリセットされ、コストやレアリティも進化後のものになります。状態異常無効でも進化は止まりません。進化したカードは手札に戻っても墓地へ行っても進化後の姿のままで、そのままセットすることもできます。2回行動を付与されたクリーチャーが1回目の攻撃で進化した場合、そのターンはもう攻撃できません。</li>
           <li><b>状態異常</b>：<b>毒</b>は持ち主のターン開始時にライフが1、2、4、8…と倍々に減ります。<b>麻痺</b>は持ち主のターン終了時まで攻撃できませんが、スキル条件のアイコンや未攻撃MP回復は通常通りです。<b>石化</b>は持ち主のターン終了時まで攻撃できず、攻撃・マジック・スキルの単体対象にもならず、ダメージや効果も無効化され（ランダム移動と状態異常無効の付与だけは受けます）、スキル条件のアイコンにも数えず、未攻撃MP回復も発生しません。石化したクリーチャーの上に重ねてレベルアップすることはできます。毒は麻痺・石化で上書きされると消え、麻痺は毒で上書きされると消えます。<b>状態異常無効</b>は即死・麻痺・変化・石化・毒を無効化し（セット中も有効）、付与されると毒と石化が解除されます。手札に戻す効果は防げません。<b>変化</b>（ブタ化）はその対戦中ずっと続き、手札に戻っても墓地へ行ってもブタのままです。<b>強制サモン</b>とダメージで倒された場合、サモン時効果は発動せず死亡時効果だけが発動します。<b>トークン</b>は手札に戻すと手札に入りますが、破壊・使用で墓地へは行かず消滅します（手札が上限9枚のときに手札へ戻る場合は、墓地へ送られます）。破壊されたクリーチャーと使用したマジックは墓地へ行き、蘇生・消滅の対象になります。手札に戻ったクリーチャーはレベル1に戻ります。</li>
-          <li><b>オンライン対戦</b>：能力者選択画面の「オンライン対戦」から部屋を作ると6文字の部屋コードが発行されます。友達が同じページで「オンライン対戦」→コードを入力すると接続でき、両者が能力者・ギアスキル・デッキ（登録デッキ／編集デッキ）を確定すると対戦が始まります。相手の手札・山札の順番・セット中カードの中身（コスト以外）は相手に送られず、透視が有効な間だけ見えます。対戦中は中央の「降参」ボタン（2回タップで確定）で降参でき、決着後は同じ構成での再戦希望か、部屋を閉じるかを選べます。通信が切れた場合はその旨が表示されます（再接続は未対応のため、部屋を作り直してください）。</li>
+          <li><b>オンライン対戦</b>：能力者選択画面の「オンライン対戦」から部屋を作ると6文字の部屋コードが発行されます。友達が同じページで「オンライン対戦」→コードを入力すると接続でき、両者が能力者・ギアスキル・デッキ（登録デッキ／編集デッキ）を確定すると対戦が始まります。相手の手札・山札の順番・セット中カードの中身（コスト以外）は相手に送られず、透視が有効な間だけ見えます。対戦中は中央の「降参」ボタン（2回タップで確定）で降参でき、決着後は同じ構成での再戦希望か、部屋を閉じるかを選べます。通信が切れた場合は自動で再接続を試み、同じ部屋コードのまま対戦を続けられます（ページを再読み込みしても、直前の部屋へ復旧できます）。再接続を待っている間は対戦が止まり、2分待っても戻らない場合は相手の降参として終了できます。対戦中の部屋には、同じコードを知っていても第三者は参加できません。</li>
           <li><b>ドラッグ操作</b>：手札のクリーチャーを自分の枠へドラッグ＆ドロップでセット／レベルアップ、攻撃できるクリーチャーを相手クリーチャーや相手リーダーへドロップで攻撃できます。マジックは盤面中央へ（対象が必要なものは対象の上へ）ドロップで発動します。ドロップできない場所で離すと元の位置に戻ります。</li>
         </ul>
       </div>
@@ -15543,10 +15543,29 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    reveal 透視 is the only exception). The guest mirrors the snapshot
    with player=guest / cpu=host, board slots mirrored left-right.
    PeerJS is loaded lazily from CDN only when online play is opened,
-   so CPU battle keeps working offline / if the CDN fails. */
+   so CPU battle keeps working offline / if the CDN fails.
+
+   Reconnection: each room gets a session id and the guest a secret
+   token (issued by the host at first join; the host keeps only its
+   hash). A dropped guest reconnects to the same room code and
+   proves itself with a challenge/response over the token hash, so
+   knowing the code alone cannot hijack a match in progress, and a
+   fake host cannot learn the token or the session id from the
+   attempt. The session (and, for the host, the full game state) is
+   kept in localStorage so a page reload on either side restores
+   the same room and resyncs from a fresh snapshot. While either
+   side is disconnected the match is paused: actions are blocked
+   until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var ONLINE_PROTOCOL_V = 2;
+var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
+var ONLINE_RECONNECT_MS = 3000;      /* guest auto-reconnect interval */
+var ONLINE_FORFEIT_MS = 2 * 60 * 1000; /* wait before forfeit choice */
+var ONLINE_RESUME_AUTO_MS = 30 * 60 * 1000; /* reload auto-restore window */
+var ONLINE_RESUME_MAX_MS = 24 * 60 * 60 * 1000;
 var peerJsPromise = null;
+var onlineSavedResume = null; /* stale saved session offered in the menu */
 
 function onlineNewSession(){
   return { role:null, peer:null, conn:null, code:"", connected:false,
@@ -15555,7 +15574,12 @@ function onlineNewSession(){
     myRematch:false, foeRematch:false, seq:0, lastGuestSeq:0,
     stateSeq:0, lastStateSeq:0, fxBuffer:[], pingTimer:null,
     joinTimer:null, ackTimer:null, surrenderArmUntil:0,
-    lastSeen:0, hostAttempts:0 };
+    lastSeen:0, hostAttempts:0,
+    sessionId:"", guestToken:"", guestTokenHash:"", guestJoined:false,
+    authed:false, pendingConn:null, pendingTimer:null,
+    reconnecting:false, disconnectedAt:0, reconnectTimer:null,
+    reconnectAttempts:0, waitTimer:null, iceTimer:null,
+    attemptSeq:0, hostPeerSeq:0, hostResume:false, peerOpen:false };
 }
 function onlineFlipSide(side){ return side === "player" ? "cpu" : side === "cpu" ? "player" : side; }
 function onlineFlipLog(msg){
@@ -15567,12 +15591,174 @@ function onlineMapFx(f){
   return {key:key, text:f.text, cls:f.cls, html:f.html};
 }
 function onlineSend(obj){
-  if(!ONLINE || !ONLINE.conn || !ONLINE.conn.open) return false;
+  if(!ONLINE || !ONLINE.authed || !ONLINE.conn || !ONLINE.conn.open)
+    return false;
   try{ ONLINE.conn.send(obj); return true; }catch(e){ return false; }
 }
 function onlineLeaderName(id){
   var l = LEADERS.filter(function(x){ return x.id === id; })[0];
   return l ? l.name : id;
+}
+
+/* ---------- session tokens / persistence (reconnection) ---------- */
+function onlineRandomToken(bytes){
+  var buf = new Uint8Array(bytes || 16), out = "";
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+  else for(var i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 256);
+  buf.forEach(function(b){ out += ("0" + b.toString(16)).slice(-2); });
+  return out;
+}
+function onlineHash(str){
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode(String(str))).then(function(buf){
+      var out = "";
+      new Uint8Array(buf).forEach(function(b){
+        out += ("0" + b.toString(16)).slice(-2);
+      });
+      return out;
+    }).catch(function(){ return onlineHashFallback(str); });
+  }
+  return Promise.resolve(onlineHashFallback(str));
+}
+function onlineHashFallback(str){
+  /* only for non-secure contexts without SubtleCrypto */
+  var h1 = 0xdeadbeef, h2 = 0x41c6ce57, s = String(str);
+  for(var i = 0; i < s.length; i++){
+    var ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16)
+    + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+}
+function onlineStorage(action, value){
+  try{
+    if(action === "get") return window.localStorage.getItem(ONLINE_STORAGE_KEY);
+    if(action === "set") window.localStorage.setItem(ONLINE_STORAGE_KEY, value);
+    if(action === "remove") window.localStorage.removeItem(ONLINE_STORAGE_KEY);
+  }catch(e){ /* storage unavailable: in-page reconnect still works */ }
+  return null;
+}
+function onlineSerializeGameSide(s){
+  return { leaderId:s.leader.id, picks:(s.leader.picks || []).slice(),
+    life:s.life, maxLife:s.maxLife, mp:s.mp, mpGain:s.mpGain, slip:s.slip,
+    deck:onlineClone(s.deck), hand:onlineClone(s.hand),
+    board:onlineClone(s.board), grave:onlineClone(s.grave),
+    skillsUsed:s.skillsUsed.slice(), skillLocked:!!s.skillLocked,
+    revealHand:!!s.revealHand, revealSet:!!s.revealSet,
+    costMods:(s.costMods || []).map(function(m){
+      var mod = {kind:m.kind, delta:m.delta, expireSide:m.expireSide || null};
+      if(m.cards) mod.cardIndexes = m.cards.map(function(card){
+        return s.hand.indexOf(card);
+      }).filter(function(i){ return i >= 0; });
+      return mod;
+    }),
+    magicAtkMods:onlineClone(s.magicAtkMods || []) };
+}
+function onlineSerializeGame(){
+  if(!G) return null;
+  return { phase:G.phase, turn:G.turn, turnCount:G.turnCount,
+    winner:G.winner, first:G.first,
+    mulliganDone:G.mulliganDone ? {player:!!G.mulliganDone.player,
+      cpu:!!G.mulliganDone.cpu} : {player:false, cpu:false},
+    log:G.log.slice(-120),
+    player:onlineSerializeGameSide(G.player),
+    cpu:onlineSerializeGameSide(G.cpu) };
+}
+function onlineRestoreGameSide(data){
+  if(!data || typeof data !== "object") return null;
+  var base = LEADERS.filter(function(l){ return l.id === data.leaderId; })[0];
+  if(!base) return null;
+  var picks = Array.isArray(data.picks) ? data.picks.slice(0, 3) : [0,0,0];
+  while(picks.length < 3) picks.push(0);
+  var hand = Array.isArray(data.hand) ? data.hand : [];
+  var side = { leader:equipLeader(base, picks),
+    life:data.life, maxLife:data.maxLife, mp:data.mp, mpGain:data.mpGain,
+    slip:data.slip || 0,
+    deck:Array.isArray(data.deck) ? data.deck : [], hand:hand,
+    board:[0,1,2].map(function(i){
+      var c = Array.isArray(data.board) ? data.board[i] : null;
+      if(!c || !c.card) return null;
+      c.types = Array.isArray(c.types) ? c.types : [];
+      c.status = c.status || {}; c.statusUntil = c.statusUntil || {};
+      return c;
+    }),
+    grave:Array.isArray(data.grave) ? data.grave : [],
+    skillsUsed:Array.isArray(data.skillsUsed) ? data.skillsUsed.slice(0, 3)
+      : [false,false,false],
+    skillLocked:!!data.skillLocked,
+    revealHand:!!data.revealHand, revealSet:!!data.revealSet,
+    costMods:(Array.isArray(data.costMods) ? data.costMods : []).map(function(m){
+      var mod = {kind:m.kind, delta:m.delta, expireSide:m.expireSide || null};
+      if(Array.isArray(m.cardIndexes))
+        mod.cards = m.cardIndexes.map(function(i){ return hand[i]; })
+          .filter(Boolean);
+      return mod;
+    }),
+    magicAtkMods:Array.isArray(data.magicAtkMods) ? data.magicAtkMods : [] };
+  while(side.skillsUsed.length < 3) side.skillsUsed.push(false);
+  return side;
+}
+function onlineRestoreGame(data){
+  if(!data || typeof data !== "object") return false;
+  var player = onlineRestoreGameSide(data.player);
+  var cpu = onlineRestoreGameSide(data.cpu);
+  if(!player || !cpu) return false;
+  var md = data.mulliganDone || {};
+  G = { phase:["mulligan","battle","over"].indexOf(data.phase) >= 0
+        ? data.phase : "battle",
+    turn:["player","cpu"].indexOf(data.turn) >= 0 ? data.turn : null,
+    turnCount:data.turnCount || 0, selection:null, detail:null, busy:false,
+    player:player, cpu:cpu,
+    log:Array.isArray(data.log) ? data.log.slice(-120) : [],
+    winner:["player","cpu","draw"].indexOf(data.winner) >= 0
+      ? data.winner : null,
+    mulliganSel:{},
+    first:["player","cpu"].indexOf(data.first) >= 0 ? data.first : null,
+    cpuDeckMode:null, cpuPresetName:null,
+    mulliganDone:{player:!!md.player, cpu:!!md.cpu},
+    onlineMulliganDone:!!md.player, onlineFoeMulliganDone:!!md.cpu };
+  return true;
+}
+function onlineSaveSession(){
+  if(!ONLINE || !ONLINE.code || !ONLINE.sessionId || !ONLINE.role) return;
+  var data = { v:2, role:ONLINE.role, code:ONLINE.code,
+    sessionId:ONLINE.sessionId, guestJoined:!!ONLINE.guestJoined,
+    myConfig:ONLINE.myConfig, foeConfig:ONLINE.foeConfig,
+    foeReady:!!ONLINE.foeReady, started:!!ONLINE.started,
+    myRematch:!!ONLINE.myRematch, foeRematch:!!ONLINE.foeRematch,
+    seq:ONLINE.seq, lastGuestSeq:ONLINE.lastGuestSeq,
+    stateSeq:ONLINE.stateSeq, lastStateSeq:ONLINE.lastStateSeq,
+    disconnectedAt:ONLINE.disconnectedAt || 0, savedAt:Date.now() };
+  if(ONLINE.role === "host"){
+    data.guestTokenHash = ONLINE.guestTokenHash;
+    if(ONLINE.started && G) data.game = onlineSerializeGame();
+  } else {
+    data.guestToken = ONLINE.guestToken;
+  }
+  try{ onlineStorage("set", JSON.stringify(data)); }catch(e){}
+}
+function onlineLoadSaved(){
+  var raw = onlineStorage("get");
+  if(!raw) return null;
+  var data = null;
+  try{ data = JSON.parse(raw); }catch(e){ onlineStorage("remove"); return null; }
+  if(!data || data.v !== 2 || (data.role !== "host" && data.role !== "guest")
+     || typeof data.code !== "string" || data.code.length !== 6
+     || typeof data.sessionId !== "string" || !data.sessionId
+     || (data.role === "guest" && !data.guestToken)
+     || Date.now() - (data.savedAt || 0) > ONLINE_RESUME_MAX_MS){
+    onlineStorage("remove");
+    return null;
+  }
+  return data;
+}
+function onlineClearSaved(){
+  onlineStorage("remove");
+  onlineSavedResume = null;
 }
 
 /* ---------- player action wrappers (CPU path unchanged) ---------- */
@@ -15610,6 +15796,12 @@ function doPlayerMulligan(indexes){
 
 function onlineDispatch(action){
   if(!ONLINE || !G) return;
+  /* While disconnected the match is paused on both sides: the
+     waiting side cannot move the game forward. */
+  if(!ONLINE.connected || !ONLINE.authed){
+    onlineShowDisconnectOverlay();
+    return;
+  }
   if(ONLINE.role === "host"){
     var res = onlineApplyAction("player", action);
     if(!res.ok){ hintOverride = res.reason; render(); return; }
@@ -15622,17 +15814,18 @@ function onlineDispatch(action){
   if(action.kind === "mulligan" && G.onlineMulliganDone) return;
   ONLINE.seq++;
   var seq = ONLINE.seq;
+  onlineSaveSession(); /* never reuse a seq after a reload */
   if(!onlineSend({t:"action", seq:seq, action:action})){
-    onlineShowOverlay("接続が切れました",
-      "相手との接続が切れています。部屋を閉じて、作り直してください。");
+    onlineOnDisconnect();
     return;
   }
   G.busy = true;
   clearTimeout(ONLINE.ackTimer);
   ONLINE.ackTimer = setTimeout(function(){
-    if(ONLINE && G && G.busy)
+    if(ONLINE && G && G.busy && ONLINE.connected)
       onlineShowOverlay("通信を待っています",
-        "相手からの応答がありません。相手の画面が開いているか確認してください。このまま待つことも、部屋を閉じることもできます。", true);
+        "相手からの応答がありません。相手の画面が開いているか確認してください。再接続を試すか、このまま待つこともできます。",
+        {keepWaiting:true, reconnect:true});
   }, 15000);
   render();
 }
@@ -15822,6 +16015,7 @@ function onlineBuildSnapshot(ackSeq){
     first:G.first ? onlineFlipSide(G.first) : null,
     mulliganDonePlayer:!!(G.mulliganDone && G.mulliganDone.cpu),
     mulliganDoneFoe:!!(G.mulliganDone && G.mulliganDone.player),
+    hostRematch:!!ONLINE.myRematch, guestRematch:!!ONLINE.foeRematch,
     player:onlineSerializeSide("cpu", true),
     cpu:onlineSerializeSide("player", false),
     log:G.log.slice(-120).map(function(e){
@@ -15830,9 +16024,13 @@ function onlineBuildSnapshot(ackSeq){
     }),
     fx:fx };
 }
-function onlineBroadcastSnapshot(ackSeq){
+function onlineBroadcastSnapshot(ackSeq, resync){
   if(!ONLINE || ONLINE.role !== "host" || !G) return;
-  onlineSend(onlineBuildSnapshot(ackSeq));
+  flushFx(); /* settle winner/phase before snapshot + persistence */
+  var snap = onlineBuildSnapshot(ackSeq);
+  if(resync) snap.resync = true;
+  onlineSaveSession(); /* stateSeq + game saved before the send */
+  onlineSend(snap);
 }
 /* The snapshot comes from the peer: never trust its types or markup.
    Coerce numbers, whitelist enums/classes, and strip fx HTML so a
@@ -15949,10 +16147,14 @@ function onlineDeserializeSide(data){
     revealSet:!!data.revealSet };
 }
 function onlineApplySnapshot(snap){
-  if(!ONLINE || ONLINE.role !== "guest") return;
-  if(snap.seq <= ONLINE.lastStateSeq) return;
+  if(!ONLINE || ONLINE.role !== "guest" || !ONLINE.authed) return;
+  /* a resync snapshot after reconnection always wins, even if the
+     host restored an older stateSeq from storage */
+  if(snap.seq <= ONLINE.lastStateSeq && !snap.resync) return;
   ONLINE.lastStateSeq = snap.seq;
   ONLINE.started = true;
+  ONLINE.foeRematch = !!snap.hostRematch;
+  if(snap.phase !== "over"){ ONLINE.myRematch = false; ONLINE.foeRematch = false; }
   var prevSelection = G ? G.selection : null;
   var prevDetail = G ? G.detail : null;
   var prevMulliganSel = G ? G.mulliganSel : {};
@@ -15981,6 +16183,7 @@ function onlineApplySnapshot(snap){
   clearTimeout(ONLINE.ackTimer);
   onlineHideOverlay();
   onlineShowBattleUI();
+  onlineSaveSession();
   if(!G.winner) $("resultOverlay").classList.add("hidden");
   (Array.isArray(snap.fx) ? snap.fx.slice(0, 40) : []).forEach(function(f){
     var clean = onlineSanitizeFx(f);
@@ -16061,12 +16264,12 @@ function onlineStartGame(){
   onlineBroadcastSnapshot(0);
 }
 function onlineMaybeStart(){
-  if(ONLINE && ONLINE.role === "host" && ONLINE.connected
+  if(ONLINE && ONLINE.role === "host" && ONLINE.connected && ONLINE.authed
      && ONLINE.myConfig && ONLINE.foeConfig && !ONLINE.started)
     onlineStartGame();
 }
 function onlineSubmitConfig(leaderId, picks, deckIds, label){
-  if(!ONLINE || !ONLINE.connected){
+  if(!ONLINE || !ONLINE.sessionId){
     onlineShowOverlay("接続が切れています",
       "相手との接続が切れているため、構成を確定できません。部屋を閉じて作り直してください。");
     return;
@@ -16078,16 +16281,25 @@ function onlineSubmitConfig(leaderId, picks, deckIds, label){
     return;
   }
   ONLINE.myConfig = cfg;
-  ONLINE.started = false;
-  if(ONLINE.role === "guest") onlineSend({t:"config", config:cfg});
-  else onlineSend({t:"foe-ready"});
+  if(!ONLINE.started) ONLINE.started = false;
+  onlineSaveSession();
+  /* if disconnected, the config is (re)sent on reconnection */
+  if(ONLINE.connected){
+    if(ONLINE.role === "guest") onlineSend({t:"config", config:cfg});
+    else onlineSend({t:"foe-ready"});
+  }
   onlineShowLobby("waiting");
   onlineMaybeStart();
 }
 function onlineRematchRequest(){
   if(!ONLINE || !G || !G.winner || ONLINE.myRematch) return;
+  if(!ONLINE.connected || !ONLINE.authed){
+    onlineShowDisconnectOverlay();
+    return;
+  }
   ONLINE.myRematch = true;
   onlineSend({t:"rematch"});
+  onlineSaveSession();
   onlineUpdateResultStatus();
   if(ONLINE.role === "host" && ONLINE.foeRematch){
     ONLINE.started = false;
@@ -16099,7 +16311,11 @@ function onlineUpdateResultStatus(){
   if(!el) return;
   if(!ONLINE){ el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
-  el.textContent = ONLINE.myRematch && ONLINE.foeRematch
+  el.textContent = ONLINE.foeLeft
+    ? "相手は退出しました。再戦はできません。"
+    : !ONLINE.connected
+    ? "相手の再接続を待っています。再接続すれば結果が伝わります。"
+    : ONLINE.myRematch && ONLINE.foeRematch
     ? "両者が再戦を希望しました。再戦を開始します…"
     : ONLINE.myRematch
     ? "再戦を希望しました。相手の希望を待っています…"
@@ -16107,7 +16323,7 @@ function onlineUpdateResultStatus(){
     ? "相手が再戦を希望しています。"
     : "同じ構成で再戦するか、部屋を閉じるか選べます。";
   var rematchBtn = document.querySelector('[data-act="rematch"]');
-  if(rematchBtn) rematchBtn.disabled = !!ONLINE.myRematch;
+  if(rematchBtn) rematchBtn.disabled = !!ONLINE.myRematch || !!ONLINE.foeLeft;
 }
 
 /* ---------- lobby UI ---------- */
@@ -16147,10 +16363,22 @@ function onlineRenderLobby(){
     ? '<p class="online-status" aria-live="polite">'+esc(ONLINE.status)+'</p>' : "";
   var body = "";
   if(ONLINE.ui === "menu"){
-    body = '<div class="online-card"><h2>オンライン対戦</h2>'
+    var resumeCard = onlineSavedResume
+      ? '<div class="online-card"><h2>前回の部屋</h2>'
+        + '<p>部屋コード「'+esc(onlineSavedResume.code)+'」'
+        + (onlineSavedResume.started ? "の対戦" : "の部屋")
+        + 'が残っています。同じ部屋へ再接続できます。</p>'
+        + '<div class="online-actions">'
+        + '<button class="btn primary" data-act="online-resume-saved">前回の部屋に再接続する</button>'
+        + '<button class="btn" data-act="online-discard-saved">前回の部屋を破棄する</button>'
+        + '</div></div>'
+      : "";
+    body = resumeCard
+      + '<div class="online-card"><h2>オンライン対戦</h2>'
       + '<p>部屋コードを共有して、友達と1対1で対戦できます。'
       + '部屋を作る側がコードを発行し、入る側がコードを入力します。'
-      + '接続後、両者が能力者・ギアスキル・デッキを選んで確定すると対戦が始まります。</p>'
+      + '接続後、両者が能力者・ギアスキル・デッキを選んで確定すると対戦が始まります。'
+      + '通信が切れても同じ部屋コードで自動再接続し、対戦を続けられます。</p>'
       + '<div class="online-actions">'
       + '<button class="btn primary" data-act="online-host">部屋を作る<small>6文字の部屋コードを発行します</small></button>'
       + '<div class="online-join-row">'
@@ -16200,6 +16428,23 @@ function onlineRenderLobby(){
       + '<div class="online-actions">'
       + '<button class="btn" data-act="online-reselect-config">構成を選び直す</button>'
       + '<button class="btn" data-act="online-close-room">部屋を閉じる</button></div>';
+  } else if(ONLINE.ui === "reconnecting"){
+    body = '<div class="online-card"><h2>'
+      + (ONLINE.role === "host" ? "部屋を復旧しています" : "再接続しています")
+      + '</h2><p>部屋コード「'+esc(ONLINE.code)+'」'
+      + (ONLINE.role === "host"
+          ? "で部屋を復旧し、相手の再接続を待っています…"
+          : "の部屋へ再接続しています…相手が戻るまで自動で試し続けます。")
+      + '</p>' + status + '</div>'
+      + '<div class="online-actions">'
+      + (ONLINE.role === "guest"
+          ? '<button class="btn primary" data-act="online-reconnect-now">今すぐ再接続を試す</button>'
+          : "")
+      + (ONLINE.started && ONLINE.disconnectedAt
+          && Date.now() - ONLINE.disconnectedAt >= ONLINE_FORFEIT_MS
+          ? '<button class="btn" data-act="online-forfeit-win">相手の降参として終了する</button>'
+          : "")
+      + '<button class="btn" data-act="online-close-room">部屋を閉じる</button></div>';
   } else if(ONLINE.ui === "error"){
     body = '<div class="online-card"><h2>オンライン対戦</h2>' + status + '</div>'
       + '<div class="online-actions">'
@@ -16215,15 +16460,98 @@ function onlineSetStatus(status, error){
   onlineRenderLobby();
   onlineUpdateBanner();
 }
-function onlineShowOverlay(title, message, keepWaiting){
+function onlineShowOverlay(title, message, opts){
+  if(typeof opts === "boolean") opts = {keepWaiting:opts};
+  opts = opts || {};
   var ov = $("onlineOverlay");
   ov.innerHTML = '<div class="online-overlay-card" role="alertdialog" aria-label="'+esc(title)+'">'
     + '<h2>'+esc(title)+'</h2><p>'+esc(message)+'</p>'
-    + (keepWaiting
-        ? '<button class="btn primary" data-act="online-overlay-close">このまま待つ</button>' : "")
-    + '<button class="btn'+(keepWaiting ? "" : " primary")+'" data-act="online-close-room">部屋を閉じて戻る</button>'
+    + (opts.elapsed ? '<p class="online-wait-elapsed" id="onlineWaitElapsed">'
+        + esc(opts.elapsed) + '</p>' : "")
+    + (opts.reconnect
+        ? '<button class="btn primary" data-act="online-reconnect-now">今すぐ再接続を試す</button>' : "")
+    + (opts.keepWaiting
+        ? '<button class="btn'+(opts.reconnect ? "" : " primary")
+          + '" data-act="online-overlay-close">このまま待つ</button>' : "")
+    + (opts.forfeit
+        ? '<button class="btn" data-act="online-forfeit-win">相手の降参として終了する</button>' : "")
+    + '<button class="btn'+(opts.keepWaiting || opts.reconnect ? "" : " primary")
+    + '" data-act="online-close-room">部屋を閉じて戻る</button>'
     + '</div>';
   ov.classList.remove("hidden");
+}
+function onlineWaitElapsedText(){
+  if(!ONLINE || !ONLINE.disconnectedAt) return "";
+  var sec = Math.max(0, Math.floor((Date.now() - ONLINE.disconnectedAt) / 1000));
+  var m = Math.floor(sec / 60), r = sec % 60;
+  return "切断から " + m + "分" + (r < 10 ? "0" : "") + r + "秒"
+    + (ONLINE.started && G && !G.winner && sec * 1000 < ONLINE_FORFEIT_MS
+        ? "（2分待っても戻らなければ、相手の降参として終了できます）" : "");
+}
+function onlineShowDisconnectOverlay(){
+  if(!ONLINE || ONLINE.closing || ONLINE.foeLeft) return;
+  var canForfeit = !!(ONLINE.started && G && !G.winner
+    && ONLINE.disconnectedAt
+    && Date.now() - ONLINE.disconnectedAt >= ONLINE_FORFEIT_MS);
+  if(ONLINE.role === "guest"){
+    onlineShowOverlay("接続が切れました",
+      "再接続しています…（部屋コード「" + ONLINE.code + "」）"
+      + "相手が戻るまで自動で試し続けます。その間、対戦は止まっています。",
+      {reconnect:true, forfeit:canForfeit, elapsed:onlineWaitElapsedText()});
+  } else {
+    onlineShowOverlay("相手の接続が切れました",
+      "相手の再接続を待っています…（部屋コード「" + ONLINE.code + "」）"
+      + "相手が同じコードで入り直すと対戦を続けられます。その間、対戦は止まっています。",
+      {forfeit:canForfeit, elapsed:onlineWaitElapsedText()});
+  }
+}
+function onlineStartWaitTimer(){
+  if(!ONLINE) return;
+  clearInterval(ONLINE.waitTimer);
+  ONLINE.waitTimer = setInterval(function(){
+    if(!ONLINE || ONLINE.connected || ONLINE.closing || ONLINE.foeLeft){
+      if(ONLINE) clearInterval(ONLINE.waitTimer);
+      return;
+    }
+    var el = $("onlineWaitElapsed");
+    if(el) el.textContent = onlineWaitElapsedText();
+    /* reveal the forfeit choice once the wait is long enough */
+    if(ONLINE.started && ONLINE.disconnectedAt
+       && Date.now() - ONLINE.disconnectedAt >= ONLINE_FORFEIT_MS
+       && !document.querySelector('[data-act="online-forfeit-win"]')){
+      if(!$("onlineOverlay").classList.contains("hidden"))
+        onlineShowDisconnectOverlay();
+      else if(ONLINE.ui === "reconnecting"
+              && !$("onlineScreen").classList.contains("hidden"))
+        onlineRenderLobby();
+    }
+  }, 1000);
+}
+function onlineForfeitWin(){
+  if(!ONLINE || !ONLINE.started || (G && G.winner)) return;
+  if(!ONLINE.disconnectedAt
+     || Date.now() - ONLINE.disconnectedAt < ONLINE_FORFEIT_MS) return;
+  if(G){
+    G.winner = "player";
+    G.phase = "over"; G.selection = null; G.detail = null; G.busy = false;
+    addLog("相手が再接続しなかったため、相手の降参として終了しました。", "sys");
+    addLog("あなたの勝利です！", "sys");
+  }
+  clearInterval(ONLINE.waitTimer);
+  clearTimeout(ONLINE.reconnectTimer);
+  ONLINE.reconnecting = false;
+  if(ONLINE.role === "guest"){
+    /* the host is gone; do not auto-resume into the dead room */
+    ONLINE.foeLeft = true;
+    onlineDestroyPeer(false);
+    onlineClearSaved();
+  } else {
+    /* keep the room: a late guest reconnect still sees the result */
+    onlineSaveSession();
+  }
+  onlineHideOverlay();
+  if(G){ render(); showResult(); }
+  else onlineLeaveToSelect(false);
 }
 function onlineHideOverlay(){
   var ov = $("onlineOverlay");
@@ -16265,21 +16593,47 @@ function onlineGenCode(){
   for(var j = 0; j < 6; j++) code += ONLINE_CODE_CHARS[buf[j] % ONLINE_CODE_CHARS.length];
   return code;
 }
-function onlineDestroyPeer(sendBye){
+function onlineSendTo(conn, obj){
+  if(!conn) return false;
+  if(conn.open){
+    try{ conn.send(obj); return true; }catch(e){ return false; }
+  }
+  conn.on("open", function(){
+    try{ conn.send(obj); }catch(e){}
+  });
+  return true;
+}
+function onlineTeardownTransport(sendBye){
   if(!ONLINE) return;
-  ONLINE.closing = true;
   clearInterval(ONLINE.pingTimer);
   clearTimeout(ONLINE.joinTimer);
   clearTimeout(ONLINE.ackTimer);
-  if(sendBye) onlineSend({t:"bye"});
+  clearTimeout(ONLINE.pendingTimer);
+  clearTimeout(ONLINE.iceTimer);
+  if(sendBye && ONLINE.authed) onlineSend({t:"bye"});
+  try{ if(ONLINE.pendingConn) ONLINE.pendingConn.close(); }catch(e){}
   try{ if(ONLINE.conn) ONLINE.conn.close(); }catch(e){}
   try{ if(ONLINE.peer) ONLINE.peer.destroy(); }catch(e){}
+  ONLINE.pendingConn = null;
   ONLINE.conn = null;
   ONLINE.peer = null;
+  ONLINE.peerOpen = false;
   ONLINE.connected = false;
+  ONLINE.authed = false;
+}
+function onlineDestroyPeer(sendBye){
+  if(!ONLINE) return;
+  ONLINE.closing = true;
+  ONLINE.reconnecting = false;
+  ONLINE.attemptSeq++;
+  ONLINE.hostPeerSeq++;
+  clearTimeout(ONLINE.reconnectTimer);
+  clearInterval(ONLINE.waitTimer);
+  onlineTeardownTransport(sendBye);
 }
 function onlineLeaveToSelect(sendBye){
   onlineDestroyPeer(sendBye && ONLINE && !ONLINE.foeLeft);
+  onlineClearSaved();
   ONLINE = null;
   gameSeq++;
   G = null;
@@ -16304,106 +16658,376 @@ function onlineStartHeartbeat(){
   ONLINE.pingTimer = setInterval(function(){
     if(!ONLINE || !ONLINE.connected) return;
     onlineSend({t:"ping"});
-    if(Date.now() - ONLINE.lastSeen > 60000) onlineOnDisconnect();
+    if(Date.now() - ONLINE.lastSeen > 35000) onlineOnDisconnect();
   }, 10000);
+}
+function onlineScheduleReconnect(delay){
+  if(!ONLINE || ONLINE.role !== "guest" || ONLINE.closing || ONLINE.foeLeft)
+    return;
+  ONLINE.reconnecting = true;
+  clearTimeout(ONLINE.reconnectTimer);
+  ONLINE.reconnectTimer = setTimeout(function(){
+    if(ONLINE && !ONLINE.connected && !ONLINE.closing && !ONLINE.foeLeft)
+      onlineGuestConnect(true);
+  }, delay === undefined ? ONLINE_RECONNECT_MS : delay);
 }
 function onlineOnDisconnect(){
   if(!ONLINE || ONLINE.closing || ONLINE.foeLeft) return;
-  var wasConnected = ONLINE.connected;
-  ONLINE.connected = false;
-  clearInterval(ONLINE.pingTimer);
-  if(!wasConnected) return;
-  if(ONLINE.started || G){
-    onlineShowOverlay("接続が切れました",
-      "相手との通信が切れました。再接続には対応していないため、部屋を閉じて作り直してください。");
-  } else {
-    ONLINE.ui = "error";
-    onlineSetStatus("", "相手との接続が切れました。部屋を作り直してください。");
-    if($("onlineScreen").classList.contains("hidden"))
-      onlineShowOverlay("接続が切れました",
-        "相手との通信が切れました。部屋を閉じて作り直してください。");
+  if(!ONLINE.connected && !ONLINE.authed && ONLINE.disconnectedAt){
+    /* already in the disconnected state (e.g. duplicate close/ice) */
+    if(ONLINE.role === "guest") onlineScheduleReconnect();
+    return;
   }
+  ONLINE.connected = false;
+  ONLINE.authed = false;
+  clearInterval(ONLINE.pingTimer);
+  clearTimeout(ONLINE.ackTimer);
+  var conn = ONLINE.conn;
+  ONLINE.conn = null;
+  try{ if(conn) conn.close(); }catch(e){}
+  if(!ONLINE.disconnectedAt) ONLINE.disconnectedAt = Date.now();
+  if(G) G.busy = false;
+  onlineSaveSession();
+  onlineShowDisconnectOverlay();
+  onlineStartWaitTimer();
   onlineUpdateBanner();
+  if(G && G.winner) onlineUpdateResultStatus();
+  if(ONLINE.role === "guest"){
+    onlineScheduleReconnect(800);
+  } else if(ONLINE.peer && ONLINE.peer.disconnected && !ONLINE.peer.destroyed){
+    try{ ONLINE.peer.reconnect(); }catch(e){}
+  }
 }
-function onlineSetupConn(conn){
-  ONLINE.conn = conn;
-  conn.on("open", function(){
-    if(!ONLINE || ONLINE.conn !== conn) return;
-    ONLINE.connected = true;
-    ONLINE.lastSeen = Date.now();
-    clearTimeout(ONLINE.joinTimer);
-    onlineSend({t:"hello", v:1});
-    onlineStartHeartbeat();
-    if(ONLINE.myConfig) onlineShowLobby("waiting");
-    else onlineShowLobby("connected");
-    onlineUpdateBanner();
+function onlineForceReconnect(){
+  if(!ONLINE || ONLINE.role !== "guest" || ONLINE.closing || ONLINE.foeLeft)
+    return;
+  clearTimeout(ONLINE.reconnectTimer);
+  if(ONLINE.connected){
+    /* manual retry while nominally connected (stuck ack): drop and
+       re-authenticate so a fresh snapshot resyncs the state */
+    ONLINE.connected = false;
+    ONLINE.authed = false;
+    if(!ONLINE.disconnectedAt) ONLINE.disconnectedAt = Date.now();
+    if(G) G.busy = false;
+    onlineSaveSession();
+    onlineShowDisconnectOverlay();
+    onlineStartWaitTimer();
+  }
+  onlineTeardownTransport(false);
+  onlineGuestConnect(true);
+}
+function onlineWireConn(conn){
+  if(conn._onlineWired) return;
+  conn._onlineWired = true;
+  conn.on("data", function(msg){
+    if(!ONLINE) return;
+    if(conn === ONLINE.pendingConn) onlineOnPendingMessage(conn, msg);
+    else if(conn === ONLINE.conn) onlineOnMessage(msg, conn);
+    /* data from replaced / unauthenticated conns is ignored */
   });
-  conn.on("data", function(msg){ onlineOnMessage(msg); });
   conn.on("close", function(){
-    if(ONLINE && ONLINE.conn === conn) onlineOnDisconnect();
+    if(!ONLINE) return;
+    if(conn === ONLINE.pendingConn){
+      ONLINE.pendingConn = null;
+      clearTimeout(ONLINE.pendingTimer);
+    } else if(conn === ONLINE.conn){
+      if(ONLINE.authed || ONLINE.connected) onlineOnDisconnect();
+      else if(ONLINE.role === "guest" && ONLINE.reconnecting){
+        ONLINE.conn = null;
+        onlineScheduleReconnect();
+      }
+    }
   });
   conn.on("error", function(){
-    if(ONLINE && ONLINE.conn === conn && ONLINE.connected) onlineOnDisconnect();
+    if(!ONLINE) return;
+    if(conn === ONLINE.conn && (ONLINE.authed || ONLINE.connected))
+      onlineOnDisconnect();
+    else if(conn === ONLINE.conn && ONLINE.role === "guest"
+            && ONLINE.reconnecting){
+      ONLINE.conn = null;
+      onlineScheduleReconnect();
+    }
   });
   if(conn.peerConnection && conn.peerConnection.addEventListener){
     conn.peerConnection.addEventListener("iceconnectionstatechange", function(){
+      if(!ONLINE || conn !== ONLINE.conn) return;
       var st = conn.peerConnection.iceConnectionState;
-      if((st === "disconnected" || st === "failed" || st === "closed")
-         && ONLINE && ONLINE.conn === conn && ONLINE.connected)
+      if(st === "connected" || st === "completed"){
+        clearTimeout(ONLINE.iceTimer);
+        return;
+      }
+      if(!ONLINE.authed && !ONLINE.connected) return;
+      if(st === "failed" || st === "closed"){
         onlineOnDisconnect();
+      } else if(st === "disconnected"){
+        /* transient ICE drops often recover; give it a grace period */
+        clearTimeout(ONLINE.iceTimer);
+        ONLINE.iceTimer = setTimeout(function(){
+          if(ONLINE && conn === ONLINE.conn && ONLINE.connected
+             && conn.peerConnection
+             && conn.peerConnection.iceConnectionState !== "connected"
+             && conn.peerConnection.iceConnectionState !== "completed")
+            onlineOnDisconnect();
+        }, 5000);
+      }
     });
   }
 }
-function onlineOnMessage(msg){
+function onlineAfterAuthLobbyUI(){
+  if(!ONLINE || ONLINE.started) return;
+  if(!$("onlineScreen").classList.contains("hidden")
+     || ONLINE.ui === "reconnecting" || ONLINE.ui === "joining"
+     || ONLINE.ui === "hosting" || ONLINE.ui === "loading")
+    onlineShowLobby(ONLINE.myConfig ? "waiting" : "connected");
+  onlineUpdateBanner();
+}
+function onlinePromoteConn(conn){
+  var old = ONLINE.conn;
+  ONLINE.pendingConn = null;
+  clearTimeout(ONLINE.pendingTimer);
+  ONLINE.conn = conn;
+  ONLINE.connected = true;
+  ONLINE.authed = true;
+  ONLINE.reconnecting = false;
+  ONLINE.disconnectedAt = 0;
+  ONLINE.reconnectAttempts = 0;
+  clearTimeout(ONLINE.reconnectTimer);
+  clearInterval(ONLINE.waitTimer);
+  clearTimeout(ONLINE.joinTimer);
+  if(old && old !== conn){ try{ old.close(); }catch(e){} }
+  onlineHideOverlay();
+  onlineStartHeartbeat();
+  onlineSaveSession();
+  onlineUpdateBanner();
+  if(G && G.winner) onlineUpdateResultStatus();
+}
+function onlineHostAcceptConn(conn){
+  if(!ONLINE || ONLINE.closing){ try{ conn.close(); }catch(e){} return; }
+  if(ONLINE.pendingConn){
+    conn.on("open", function(){
+      onlineSendTo(conn, {t:"busy"});
+      setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+    });
+    return;
+  }
+  ONLINE.pendingConn = conn;
+  onlineWireConn(conn);
+  clearTimeout(ONLINE.pendingTimer);
+  ONLINE.pendingTimer = setTimeout(function(){
+    if(ONLINE && ONLINE.pendingConn === conn){
+      ONLINE.pendingConn = null;
+      try{ conn.close(); }catch(e){}
+    }
+  }, 12000);
+}
+function onlineRejectPending(conn, type){
+  onlineSendTo(conn, {t:type});
+  if(ONLINE && ONLINE.pendingConn === conn) ONLINE.pendingConn = null;
+  clearTimeout(ONLINE.pendingTimer);
+  setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
+}
+function onlineHostWelcomeGuest(conn, guestToken){
+  onlinePromoteConn(conn);
+  var welcome = {t:"welcome", v:ONLINE_PROTOCOL_V,
+    sessionId:ONLINE.sessionId, resumed:!guestToken,
+    started:!!ONLINE.started, foeReady:!!ONLINE.myConfig,
+    foeConfigKnown:!!ONLINE.foeConfig};
+  if(guestToken) welcome.guestToken = guestToken;
+  onlineSendTo(conn, welcome);
+  if(ONLINE.started && G){
+    onlineShowBattleUI();
+    render();
+    if(G.winner) showResult();
+    onlineBroadcastSnapshot(0, true); /* resync after (re)connection */
+  } else {
+    onlineAfterAuthLobbyUI();
+    onlineMaybeStart();
+  }
+  onlineSaveSession();
+}
+function onlineOnPendingMessage(conn, msg){
+  if(!ONLINE || ONLINE.role !== "host" || !msg || typeof msg !== "object")
+    return;
+  var S = ONLINE;
+  if(msg.t === "hello"){
+    if(msg.v !== ONLINE_PROTOCOL_V){
+      onlineRejectPending(conn, "version-error");
+      return;
+    }
+    if(msg.mode === "reconnect"){
+      if(!ONLINE.guestJoined || !ONLINE.guestTokenHash){
+        onlineRejectPending(conn, "auth-failed");
+        return;
+      }
+      conn._nonce = onlineRandomToken(16);
+      onlineSendTo(conn, {t:"challenge", nonce:conn._nonce});
+      return;
+    }
+    /* first join: only while the guest slot is still free. Once a
+       guest has joined (lobby or match), knowing the room code is
+       not enough to take their place. */
+    if(ONLINE.guestJoined){
+      onlineRejectPending(conn, "reject-join");
+      return;
+    }
+    if(conn._issuing) return;
+    conn._issuing = true;
+    var guestToken = onlineRandomToken(24);
+    onlineHash(guestToken).then(function(hash){
+      if(ONLINE !== S || ONLINE.pendingConn !== conn || ONLINE.closing) return;
+      ONLINE.guestJoined = true;
+      ONLINE.guestTokenHash = hash;
+      onlineHostWelcomeGuest(conn, guestToken);
+    });
+    return;
+  }
+  if(msg.t === "auth"){
+    if(!conn._nonce || msg.sessionId !== ONLINE.sessionId
+       || typeof msg.proof !== "string"){
+      onlineRejectPending(conn, "auth-failed");
+      return;
+    }
+    var nonce = conn._nonce;
+    conn._nonce = null;
+    onlineHash(ONLINE.guestTokenHash + "." + nonce + "." + ONLINE.sessionId)
+      .then(function(expected){
+        if(ONLINE !== S || ONLINE.pendingConn !== conn || ONLINE.closing)
+          return;
+        if(msg.proof !== expected){
+          onlineRejectPending(conn, "auth-failed");
+          return;
+        }
+        onlineHostWelcomeGuest(conn, null);
+      });
+  }
+  /* anything else from an unauthenticated conn is ignored */
+}
+function onlineGuestFatal(message){
+  if(!ONLINE) return;
+  ONLINE.reconnecting = false;
+  clearTimeout(ONLINE.reconnectTimer);
+  clearInterval(ONLINE.waitTimer);
+  onlineDestroyPeer(false);
+  onlineClearSaved();
+  ONLINE.ui = "error";
+  onlineSetStatus("", message);
+  onlineShowLobby("error");
+  onlineHideOverlay();
+}
+function onlineOnMessage(msg, conn){
   if(!ONLINE || !msg || typeof msg !== "object") return;
-  ONLINE.lastSeen = Date.now();
+  if(ONLINE.role === "host" && !ONLINE.authed) return;
+  if(ONLINE.authed) ONLINE.lastSeen = Date.now();
   switch(msg.t){
     case "ping": onlineSend({t:"pong"}); break;
     case "pong": break;
-    case "hello":
-      if(msg.v !== 1){
-        onlineShowOverlay("バージョンが違います",
-          "相手とゲームのバージョンが違うため対戦できません。両者ともページを再読み込みしてください。");
-      } else if(ONLINE.role === "host"){
-        onlineSend({t:"welcome", v:1});
+    case "challenge": {
+      if(ONLINE.role !== "guest" || ONLINE.authed) break;
+      if(!ONLINE.sessionId || !ONLINE.guestToken
+         || typeof msg.nonce !== "string"){
+        onlineGuestFatal("再接続できませんでした。部屋を作り直してください。");
+        break;
       }
+      var S = ONLINE, nonce = msg.nonce;
+      onlineHash(ONLINE.guestToken).then(function(hash){
+        return onlineHash(hash + "." + nonce + "." + S.sessionId);
+      }).then(function(proof){
+        if(ONLINE !== S || ONLINE.conn !== conn || ONLINE.closing) return;
+        onlineSendTo(conn, {t:"auth", sessionId:S.sessionId, proof:proof});
+      });
       break;
-    case "welcome": break;
+    }
+    case "welcome": {
+      if(ONLINE.role !== "guest" || ONLINE.authed) break;
+      if(msg.v !== ONLINE_PROTOCOL_V || typeof msg.sessionId !== "string"
+         || !msg.sessionId){
+        onlineGuestFatal("相手とゲームのバージョンが違うため対戦できません。両者ともページを再読み込みしてください。");
+        break;
+      }
+      if(ONLINE.sessionId && msg.sessionId !== ONLINE.sessionId){
+        /* not the room we were in: never hand the token to it */
+        onlineGuestFatal("再接続先の部屋が一致しませんでした。部屋を作り直してください。");
+        break;
+      }
+      if(!ONLINE.sessionId){
+        if(typeof msg.guestToken !== "string" || !msg.guestToken){
+          onlineGuestFatal("相手とゲームのバージョンが違うため対戦できません。両者ともページを再読み込みしてください。");
+          break;
+        }
+        ONLINE.sessionId = msg.sessionId;
+        ONLINE.guestToken = msg.guestToken;
+      }
+      ONLINE.guestJoined = true;
+      ONLINE.foeReady = !!msg.foeReady;
+      if(msg.started) ONLINE.started = true;
+      onlinePromoteConn(conn);
+      if(ONLINE.started){
+        if(G){ onlineShowBattleUI(); render(); }
+        else {
+          ONLINE.status = "再接続しました。対戦状態を同期しています…";
+          onlineShowLobby("reconnecting");
+        }
+      } else {
+        /* resync lobby configs in both directions */
+        if(ONLINE.myConfig) onlineSend({t:"config", config:ONLINE.myConfig});
+        else onlineSend({t:"config-reset"});
+        onlineAfterAuthLobbyUI();
+      }
+      onlineSaveSession();
+      break;
+    }
+    case "reject-join":
+      onlineGuestFatal("その部屋は対戦中（または満員）のため参加できません。コードを確認してください。");
+      break;
+    case "auth-failed":
+      onlineGuestFatal("再接続できませんでした（同じプレイヤーとして確認できません）。部屋を作り直してください。");
+      break;
+    case "version-error":
+      onlineGuestFatal("相手とゲームのバージョンが違うため対戦できません。両者ともページを再読み込みしてください。");
+      break;
     case "busy":
-      ONLINE.ui = "error";
-      onlineSetStatus("", "その部屋には既に2人入っています。別のコードを確認してください。");
-      onlineDestroyPeer(false);
+      onlineGuestFatal("その部屋には既に2人入っています。別のコードを確認してください。");
       break;
     case "config":
-      if(ONLINE.role !== "host") break;
+      if(ONLINE.role !== "host" || ONLINE.started) break;
       if(!onlineValidConfig(msg.config)){
         onlineSend({t:"config-error"});
         break;
       }
       ONLINE.foeConfig = msg.config;
+      onlineSaveSession();
       onlineSetStatus(ONLINE.myConfig ? "" : "相手は構成を確定済みです。");
+      onlineUpdateBanner();
       onlineMaybeStart();
       break;
     case "config-reset":
-      if(ONLINE.role === "host"){
+      if(ONLINE.role === "host" && !ONLINE.started){
         ONLINE.foeConfig = null;
+        onlineSaveSession();
         onlineSetStatus("相手は構成を選び直しています。");
+        onlineUpdateBanner();
       }
       break;
     case "foe-ready":
-      if(ONLINE.role === "guest"){
+      if(ONLINE.role === "guest" && !ONLINE.started){
         ONLINE.foeReady = true;
+        onlineSaveSession();
         onlineSetStatus(ONLINE.myConfig ? "" : "相手は構成を確定済みです。");
+        onlineUpdateBanner();
       }
       break;
     case "foe-unready":
-      if(ONLINE.role === "guest"){
+      if(ONLINE.role === "guest" && !ONLINE.started){
         ONLINE.foeReady = false;
+        onlineSaveSession();
         onlineSetStatus("相手は構成を選び直しています。");
+        onlineUpdateBanner();
       }
       break;
     case "config-error":
+      if(ONLINE.role !== "guest") break;
       ONLINE.myConfig = null;
+      onlineSaveSession();
       ONLINE.ui = "connected";
       onlineSetStatus("", "構成が相手に受け付けられませんでした。選び直してください。");
       onlineShowLobby("connected");
@@ -16414,6 +17038,7 @@ function onlineOnMessage(msg){
       ONLINE.lastGuestSeq = msg.seq;
       var res = onlineApplyAction("cpu", onlineConvertGuestAction(msg.action || {}));
       if(!res.ok){
+        onlineSaveSession();
         onlineSend({t:"reject", seq:msg.seq, reason:res.reason});
       } else {
         onlineBroadcastSnapshot(msg.seq);
@@ -16428,6 +17053,7 @@ function onlineOnMessage(msg){
       break;
     case "rematch":
       ONLINE.foeRematch = true;
+      onlineSaveSession();
       onlineUpdateResultStatus();
       if(ONLINE.role === "host" && ONLINE.myRematch && G && G.winner){
         ONLINE.started = false;
@@ -16437,105 +17063,312 @@ function onlineOnMessage(msg){
     case "bye":
       ONLINE.foeLeft = true;
       ONLINE.connected = false;
+      ONLINE.authed = false;
+      ONLINE.reconnecting = false;
       clearInterval(ONLINE.pingTimer);
+      clearTimeout(ONLINE.reconnectTimer);
+      clearInterval(ONLINE.waitTimer);
+      onlineClearSaved();
       onlineShowOverlay("相手が部屋を閉じました",
         ONLINE.started && G && !G.winner
           ? "対戦中に相手が退出しました。"
           : "相手が部屋を閉じました。");
       onlineUpdateBanner();
+      if(G && G.winner) onlineUpdateResultStatus();
       break;
   }
 }
 function onlineCreateRoom(){
+  if(!ONLINE) return;
+  ONLINE.role = "host";
+  ONLINE.hostResume = false;
+  ONLINE.hostAttempts = 0;
+  ONLINE.code = "";
+  ONLINE.sessionId = onlineRandomToken(16);
+  ONLINE.guestJoined = false;
+  ONLINE.guestToken = "";
+  ONLINE.guestTokenHash = "";
+  ONLINE.myConfig = null;
+  ONLINE.foeConfig = null;
+  ONLINE.foeReady = false;
+  ONLINE.started = false;
+  onlineHostStart();
+}
+function onlineHostStart(){
+  var S = ONLINE;
+  var seq = ++ONLINE.hostPeerSeq;
   onlineLoadPeerJs().then(function(Peer){
-    if(!ONLINE || ONLINE.ui !== "loading") return;
-    ONLINE.role = "host";
+    if(ONLINE !== S || ONLINE.hostPeerSeq !== seq || ONLINE.closing) return;
+    if(!ONLINE.code) ONLINE.code = onlineGenCode();
     ONLINE.hostAttempts = (ONLINE.hostAttempts || 0) + 1;
-    ONLINE.code = onlineGenCode();
-    var peer = new Peer(ONLINE_PEER_PREFIX + ONLINE.code.toLowerCase(), {debug:0});
+    onlineSaveSession();
+    var peer = new Peer(ONLINE_PEER_PREFIX + ONLINE.code.toLowerCase(),
+      {debug:0});
     ONLINE.peer = peer;
+    ONLINE.peerOpen = false;
     peer.on("open", function(){
-      if(!ONLINE || ONLINE.peer !== peer) return;
-      ONLINE.status = "相手の参加を待っています…";
+      if(ONLINE !== S || ONLINE.peer !== peer || ONLINE.closing) return;
+      ONLINE.peerOpen = true;
+      ONLINE.status = ONLINE.guestJoined
+        ? "相手の再接続を待っています…"
+        : "相手の参加を待っています…";
       ONLINE.error = "";
-      onlineShowLobby("hosting");
+      onlineSaveSession();
+      if(ONLINE.started && G){
+        onlineShowBattleUI();
+        render();
+        if(G.winner) showResult();
+        if(!ONLINE.connected) onlineShowDisconnectOverlay();
+      } else if(ONLINE.guestJoined){
+        onlineAfterAuthLobbyUI();
+        if(!ONLINE.connected) onlineShowDisconnectOverlay();
+      } else {
+        onlineShowLobby("hosting");
+      }
+      onlineUpdateBanner();
     });
     peer.on("connection", function(conn){
-      if(!ONLINE || ONLINE.peer !== peer) { try{ conn.close(); }catch(e){} return; }
-      if(ONLINE.conn && ONLINE.connected){
-        conn.on("open", function(){
-          try{ conn.send({t:"busy"}); }catch(e){}
-          setTimeout(function(){ try{ conn.close(); }catch(e){} }, 300);
-        });
+      if(ONLINE !== S || ONLINE.peer !== peer || ONLINE.closing){
+        try{ conn.close(); }catch(e){}
         return;
       }
-      ONLINE.status = "相手が参加しました。接続しています…";
-      onlineRenderLobby();
-      onlineSetupConn(conn);
+      onlineHostAcceptConn(conn);
     });
     peer.on("error", function(err){
-      if(!ONLINE || ONLINE.peer !== peer || ONLINE.closing) return;
-      if(err && err.type === "unavailable-id" && ONLINE.hostAttempts < 5){
+      if(ONLINE !== S || ONLINE.peer !== peer || ONLINE.closing) return;
+      if(err && err.type === "unavailable-id"){
         try{ peer.destroy(); }catch(e){}
-        ONLINE.peer = null;
-        onlineCreateRoom();
-        return;
+        if(ONLINE.peer === peer) ONLINE.peer = null;
+        ONLINE.peerOpen = false;
+        if(ONLINE.hostResume || ONLINE.guestJoined){
+          /* our previous instance may still hold the id at the
+             broker: keep retrying the same room code */
+          ONLINE.status = "部屋を復旧しています…";
+          setTimeout(function(){
+            if(ONLINE === S && !ONLINE.closing && !ONLINE.peer)
+              onlineHostStart();
+          }, ONLINE_RECONNECT_MS);
+          return;
+        }
+        if(ONLINE.hostAttempts < 5){
+          ONLINE.code = "";
+          onlineHostStart();
+          return;
+        }
       }
       if(ONLINE.connected) return;
+      if(ONLINE.hostResume || ONLINE.guestJoined){
+        ONLINE.status = "部屋を復旧しています…";
+        setTimeout(function(){
+          if(ONLINE === S && !ONLINE.closing){
+            onlineTeardownTransport(false);
+            onlineHostStart();
+          }
+        }, ONLINE_RECONNECT_MS);
+        return;
+      }
       ONLINE.ui = "error";
       onlineSetStatus("", "部屋を作れませんでした。通信環境を確認して、もう一度試してください。");
       onlineShowLobby("error");
     });
     peer.on("disconnected", function(){
-      if(ONLINE && ONLINE.peer === peer && !ONLINE.connected && !ONLINE.closing){
-        ONLINE.ui = "error";
-        onlineSetStatus("", "接続サーバーとの通信が切れました。もう一度試してください。");
-        onlineShowLobby("error");
-      }
+      if(ONLINE !== S || ONLINE.peer !== peer || ONLINE.closing) return;
+      ONLINE.peerOpen = false;
+      /* broker link dropped: reclaim the same room id. An existing
+         data connection is unaffected. */
+      try{ peer.reconnect(); }catch(e){}
+      setTimeout(function(){
+        if(ONLINE === S && ONLINE.peer === peer && !ONLINE.peerOpen
+           && !ONLINE.closing && !ONLINE.connected){
+          onlineTeardownTransport(false);
+          onlineHostStart();
+        }
+      }, 8000);
     });
   }).catch(function(){
-    if(!ONLINE) return;
+    if(ONLINE !== S || ONLINE.closing) return;
+    if(ONLINE.hostResume || ONLINE.guestJoined){
+      setTimeout(function(){
+        if(ONLINE === S && !ONLINE.closing) onlineHostStart();
+      }, ONLINE_RECONNECT_MS);
+      return;
+    }
     ONLINE.ui = "error";
     onlineSetStatus("", "オンライン対戦の読み込みに失敗しました。通信環境を確認してください（CPU対戦はそのまま遊べます）。");
     onlineShowLobby("error");
   });
 }
 function onlineJoinRoom(code){
+  if(!ONLINE) return;
+  ONLINE.role = "guest";
+  ONLINE.code = code;
+  ONLINE.sessionId = "";
+  ONLINE.guestToken = "";
+  ONLINE.guestJoined = false;
+  ONLINE.myConfig = null;
+  ONLINE.foeConfig = null;
+  ONLINE.foeReady = false;
+  ONLINE.started = false;
+  ONLINE.reconnecting = false;
+  ONLINE.disconnectedAt = 0;
+  onlineGuestConnect(false);
+}
+function onlineGuestConnect(isReconnectAttempt){
+  var S = ONLINE;
+  var seq = ++ONLINE.attemptSeq;
+  ONLINE.reconnectAttempts = (ONLINE.reconnectAttempts || 0) + 1;
   onlineLoadPeerJs().then(function(Peer){
-    if(!ONLINE || ONLINE.ui !== "loading") return;
-    ONLINE.role = "guest";
-    ONLINE.code = code;
+    if(ONLINE !== S || ONLINE.attemptSeq !== seq || ONLINE.closing
+       || ONLINE.foeLeft || ONLINE.connected) return;
+    onlineTeardownTransport(false);
     var peer = new Peer({debug:0});
     ONLINE.peer = peer;
+    ONLINE.peerOpen = false;
     peer.on("open", function(){
-      if(!ONLINE || ONLINE.peer !== peer) return;
-      var conn = peer.connect(ONLINE_PEER_PREFIX + code.toLowerCase(),
+      if(ONLINE !== S || ONLINE.peer !== peer || ONLINE.closing) return;
+      ONLINE.peerOpen = true;
+      var conn = peer.connect(ONLINE_PEER_PREFIX + ONLINE.code.toLowerCase(),
         {reliable:true});
-      onlineSetupConn(conn);
-      ONLINE.joinTimer = setTimeout(function(){
-        if(ONLINE && !ONLINE.connected){
-          ONLINE.ui = "error";
-          onlineSetStatus("", "部屋に接続できませんでした。コードが正しいか、相手が待機中か確認してください。");
-          onlineDestroyPeer(false);
-          onlineShowLobby("error");
-        }
-      }, 20000);
+      ONLINE.conn = conn;
+      ONLINE.authed = false;
+      onlineWireConn(conn);
+      conn.on("open", function(){
+        if(ONLINE !== S || ONLINE.conn !== conn || ONLINE.closing) return;
+        onlineSendTo(conn, {t:"hello", v:ONLINE_PROTOCOL_V,
+          mode:(ONLINE.sessionId && ONLINE.guestToken)
+            ? "reconnect" : "join"});
+      });
     });
     peer.on("error", function(err){
-      if(!ONLINE || ONLINE.peer !== peer || ONLINE.closing || ONLINE.connected) return;
+      if(ONLINE !== S || ONLINE.peer !== peer || ONLINE.closing
+         || ONLINE.connected) return;
+      if(ONLINE.reconnecting){
+        onlineTeardownTransport(false);
+        onlineScheduleReconnect();
+        return;
+      }
       ONLINE.ui = "error";
       onlineSetStatus("", err && err.type === "peer-unavailable"
         ? "そのコードの部屋が見つかりませんでした。コードを確認してください。"
         : "接続できませんでした。通信環境を確認して、もう一度試してください。");
+      onlineTeardownTransport(false);
       onlineShowLobby("error");
     });
+    peer.on("disconnected", function(){
+      if(ONLINE !== S || ONLINE.peer !== peer || ONLINE.closing) return;
+      ONLINE.peerOpen = false;
+      if(!ONLINE.connected && ONLINE.reconnecting){
+        onlineTeardownTransport(false);
+        onlineScheduleReconnect();
+      }
+    });
+    clearTimeout(ONLINE.joinTimer);
+    ONLINE.joinTimer = setTimeout(function(){
+      if(ONLINE !== S || ONLINE.attemptSeq !== seq || ONLINE.connected
+         || ONLINE.closing) return;
+      if(ONLINE.reconnecting){
+        onlineTeardownTransport(false);
+        onlineScheduleReconnect();
+        return;
+      }
+      ONLINE.ui = "error";
+      onlineSetStatus("", "部屋に接続できませんでした。コードが正しいか、相手が待機中か確認してください。");
+      onlineTeardownTransport(false);
+      onlineShowLobby("error");
+    }, isReconnectAttempt ? 9000 : 20000);
   }).catch(function(){
-    if(!ONLINE) return;
+    if(ONLINE !== S || ONLINE.closing) return;
+    if(ONLINE.reconnecting){
+      onlineScheduleReconnect();
+      return;
+    }
     ONLINE.ui = "error";
     onlineSetStatus("", "オンライン対戦の読み込みに失敗しました。通信環境を確認してください（CPU対戦はそのまま遊べます）。");
     onlineShowLobby("error");
   });
 }
+function onlineResumeSaved(saved){
+  if(!saved) return;
+  onlineSavedResume = null;
+  ONLINE = onlineNewSession();
+  ONLINE.role = saved.role;
+  ONLINE.code = saved.code;
+  ONLINE.sessionId = saved.sessionId;
+  ONLINE.guestJoined = !!saved.guestJoined;
+  ONLINE.myConfig = saved.myConfig || null;
+  ONLINE.foeConfig = saved.foeConfig || null;
+  ONLINE.foeReady = !!saved.foeReady;
+  ONLINE.started = !!saved.started;
+  ONLINE.myRematch = !!saved.myRematch;
+  ONLINE.foeRematch = !!saved.foeRematch;
+  ONLINE.seq = saved.seq || 0;
+  ONLINE.lastGuestSeq = saved.lastGuestSeq || 0;
+  ONLINE.stateSeq = saved.stateSeq || 0;
+  ONLINE.lastStateSeq = saved.lastStateSeq || 0;
+  ONLINE.disconnectedAt = saved.disconnectedAt || Date.now();
+  ONLINE.ui = "reconnecting";
+  if(saved.role === "host"){
+    ONLINE.hostResume = true;
+    ONLINE.guestTokenHash = saved.guestTokenHash || "";
+    if(ONLINE.started){
+      if(!onlineRestoreGame(saved.game)){
+        onlineClearSaved();
+        ONLINE = onlineNewSession();
+        ONLINE.ui = "error";
+        onlineSetStatus("", "前回の対戦状態を復旧できませんでした。部屋を作り直してください。");
+        onlineShowLobby("error");
+        return;
+      }
+      gameSeq++;
+      onlineShowBattleUI();
+      render();
+      if(G.winner) showResult();
+      onlineShowDisconnectOverlay();
+      onlineStartWaitTimer();
+    } else if(ONLINE.guestJoined){
+      onlineShowLobby(ONLINE.myConfig ? "waiting" : "connected");
+      onlineShowDisconnectOverlay();
+      onlineStartWaitTimer();
+    } else {
+      ONLINE.disconnectedAt = 0;
+      onlineShowLobby("loading");
+    }
+    onlineHostStart();
+  } else {
+    ONLINE.guestToken = saved.guestToken || "";
+    ONLINE.reconnecting = true;
+    onlineShowLobby("reconnecting");
+    onlineStartWaitTimer();
+    onlineScheduleReconnect(0);
+  }
+  onlineSaveSession();
+}
+function onlineInitResume(){
+  var saved = onlineLoadSaved();
+  if(!saved) return;
+  if(Date.now() - (saved.savedAt || 0) <= ONLINE_RESUME_AUTO_MS)
+    onlineResumeSaved(saved);
+  else
+    onlineSavedResume = saved;
+}
+window.addEventListener("online", function(){
+  if(!ONLINE || ONLINE.closing || ONLINE.foeLeft) return;
+  if(ONLINE.role === "guest" && ONLINE.reconnecting && !ONLINE.connected)
+    onlineForceReconnect();
+  else if(ONLINE.role === "host" && ONLINE.peer && ONLINE.peer.disconnected
+          && !ONLINE.peer.destroyed){
+    try{ ONLINE.peer.reconnect(); }catch(e){}
+  }
+});
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden || !ONLINE || ONLINE.closing || ONLINE.foeLeft) return;
+  if(ONLINE.role === "guest" && ONLINE.reconnecting && !ONLINE.connected)
+    onlineForceReconnect();
+  else if(ONLINE.role === "host" && ONLINE.peer && ONLINE.peer.disconnected
+          && !ONLINE.peer.destroyed){
+    try{ ONLINE.peer.reconnect(); }catch(e){}
+  }
+});
 
 /* ---------- online UI actions ---------- */
 function onlineHandleAct(act, el){
@@ -16560,9 +17393,11 @@ function onlineHandleAct(act, el){
     return;
   }
   if(act === "online-open"){
-    if(ONLINE && ONLINE.started) return;
+    if(ONLINE && ONLINE.started && ONLINE.connected) return;
     if(!ONLINE) ONLINE = onlineNewSession();
     if(ONLINE.connected) onlineShowLobby(ONLINE.myConfig ? "waiting" : "connected");
+    else if(ONLINE.sessionId && (ONLINE.reconnecting || ONLINE.disconnectedAt))
+      onlineShowLobby("reconnecting");
     else if(ONLINE.peer) onlineShowLobby(ONLINE.ui);
     else onlineShowLobby("menu");
     return;
@@ -16594,20 +17429,39 @@ function onlineHandleAct(act, el){
     }
   } else if(act === "online-cancel"){
     onlineDestroyPeer(false);
+    onlineClearSaved();
     var keep = onlineNewSession();
     keep.status = "キャンセルしました。";
     ONLINE = keep;
     onlineShowLobby("menu");
   } else if(act === "online-menu"){
     onlineDestroyPeer(false);
+    onlineClearSaved();
     ONLINE = onlineNewSession();
     onlineShowLobby("menu");
   } else if(act === "online-back"){
-    onlineLeaveToSelect(true);
+    if(ONLINE.sessionId || ONLINE.connected) onlineLeaveToSelect(true);
+    else {
+      /* just leaving the menu: a saved room stays resumable */
+      $("onlineScreen").classList.add("hidden");
+      $("selectScreen").classList.remove("hidden");
+      window.scrollTo(0,0);
+    }
   } else if(act === "online-close-room"){
     onlineLeaveToSelect(true);
   } else if(act === "online-overlay-close"){
     onlineHideOverlay();
+  } else if(act === "online-reconnect-now"){
+    onlineForceReconnect();
+  } else if(act === "online-forfeit-win"){
+    onlineForfeitWin();
+  } else if(act === "online-resume-saved"){
+    var saved = onlineSavedResume || onlineLoadSaved();
+    if(saved) onlineResumeSaved(saved);
+  } else if(act === "online-discard-saved"){
+    onlineClearSaved();
+    onlineSetStatus("前回の部屋を破棄しました。");
+    onlineRenderLobby();
   } else if(act === "online-choose-config"){
     $("onlineScreen").classList.add("hidden");
     $("selectScreen").classList.remove("hidden");
@@ -16615,14 +17469,18 @@ function onlineHandleAct(act, el){
     window.scrollTo(0,0);
   } else if(act === "online-reselect-config"){
     ONLINE.myConfig = null;
-    if(ONLINE.role === "guest") onlineSend({t:"config-reset"});
-    else onlineSend({t:"foe-unready"});
+    onlineSaveSession();
+    if(ONLINE.connected){
+      if(ONLINE.role === "guest") onlineSend({t:"config-reset"});
+      else onlineSend({t:"foe-unready"});
+    }
     $("onlineScreen").classList.add("hidden");
     $("selectScreen").classList.remove("hidden");
     onlineUpdateBanner();
     window.scrollTo(0,0);
   }
 }
+onlineInitResume();
 document.addEventListener("keydown", function(ev){
   if(ev.key === "Enter" && ev.target && ev.target.id === "onlineCodeInput"){
     ev.preventDefault();
