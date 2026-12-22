@@ -33,8 +33,15 @@ function mouth(){let i=0;let t=setInterval(()=>{vals.ParamMouthOpenY=(i++%2)?0:1
  try{
   const app=new PIXI.Application({width:Math.min(innerWidth,520),height:Math.min(innerHeight-90,640),backgroundAlpha:0});
   document.body.appendChild(app.view);
-  const settings={Version:3,url:location.href,FileReferences:{Moc:blobs['zain_cubism_import.moc3'],Textures:[blobs['texture_00.png']],Physics:blobs['zain_cubism_import.physics3.json']},Groups:[]};
-  const model=await PIXI.live2d.Live2DModel.from(settings);
+  const mkFile=(name,path)=>{const bin=atob(DATA[name]);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const f=new File([bytes],name);Object.defineProperty(f,'webkitRelativePath',{value:path});return f};
+  const files=[
+    mkFile('zain_cubism_import.model3.json','zain/zain_cubism_import.model3.json'),
+    mkFile('zain_cubism_import.moc3','zain/zain_cubism_import.moc3'),
+    mkFile('texture_00.png','zain/zain_cubism_import.1024/texture_00.png'),
+    mkFile('zain_cubism_import.physics3.json','zain/zain_cubism_import.physics3.json'),
+    mkFile('zain_cubism_import.cdi3.json','zain/zain_cubism_import.cdi3.json')
+  ];
+  const model=await PIXI.live2d.Live2DModel.from(files);
   app.stage.addChild(model);
   const s=Math.min(app.screen.width/model.width,app.screen.height/model.height)*0.98;
   model.scale.set(s); model.x=(app.screen.width-model.width*s)/2; model.y=(app.screen.height-model.height*s)/2;
