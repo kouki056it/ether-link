@@ -5289,7 +5289,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.2.0</span>
+      <span class="game-version" id="gameVersion">v1.2.1</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -5552,21 +5552,22 @@ TOKEN_CARDS.forEach(function(c){ CARD_BY_ID[c.id] = c; });
    picks randomly. Names are original; requirement icons, MP cost and
    effects reproduce the corresponding gear skills. def = default pick
    (index within each gear). */
-/* Leader portraits (v1.2.0): cell index in the embedded 4x4 sheet
-   (row-major, same order as LEADERS below). Each cell is a square
-   head-and-torso crop of the leader's simple cel-style full-body
-   illustration. fx/fy = face focal point inside the cell, used for
-   the small face-zoomed round portraits and to place the
-   pseudo-Live2D neck pivot and layer masks. */
+/* Leader portraits (v1.2.0 sheet, focal points re-measured in
+   v1.2.1): cell index in the embedded 4x4 sheet (row-major, same
+   order as LEADERS below). Each cell is a square head-and-torso
+   crop of the leader's simple cel-style full-body illustration.
+   fx/fy = eye position inside the cell (measured on the sheet),
+   used to centre the small face-zoomed round portraits and to
+   place the pseudo-Live2D neck pivot and layer masks. */
 var LEADER_ART = {
-  zain:{cell:0, fx:.50, fy:.14}, kanade:{cell:1, fx:.41, fy:.18},
-  erumina:{cell:2, fx:.50, fy:.16}, raiga:{cell:3, fx:.46, fy:.22},
-  reon:{cell:4, fx:.43, fy:.27}, sarasa:{cell:5, fx:.43, fy:.24},
-  yukino:{cell:6, fx:.44, fy:.27}, hotaru:{cell:7, fx:.52, fy:.24},
-  rifa:{cell:8, fx:.50, fy:.26}, meira:{cell:9, fx:.50, fy:.23},
-  mimi:{cell:10, fx:.38, fy:.25}, nagi:{cell:11, fx:.46, fy:.30},
-  miruka:{cell:12, fx:.53, fy:.25}, malik:{cell:13, fx:.35, fy:.24},
-  dolf:{cell:14, fx:.58, fy:.29}, mega:{cell:15, fx:.30, fy:.27}
+  zain:{cell:0, fx:.42, fy:.24}, kanade:{cell:1, fx:.42, fy:.26},
+  erumina:{cell:2, fx:.50, fy:.24}, raiga:{cell:3, fx:.61, fy:.24},
+  reon:{cell:4, fx:.43, fy:.26}, sarasa:{cell:5, fx:.43, fy:.27},
+  yukino:{cell:6, fx:.56, fy:.31}, hotaru:{cell:7, fx:.55, fy:.29},
+  rifa:{cell:8, fx:.40, fy:.23}, meira:{cell:9, fx:.47, fy:.25},
+  mimi:{cell:10, fx:.38, fy:.29}, nagi:{cell:11, fx:.58, fy:.36},
+  miruka:{cell:12, fx:.47, fy:.24}, malik:{cell:13, fx:.61, fy:.20},
+  dolf:{cell:14, fx:.57, fy:.28}, mega:{cell:15, fx:.55, fy:.21}
 };
 function leaderArtHTML(leader, cls, full){
   var a = leader && LEADER_ART[leader.id];
@@ -16432,7 +16433,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.2.0"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.2.1"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
