@@ -25,11 +25,6 @@ for(const [name,b64] of Object.entries(DATA)){
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   blobs[name]=URL.createObjectURL(new Blob([bytes]));
 }
-const origOpen=XMLHttpRequest.prototype.open;
-XMLHttpRequest.prototype.open=function(method,url,...rest){
-  for(const name of Object.keys(blobs)) if(String(url).includes(name)) url=blobs[name];
-  return origOpen.call(this,method,url,...rest);
-};
 let vals={};
 function setP(id,v){vals[id]=v}
 function blink(){vals.ParamEyeLOpen=0;setTimeout(()=>{vals.ParamEyeLOpen=1},180)}
@@ -38,7 +33,8 @@ function mouth(){let i=0;let t=setInterval(()=>{vals.ParamMouthOpenY=(i++%2)?0:1
  try{
   const app=new PIXI.Application({width:Math.min(innerWidth,520),height:Math.min(innerHeight-90,640),backgroundAlpha:0});
   document.body.appendChild(app.view);
-  const model=await PIXI.live2d.Live2DModel.from(blobs['zain_cubism_import.model3.json']);
+  const settings={Version:3,url:location.href,FileReferences:{Moc:blobs['zain_cubism_import.moc3'],Textures:[blobs['texture_00.png']],Physics:blobs['zain_cubism_import.physics3.json']},Groups:[]};
+  const model=await PIXI.live2d.Live2DModel.from(settings);
   app.stage.addChild(model);
   const s=Math.min(app.screen.width/model.width,app.screen.height/model.height)*0.98;
   model.scale.set(s); model.x=(app.screen.width-model.width*s)/2; model.y=(app.screen.height-model.height*s)/2;
