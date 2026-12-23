@@ -3831,6 +3831,30 @@
   .preset-names{flex:1 1 calc(100% - 72px); min-width:min(210px, calc(100% - 72px));}
   .preset-head>:nth-child(3){margin-left:70px;}
   .leader-art.leader-mark{background-color:#f6f0e7;}
+  /* Mimi sprite animation (v1.3.0): the large portraits of Mimi
+     play a baked 24fps sprite sheet (idle 32 frames / defeat 40
+     frames, 256px frames, embedded so the single HTML stays
+     self-contained) instead of the pseudo-Live2D layers. The
+     idle sheet is shown through the same head-and-torso window
+     as the other leaders' cells (a 320px square at 93,10 of the
+     512px frame), so the framing matches the rest of the cast;
+     the result screen shows the full frame so the defeat fall
+     stays in view. A small JS ticker steps background-position;
+     under prefers-reduced-motion it leaves a still frame. */
+  .leader-art.mimi-sprite{background-image:none;}
+  .leader-art .spr{
+    position:absolute; inset:0; display:block; pointer-events:none;
+    background-repeat:no-repeat;
+  }
+  .spr-idle-crop,.spr-idle-full{
+    background-image:url("data:image/gif;base64,R0lGODlhAQABAAAAACw=");
+  }
+  .spr-idle-crop{background-size:1280% 640%;}
+  .spr-idle-full{background-size:800% 400%;}
+  .spr-defeat-full{
+    background-image:url("data:image/gif;base64,R0lGODlhAQABAAAAACw=");
+    background-size:800% 500%;
+  }
   .leader-detail-art{display:flex; align-items:center; gap:12px; margin-top:10px;}
   .detail-portrait{width:92px; height:92px; border-radius:14px;}
   .leader-detail-caption{min-width:0;}
@@ -5230,12 +5254,7 @@
   .dex-head{padding-left:2px;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="エーテルリンク">
-<meta name="theme-color" content="#0b1026">
+<link rel="stylesheet" href="mimi-sprite.css">
 </head>
 <body class="in-menu">
 <div class="wrap">
@@ -5289,7 +5308,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.2.1</span>
+      <span class="game-version" id="gameVersion">v1.3.0</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -5569,9 +5588,105 @@ var LEADER_ART = {
   miruka:{cell:12, fx:.47, fy:.24}, malik:{cell:13, fx:.61, fy:.20},
   dolf:{cell:14, fx:.57, fy:.28}, mega:{cell:15, fx:.55, fy:.21}
 };
+/* Mimi sprite animation (v1.3.0): baked 24fps sprite sheets
+   (CSS .spr-* classes) replace the pseudo-Live2D layers in
+   Mimi's large portraits. idle-crop = head-and-torso window
+   matching the other leaders' framing; idle-full / defeat-full
+   = whole frame for the result screen. The ticker steps every
+   sprite on screen from the global clock, so idle loops stay
+   in phase across render() rebuilds; the defeat sheet plays
+   once from when it first appears, then settles on a still
+   idle frame (the result screen dims it via .is-loser).
+   prefers-reduced-motion leaves a still frame. */
+var MIMI_SPRITE = {
+  "idle-crop":   {cols:8, rows:4, frames:32, win:320, wx:93, wy:10},
+  "idle-full":   {cols:8, rows:4, frames:32, win:512, wx:0,  wy:0},
+  "defeat-full": {cols:8, rows:5, frames:40, win:512, wx:0,  wy:0}
+};
+function mimiSpritePos(mode, frame){
+  var sp = MIMI_SPRITE[mode];
+  var col = frame % sp.cols, row = Math.floor(frame / sp.cols);
+  var sx = sp.cols * 512 / sp.win, sy = sp.rows * 512 / sp.win;
+  var px = ((col * 512 + sp.wx) / sp.win) / (sx - 1) * 100;
+  var py = ((row * 512 + sp.wy) / sp.win) / (sy - 1) * 100;
+  return px.toFixed(3) + "% " + py.toFixed(3) + "%";
+}
+function mimiSpriteMode(cls){
+  if(!cls) return null;
+  if(cls.indexOf("result-portrait") >= 0)
+    return cls.indexOf("is-loser") >= 0 ? "defeat-full" : "idle-full";
+  if(/(^|\s)(lc-portrait|ss-portrait|leader-portrait|detail-portrait|menu-portrait)(\s|$)/.test(cls))
+    return "idle-crop";
+  return null; /* small round portraits keep the still art */
+}
+var mimiSpriteTimer = null;
+function mimiSpriteStill(el){
+  el.setAttribute("data-spr-mode", "idle-still");
+  el.className = "spr spr-idle-full";
+  el.style.backgroundPosition = mimiSpritePos("idle-full", 0);
+  el.dataset.sprFrame = "still";
+}
+function mimiSpriteTick(){
+  var els = document.querySelectorAll(".mimi-sprite .spr");
+  if(!els.length){
+    clearInterval(mimiSpriteTimer);
+    mimiSpriteTimer = null;
+    return;
+  }
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var now = performance.now();
+  els.forEach(function(el){
+    var mode = el.getAttribute("data-spr-mode");
+    if(mode === "idle-still") return;
+    var sp = MIMI_SPRITE[mode];
+    if(!sp) return;
+    if(reduced){
+      if(mode === "defeat-full") mimiSpriteStill(el);
+      else if(el.dataset.sprFrame !== "still"){
+        el.style.backgroundPosition = mimiSpritePos(mode, 0);
+        el.dataset.sprFrame = "still";
+      }
+      return;
+    }
+    var frame;
+    if(mode === "defeat-full"){
+      if(!el.dataset.sprStart) el.dataset.sprStart = String(now);
+      frame = Math.floor((now - Number(el.dataset.sprStart)) / 1000 * 24);
+      if(frame >= sp.frames){ mimiSpriteStill(el); return; }
+    }else{
+      frame = Math.floor(now / 1000 * 24) % sp.frames;
+    }
+    var key = mode + ":" + frame;
+    if(el.dataset.sprFrame !== key){
+      el.style.backgroundPosition = mimiSpritePos(mode, frame);
+      el.dataset.sprFrame = key;
+    }
+  });
+}
+function mimiSpriteStart(){
+  if(mimiSpriteTimer) return;
+  mimiSpriteTimer = setInterval(mimiSpriteTick, 1000 / 24);
+}
 function leaderArtHTML(leader, cls, full){
   var a = leader && LEADER_ART[leader.id];
   if(!a) return '<span class="leader-art '+(cls || "")+'" aria-hidden="true"></span>';
+  var sprMode = (leader.id === "mimi") ? mimiSpriteMode(cls) : null;
+  if(sprMode){
+    /* Sprite portrait: same box, border and rim light as the
+       pseudo-Live2D version, but the body motion is the baked
+       24fps sheet stepped by the ticker. Start on the current
+       global-clock frame so re-renders do not restart the loop. */
+    var sprPhase = -(((performance.now() / 1000) + a.cell * 0.37) % 7.2);
+    var sprFrame = sprMode === "defeat-full" ? 0
+      : Math.floor(performance.now() / 1000 * 24) % MIMI_SPRITE[sprMode].frames;
+    mimiSpriteStart();
+    return '<span class="leader-art leader-anim mimi-sprite '+(cls || "")+'" aria-hidden="true"'
+      + ' data-anim-off="'+(a.cell * 0.37).toFixed(2)+'"'
+      + ' style="--aura:'+(leader.c2 || "#f0d79a")+';--ph:'+sprPhase.toFixed(2)+'s">'
+      + '<i class="spr spr-'+sprMode+'" data-spr-mode="'+sprMode+'"'
+      + ' style="background-position:'+mimiSpritePos(sprMode, sprFrame)+'"></i></span>';
+  }
   var col = a.cell % 4, row = Math.floor(a.cell / 4);
   var size = full ? 400 : 680;
   /* Face-zoomed window (small round portraits): centre on the face
@@ -16433,7 +16548,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.2.1"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.3.0"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
