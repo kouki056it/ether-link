@@ -3846,10 +3846,13 @@
     position:absolute; inset:0; display:block; pointer-events:none;
     background-repeat:no-repeat;
   }
-  .spr-idle-crop,.spr-idle-full{
+  .spr-idle-crop,.spr-idle-upper,.spr-idle-full{
     background-image:url("data:image/gif;base64,R0lGODlhAQABAAAAACw=");
   }
   .spr-idle-crop{background-size:1280% 640%;}
+  /* battle only (v1.3.2): tighter head-to-waist window, see
+     MIMI_SPRITE idle-upper; other screens keep idle-crop */
+  .spr-idle-upper{background-size:1600% 800%;}
   .spr-idle-full{background-size:800% 400%;}
   .spr-defeat-full{
     background-image:url("data:image/gif;base64,R0lGODlhAQABAAAAACw=");
@@ -5382,6 +5385,79 @@
   @media (prefers-reduced-motion: reduce){
     .leader-panel.targetable .leader-portrait{animation:none;}
   }
+
+  /* ================================================================
+     Upper-body battle leaders (v1.3.2): battle only, both sides.
+     The portrait window now holds just the head-to-waist crop
+     (leaderArtHTML / Mimi's idle-upper sprite) and the box is
+     larger, so the figure reads about 1.45x bigger at 375x667
+     (opponent 138px -> 160px box on an 80% window, player
+     152px -> 176px). The top stays at the zone top; the extra
+     height reaches further down behind the board tray /
+     hand + skill cards (layer order from v1.3.1 unchanged:
+     leader z1, board z2, hand z3, so board and hand taps keep
+     priority and the waist hides behind the cards). The
+     percentage caps keep the face clear of the deck/grave pill
+     when the zones shrink (short screens, many hand cards).
+     Gear display, defence / MP / life orbs, tap-for-detail and
+     the target silhouette glow are untouched; the pill tucks
+     3px behind the board/hand edge and slims down on phones
+     so it sits on the chest, not the mouth. Leader select,
+     skill select, detail and result portraits are unchanged.
+     ================================================================ */
+  .leader-art.leader-portrait{
+    top:0; bottom:auto;
+    height:min(calc(100% + 68px), 190px, 178%);
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 2%, #000 88%, transparent 100%);
+    -webkit-mask-composite:source-in;
+            mask-image:
+      linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 2%, #000 88%, transparent 100%);
+            mask-composite:intersect;
+  }
+  .player-side .leader-art.leader-portrait{
+    height:min(calc(100% + 84px), 205px, 188%);
+  }
+  /* whose-turn aura widens with the bigger figure */
+  .stage[data-turn="player"] .player-side{
+    background:radial-gradient(ellipse 54% 130% at 50% 42%,
+      rgba(126,217,87,.26), transparent 72%);
+  }
+  .stage[data-turn="cpu"] .cpu-side{
+    background:radial-gradient(ellipse 54% 130% at 50% 42%,
+      rgba(196,150,255,.3), transparent 72%);
+  }
+  /* deck / grave / hand-backs pill: tucked behind the board /
+     hand edge, on the chest below the chin */
+  .leader-counts2{bottom:-3px;}
+  @media(orientation:portrait) and (max-width:600px){
+    .leader-counts2{padding:1.5px 8px; gap:5px; font-size:10.5px;}
+    .leader-counts2 .ui-icon{width:12.5px; height:12.5px;}
+    .leader-counts2 b{font-size:11.5px;}
+    /* zones shrink with a full hand / revealed foe hand:
+       shrink the figure with them so the face stays clear */
+    .stage:has(.hand.many) .leader-art.leader-portrait,
+    .stage:has(.foe-hand-reveal:not([hidden])) .leader-art.leader-portrait{
+      height:min(calc(100% + 34px), 150%);
+    }
+    .stage:has(.hand.many) .player-side .leader-art.leader-portrait,
+    .stage:has(.foe-hand-reveal:not([hidden]))
+      .player-side .leader-art.leader-portrait{
+      height:min(calc(100% + 40px), 158%);
+    }
+  }
+  /* landscape split: leader rows are taller and the hand sits
+     in the right column, so both sides grow the same and the
+     pill stays inside its zone (below it is the other leader) */
+  @media(orientation:landscape) and (max-height:540px){
+    .leader-art.leader-portrait,
+    .player-side .leader-art.leader-portrait{
+      height:min(calc(100% + 40px), 195px);
+    }
+    .leader-counts2{bottom:4px;}
+  }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="mimi-sprite.css">
@@ -5438,7 +5514,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.3.1</span>
+      <span class="game-version" id="gameVersion">v1.3.2</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -5730,6 +5806,11 @@ var LEADER_ART = {
    prefers-reduced-motion leaves a still frame. */
 var MIMI_SPRITE = {
   "idle-crop":   {cols:8, rows:4, frames:32, win:320, wx:93, wy:10},
+  /* battle upper body (v1.3.2): head-to-waist window (belt at
+     ~240 of the 512 frame, window bottom 276), same left edge
+     as idle-crop so the face stays left of centre like her
+     cell framing; the wolf is mostly below the crop */
+  "idle-upper":  {cols:8, rows:4, frames:32, win:256, wx:93, wy:20},
   "idle-full":   {cols:8, rows:4, frames:32, win:512, wx:0,  wy:0},
   "defeat-full": {cols:8, rows:5, frames:40, win:512, wx:0,  wy:0}
 };
@@ -5745,7 +5826,9 @@ function mimiSpriteMode(cls){
   if(!cls) return null;
   if(cls.indexOf("result-portrait") >= 0)
     return cls.indexOf("is-loser") >= 0 ? "defeat-full" : "idle-full";
-  if(/(^|\s)(lc-portrait|ss-portrait|leader-portrait|detail-portrait|menu-portrait)(\s|$)/.test(cls))
+  if(/(^|\s)leader-portrait(\s|$)/.test(cls))
+    return "idle-upper"; /* battle: bigger head-to-waist crop */
+  if(/(^|\s)(lc-portrait|ss-portrait|detail-portrait|menu-portrait)(\s|$)/.test(cls))
     return "idle-crop";
   return null; /* small round portraits keep the still art */
 }
@@ -5818,13 +5901,26 @@ function leaderArtHTML(leader, cls, full){
       + ' style="background-position:'+mimiSpritePos(sprMode, sprFrame)+'"></i></span>';
   }
   var col = a.cell % 4, row = Math.floor(a.cell / 4);
-  var size = full ? 400 : 680;
+  /* Battle portrait (v1.3.2): an upper-body window only -- the
+     top 80% of the cell (head to about the waist), centred on
+     the face horizontally. The window top sits a little above
+     the head (fy - .26, clamped so it never crosses into the
+     cell above; halos / hats above the head crop softly under
+     the portrait's feather mask), which also keeps the mouth
+     clear of the deck/grave pill at the zone's bottom edge
+     once the box is enlarged in CSS. Every other screen keeps
+     the full cell (full) or the face zoom below. */
+  var upper = !!(cls && /(^|\s)leader-portrait(\s|$)/.test(cls));
+  var size = upper ? 500 : (full ? 400 : 680);
   /* Face-zoomed window (small round portraits): centre on the face
      but clamp the centre so the window stays inside this leader's
      cell and never shows a neighbour's art at the edge. */
   var win = 400 / size, half = win / 2;
   function clampWin(v){ return Math.max(half, Math.min(1 - half, v)); }
-  var fx = full ? .5 : clampWin(a.fx), fy = full ? .5 : clampWin(a.fy);
+  var fx = upper ? clampWin(a.fx) : (full ? .5 : clampWin(a.fx));
+  var fy = upper
+    ? Math.max(0, Math.min(.10, a.fy - .26)) + half
+    : (full ? .5 : clampWin(a.fy));
   function pos(cell, f){
     var v = ((cell + f) / 4 * size - 50) / (size - 100) * 100;
     return Math.max(0, Math.min(100, v)).toFixed(2);
@@ -16678,7 +16774,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.3.1"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.3.2"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
