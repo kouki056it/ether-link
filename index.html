@@ -2172,6 +2172,156 @@
   .card-rarity.rarity-T{background:rgba(25,78,72,.92); border-color:#8fe0d2; color:#e6fff9;}
   .card-rarity.rarity-M{background:rgba(91,42,134,.94); border-color:#d9b8ff; color:#f7ecff;}
   .hand-card .card-rarity{top:-7px; right:-6px;}
+
+  /* ---- rarity graduation (v1.3.5): the frame itself carries the
+     rarity, no extra text. C = dull taupe, thin single frame, muted
+     art, no gloss. R = silver-blue frame + faint sheen. SR = gold
+     frame with a violet inner line, top gem and stronger sheen.
+     L = bright-gold triple frame, corner studs + top gem, outer
+     glow and a slow rainbow foil sweep (the only animation).
+     T (token) keeps its teal dashed identity. The art element
+     already carries rar-C/R/SR/L/T in every place a card face is
+     shown (hand, board, face-up set, mulligan, foe-hand reveal,
+     dex tile/detail, deck-editor and registered-deck thumbs), so
+     styling it plus its frame container covers all of them; the
+     opponent's face-down set card has no art element and stays a
+     plain cost-only card back. State highlights (playable green,
+     selected, targetable, picked) keep their own rings above. */
+  :is(.slot.filled,.slot.set-card.face-up,.hand-card,.mulligan-pick,
+      .detail-card,.fhr-card,.dex-card,.dex-detail-art):has(.card-art.rar-C){
+    border-color:#6f6355; border-width:2px;}
+  :is(.slot.filled,.slot.set-card.face-up,.hand-card,.mulligan-pick,
+      .detail-card,.fhr-card,.dex-card,.dex-detail-art):has(.card-art.rar-R){
+    border-color:#6ea8e8; border-width:2.5px;}
+  :is(.slot.filled,.slot.set-card.face-up,.hand-card,.mulligan-pick,
+      .detail-card,.fhr-card,.dex-card,.dex-detail-art):has(.card-art.rar-SR){
+    border-color:#d9b45c; border-width:3px;}
+  :is(.slot.filled,.slot.set-card.face-up,.hand-card,.mulligan-pick,
+      .detail-card,.fhr-card,.dex-card,.dex-detail-art):has(.card-art.rar-L){
+    border-color:#ffe9a8; border-width:3.5px;}
+  :is(.slot.filled,.slot.set-card.face-up,.hand-card,.mulligan-pick,
+      .detail-card,.fhr-card,.dex-card,.dex-detail-art):has(.card-art.rar-T){
+    border-color:#57b7a6; border-width:2.5px;}
+  /* small list thumbnails: rarity colour only, frame stays slim */
+  .card-thumb:has(.card-art.rar-C){border-color:#6f6355;}
+  .card-thumb:has(.card-art.rar-R){border-color:#6ea8e8;}
+  .card-thumb:has(.card-art.rar-SR){border-color:#d9b45c;}
+  .card-thumb:has(.card-art.rar-L){border-color:#ffe9a8;}
+  .card-thumb:has(.card-art.rar-T){border-color:#57b7a6;}
+  /* usable hand cards keep the green frame whatever the rarity */
+  .hand-card.playable{border-color:#7ed957 !important;}
+
+  /* outer glow grows with rarity (painted by the art layer, so the
+     container's own state rings are never overwritten) */
+  .card-art.rar-R{box-shadow:0 0 7px rgba(110,168,232,.38);}
+  .card-art.rar-SR{box-shadow:0 0 11px rgba(217,180,92,.45),
+    0 0 4px rgba(167,120,232,.5);}
+  .card-art.rar-L{box-shadow:0 0 16px rgba(255,214,110,.55),
+    0 0 6px rgba(255,240,200,.65);}
+  .card-art.rar-T{box-shadow:0 0 6px rgba(87,183,166,.35);}
+
+  /* inner frame: single and dull -> double -> triple with studs */
+  .card-art.rar-C::after{
+    border:1.5px solid rgba(150,138,118,.5);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),
+      inset 0 -14px 20px rgba(0,0,0,.32);}
+  .card-art.rar-R::after{
+    border:2px solid rgba(159,194,239,.9);
+    box-shadow:inset 0 0 0 1px rgba(10,25,50,.65),
+      inset 0 0 10px rgba(110,168,232,.28),
+      inset 0 -16px 22px rgba(0,0,0,.34);}
+  .card-art.rar-SR::after{
+    border:2.5px solid rgba(232,197,106,.95);
+    background:radial-gradient(circle at 50% 7px,
+      #ffffff 0 1.5px, #c9a8ff 2.5px, rgba(120,70,200,0) 5px);
+    box-shadow:inset 0 0 0 1.5px rgba(58,32,96,.85),
+      inset 0 0 0 3.5px rgba(167,120,232,.55),
+      inset 0 0 16px rgba(217,180,92,.3),
+      inset 0 -16px 22px rgba(0,0,0,.34);}
+  .card-art.rar-L::after{
+    border:3px solid #ffe9a8;
+    background:
+      radial-gradient(circle at 50% 8px,
+        #ffffff 0 2px, #ffd7ec 3px, rgba(244,214,124,0) 6px),
+      radial-gradient(circle at 7px 7px,
+        #fff8dc 0 1.6px, #f4d67c 2.6px, rgba(244,214,124,0) 4.4px),
+      radial-gradient(circle at calc(100% - 7px) 7px,
+        #fff8dc 0 1.6px, #f4d67c 2.6px, rgba(244,214,124,0) 4.4px),
+      radial-gradient(circle at 7px calc(100% - 7px),
+        #fff8dc 0 1.6px, #f4d67c 2.6px, rgba(244,214,124,0) 4.4px),
+      radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),
+        #fff8dc 0 1.6px, #f4d67c 2.6px, rgba(244,214,124,0) 4.4px);
+    box-shadow:inset 0 0 0 1.5px rgba(90,60,5,.9),
+      inset 0 0 0 4px rgba(255,233,168,.65),
+      inset 0 0 0 5.5px rgba(180,120,20,.55),
+      inset 0 0 20px rgba(255,214,110,.38),
+      inset 0 -16px 22px rgba(0,0,0,.34);}
+  .card-art.rar-T::after{
+    border:2px dashed rgba(143,224,210,.85);
+    box-shadow:inset 0 0 0 1px rgba(4,40,36,.65),
+      inset 0 0 10px rgba(87,183,166,.25),
+      inset 0 -16px 22px rgba(0,0,0,.34);}
+  /* evolved forms stay at the top of the ladder whatever the base
+     rarity is */
+  .card-art.is-evolved::after{
+    border:3px solid #ffe9a8;
+    box-shadow:inset 0 0 0 1.5px rgba(90,60,5,.9),
+      inset 0 0 0 4px rgba(255,233,168,.6),
+      inset 0 0 22px rgba(255,233,168,.5),
+      inset 0 -16px 22px rgba(0,0,0,.34);}
+
+  /* gloss layer: C is muted under a flat wash, R/SR get a still
+     sheen, only L slowly sweeps a rainbow foil. Sits above the
+     illustration but below every orb/icon (z-index 7 siblings). */
+  .card-art::before{
+    content:""; position:absolute; inset:0; z-index:1;
+    border-radius:inherit; pointer-events:none;}
+  .card-art.rar-C::before{
+    background:linear-gradient(180deg, rgba(26,22,18,.18),
+      rgba(26,22,18,.06) 45%, rgba(26,22,18,.14));}
+  .card-art.rar-R::before{
+    background:linear-gradient(115deg, transparent 42%,
+      rgba(190,220,255,.13) 50%, transparent 58%);}
+  .card-art.rar-SR::before{
+    background:linear-gradient(115deg, transparent 36%,
+      rgba(255,233,168,.16) 46%, rgba(201,168,255,.14) 54%,
+      transparent 64%);}
+  .card-art.rar-L::before{
+    background:linear-gradient(115deg, transparent 32%,
+      rgba(255,140,190,.15) 42%, rgba(255,236,170,.24) 50%,
+      rgba(140,225,255,.15) 58%, transparent 68%);
+    background-size:260% 260%;
+    animation:rarFoil 4.2s ease-in-out infinite alternate;}
+  .card-art.rar-T::before{
+    background:linear-gradient(115deg, transparent 42%,
+      rgba(160,240,225,.1) 50%, transparent 58%);}
+  .card-art.is-evolved::before{
+    background:linear-gradient(115deg, transparent 36%,
+      rgba(255,233,168,.18) 48%, rgba(255,200,230,.12) 56%,
+      transparent 66%);}
+  @keyframes rarFoil{
+    from{background-position:115% 0;}
+    to{background-position:-15% 0;}}
+  @media (prefers-reduced-motion: reduce){
+    .card-art.rar-L::before{animation:none;}
+  }
+
+  /* rarity plate follows the same ladder (text itself unchanged) */
+  .card-rarity.rarity-C{
+    background:rgba(38,34,30,.9); border-color:rgba(150,138,118,.6);
+    color:#d8d0c2; box-shadow:0 2px 6px rgba(0,0,0,.45);}
+  .card-rarity.rarity-R{
+    background:linear-gradient(180deg, rgba(52,88,140,.94),
+      rgba(30,54,94,.94));}
+  .card-rarity.rarity-SR{
+    background:linear-gradient(180deg, rgba(106,62,168,.95),
+      rgba(66,36,112,.95));
+    border-color:#e8c56a;
+    box-shadow:0 3px 9px rgba(0,0,0,.5), 0 0 8px rgba(217,180,92,.45);}
+  .card-rarity.rarity-L{
+    background:linear-gradient(115deg, #f7e08a, #f4d67c 35%,
+      #e8a8c8 62%, #a8d8f0 82%, #f4d67c);
+    box-shadow:0 3px 9px rgba(0,0,0,.5), 0 0 11px rgba(255,214,110,.65);}
   .card-types{
     position:absolute; left:50%; bottom:7px; transform:translateX(-50%); z-index:7;
     display:flex; gap:2px; padding:2px; border-radius:99px;
@@ -5487,7 +5637,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.3.4</span>
+      <span class="game-version" id="gameVersion">v1.3.5</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -7004,7 +7154,7 @@ function cardArtHTML(card, options){
       + artSuitEmblem(suits[0], "rgb(" + elTint + ")", .15) + '</svg>' : "";
   var sparkles = "";
   var spCount = rarity === "L" ? 9 : rarity === "SR" ? 5
-    : card.evolved ? 7 : 0;
+    : card.evolved ? 7 : rarity === "R" ? 3 : 0;
   if(spCount){
     var sp = "";
     for(var s2 = 0; s2 < spCount; s2++){
@@ -16646,7 +16796,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.3.4"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.3.5"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
