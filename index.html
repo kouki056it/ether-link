@@ -5317,30 +5317,6 @@
   .menu-battle.mb-sub b{font-size:17px;
     text-shadow:0 2px 0 rgba(3,48,92,.85);}
 
-  /* --- deck sheet: overlay above the tab bar (deck tab) --- */
-  .menu-deck-sheet{
-    position:absolute; left:7px; right:7px; z-index:20;
-    bottom:88px;
-    display:grid; grid-template-columns:1fr 1fr; gap:8px;
-    padding:9px; border-radius:16px;
-    background:linear-gradient(180deg,rgba(7,61,112,.97),rgba(4,43,84,.98));
-    border:2.5px solid rgba(190,231,255,.7);
-    box-shadow:0 6px 0 rgba(3,38,76,.85), 0 18px 34px rgba(0,24,58,.55),
-      inset 0 2px 0 rgba(255,255,255,.22);
-  }
-  .menu-deck-sheet[hidden]{display:none;}
-  .menu-deck-sheet button{
-    min-height:54px; min-width:0; padding:7px 8px; border-radius:13px;
-    border:2.5px solid rgba(255,255,255,.8); color:#fff; text-align:center;
-    background:linear-gradient(180deg,#5db7ef,#0d68b0);
-    box-shadow:0 5px 0 rgba(3,38,76,.85), inset 0 2px 0 rgba(255,255,255,.5);
-  }
-  .menu-deck-sheet button:active{transform:translateY(4px);
-    box-shadow:0 1px 0 rgba(3,38,76,.85), inset 0 2px 0 rgba(255,255,255,.5);}
-  .menu-deck-sheet b{display:block; font-size:14.5px; font-weight:900;
-    line-height:1.25; white-space:nowrap;
-    text-shadow:0 2px 0 rgba(3,48,92,.85);}
-
   /* --- bottom tab bar: raised centre battle tab --- */
   .menu-tabbar{
     flex:none; display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:3px;
@@ -5362,11 +5338,6 @@
   .menu-tab b{font-size:11px; font-weight:900; line-height:1.2; white-space:nowrap;
     text-shadow:0 1.5px 0 rgba(0,24,58,.85);}
   .menu-tab:active{transform:translateY(2px);}
-  .menu-tab[aria-expanded="true"]{
-    color:#fff; border-color:rgba(190,231,255,.8);
-    background:linear-gradient(180deg,#2b93d8,#0d68b0);
-    box-shadow:0 4px 0 rgba(3,32,66,.9), inset 0 2px 0 rgba(255,255,255,.45);
-  }
   .menu-tab.is-center{
     min-height:74px; margin-top:-19px; padding-top:8px;
     color:#5a3402; border:3px solid #fff; border-radius:16px;
@@ -5451,10 +5422,6 @@
   .tabbar-wrap button{font-family:inherit; -webkit-tap-highlight-color:transparent;}
   .tabbar-wrap button:focus-visible{outline:3px solid #ffe066; outline-offset:2px;}
   .tabbar-wrap .menu-tabbar{width:100%;}
-  /* deck sheet now anchors to the shared bar, on any screen */
-  .tabbar-wrap .menu-deck-sheet{
-    left:0; right:0; bottom:calc(100% + 16px); z-index:49;
-  }
   /* current-location highlight */
   .menu-tab.is-active{
     color:#fff; border-color:rgba(190,231,255,.85);
@@ -5493,8 +5460,11 @@
      Guide screen (v1.3.9): dex / matchup / rules gathered behind
      one bottom tab. Three large entries only, no descriptions;
      each sub-screen returns here (dex/matchup back buttons, the
-     rules sheet closing over this screen). */
-  #guideScreen{
+     rules sheet closing over this screen).
+     Deck screen (v1.4.0): registered decks / deck edit behind the
+     deck tab, same hub layout with two entries; the old deck
+     sheet above the tab bar is replaced by this screen. */
+  #guideScreen,#deckScreen{
     flex:1; min-height:0; display:flex; flex-direction:column;
     padding:12px 14px 6px;
   }
@@ -5528,6 +5498,10 @@
     background:linear-gradient(180deg,#3fae6a,#1e7a45);}
   .guide-item.gi-rules .guide-icon{
     background:linear-gradient(180deg,#8a5fc9,#5b3a94);}
+  .guide-item.di-preset .guide-icon{
+    background:linear-gradient(180deg,#2b93d8,#0d68b0);}
+  .guide-item.di-edit .guide-icon{
+    background:linear-gradient(180deg,#e0a83c,#b97a14);}
   .guide-item b{
     flex:1; min-width:0; font-size:20px; font-weight:900;
     letter-spacing:.08em; line-height:1.25; white-space:nowrap;
@@ -5794,7 +5768,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.3.9</span>
+      <span class="game-version" id="gameVersion">v1.4.0</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -5838,6 +5812,19 @@
 
   <!-- preset (registered) deck select -->
   <section id="presetScreen" class="hidden"></section>
+
+  <!-- deck: registered decks / deck edit behind one tab (v1.4.0) -->
+  <section id="deckScreen" class="hidden" aria-label="デッキ">
+    <h2 class="guide-title">デッキ</h2>
+    <nav class="guide-list" aria-label="デッキ">
+      <button class="guide-item di-preset" data-act="deck-hub-preset">
+        <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="6" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-8 8.5 13.5)"/><rect x="10" y="3" width="11" height="15" rx="2" fill="currentColor" opacity=".55" transform="rotate(8 15.5 10.5)"/></svg></span><b>登録デッキ</b><span class="guide-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="guide-item di-edit" data-act="deck-hub-edit">
+        <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 20h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>デッキ編集</b><span class="guide-chev" aria-hidden="true">›</span>
+      </button>
+    </nav>
+  </section>
 
   <!-- guide: dex / matchup / rules behind one tab (v1.3.9) -->
   <section id="guideScreen" class="hidden" aria-label="ガイド">
@@ -5939,18 +5926,8 @@
   <!-- shared bottom tab bar: shown on every screen except
        during battle and while reconnecting -->
   <div class="tabbar-wrap" id="mainTabbarWrap">
-  <div class="menu-deck-sheet" id="menuDeckSheet" hidden>
-    <button data-act="tab-deck-edit">
-      <b>デッキ編集</b>
-    </button>
-    <button data-act="tab-preset">
-      <b>登録デッキ</b>
-    </button>
-  </div>
-
   <nav class="menu-tabbar" id="mainTabbar" aria-label="メインメニュー">
-    <button class="menu-tab" id="menuDeckTab" data-act="tab-nav" data-tab="deck"
-      aria-expanded="false" aria-controls="menuDeckSheet">
+    <button class="menu-tab" data-act="tab-nav" data-tab="deck">
       <span class="mt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="6" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-8 8.5 13.5)"/><rect x="10" y="3" width="11" height="15" rx="2" fill="currentColor" opacity=".55" transform="rotate(8 15.5 10.5)"/></svg></span><b>デッキ</b>
     </button>
     <button class="menu-tab is-center is-active" data-act="tab-nav" data-tab="home"
@@ -7893,7 +7870,7 @@ function pickCpuTierDeck(){
    screens; kept across rematches until toggled back. */
 var cpuDeckMode = "tier";
 var deckEditIntent = false; /* menu デッキ編集 -> leader select first */
-var presetReturn = "menu";  /* preset screen back target: menu|select|deck */
+var presetReturn = "menu";  /* preset back target: menu|select|deck|deck-hub */
 var dexReturn = "menu";     /* dex back target: menu|select */
 function museModeButtonHTML(){
   return cpuDeckMode === "muse"
@@ -7948,7 +7925,6 @@ function newGame(playerLeaderId, playerPicks, playerDeckIds, presetLabel){
   $("battleScreen").classList.remove("hidden");
   $("resultOverlay").classList.add("hidden");
   $("surrenderBtn").classList.add("hidden");
-  closeDeckSheet();
   closeRulesSheet();
   syncTabbar();
   addLog("対戦開始！ あなたは「"+pl.name+"」、CPUは「"+cl.name+"」です。","sys");
@@ -15489,8 +15465,8 @@ document.addEventListener("click", function(ev){
   if(act === "guide-matchup"){ openMatchup("guide"); return; }
   if(act === "guide-rules"){ openRulesSheet(); return; }
   if(act === "guide-back"){ showGuide(); return; }
-  if(act === "tab-deck-edit"){ navigateTab("deck-edit"); return; }
-  if(act === "tab-preset"){ navigateTab("preset"); return; }
+  if(act === "deck-hub-edit"){ navigateTab("deck-edit"); return; }
+  if(act === "deck-hub-preset"){ navigateTab("preset"); return; }
   if(act.indexOf("menu-") === 0){
     if(act === "menu-cpu"){
       leaveOnlineAndBattleForTab();
@@ -15554,7 +15530,8 @@ document.addEventListener("click", function(ev){
   }
   if(act === "preset-back"){
     $("presetScreen").classList.add("hidden");
-    if(presetReturn === "menu") showMenu();
+    if(presetReturn === "deck-hub") showDeck();
+    else if(presetReturn === "menu") showMenu();
     else if(presetReturn === "deck") openDeckEdit();
     else { $("selectScreen").classList.remove("hidden"); window.scrollTo(0,0); }
     return;
@@ -15819,15 +15796,10 @@ document.addEventListener("click", function(ev){
    launch before anything is tapped (onlineInitResume hides the
    menu synchronously), so the menu never blocks reconnection. */
 var ALL_SCREENS = ["menuScreen","selectScreen","onlineScreen","presetScreen",
-  "guideScreen","matchupScreen","skillSelectScreen","deckEditScreen","dexScreen",
-  "battleScreen"];
+  "deckScreen","guideScreen","matchupScreen","skillSelectScreen","deckEditScreen",
+  "dexScreen","battleScreen"];
 function hideAllScreens(){
   ALL_SCREENS.forEach(function(id){ $(id).classList.add("hidden"); });
-}
-function closeDeckSheet(){
-  var sheet = $("menuDeckSheet"), tab = $("menuDeckTab");
-  if(sheet) sheet.hidden = true;
-  if(tab) tab.setAttribute("aria-expanded", "false");
 }
 function openRulesSheet(){
   var rules = document.querySelector("details.rules");
@@ -15847,7 +15819,8 @@ function closeRulesSheet(){
    The result overlay keeps the bar so the player can move on.
    The tab matching the current screen is highlighted; leader /
    skill select and the online lobby count as the battle (home)
-   tab, deck edit and registered decks as the deck tab. */
+    tab, the deck hub, deck edit and registered decks as the
+    deck tab. */
 function syncTabbar(){
   var wrap = $("mainTabbarWrap");
   if(!wrap) return;
@@ -15861,9 +15834,9 @@ function syncTabbar(){
     && (!battleVisible || resultVisible);
   wrap.hidden = !show;
   document.body.classList.toggle("has-tabbar", show);
-  if(!show) closeDeckSheet();
   var active = "home";
-  if(!$("deckEditScreen").classList.contains("hidden")
+  if(!$("deckScreen").classList.contains("hidden")
+      || !$("deckEditScreen").classList.contains("hidden")
       || !$("presetScreen").classList.contains("hidden")) active = "deck";
   else if(!$("guideScreen").classList.contains("hidden")
       || !$("dexScreen").classList.contains("hidden")
@@ -15918,17 +15891,6 @@ function navigateTab(dest){
       || ONLINE.ui === "reconnecting")) return;
   if(!$("battleScreen").classList.contains("hidden")
       && $("resultOverlay").classList.contains("hidden")) return;
-  if(dest === "deck"){
-    var sheet = $("menuDeckSheet");
-    if(sheet){
-      sheet.hidden = !sheet.hidden;
-      var tab = $("menuDeckTab");
-      if(tab) tab.setAttribute("aria-expanded", sheet.hidden ? "false" : "true");
-    }
-    syncTabbar();
-    return;
-  }
-  closeDeckSheet();
   closeRulesSheet();
   /* never leave a battle in progress or a reconnect in flight;
      the bar is hidden then, this is only a guard */
@@ -15944,6 +15906,9 @@ function navigateTab(dest){
   if(dest === "home" && !$("menuScreen").classList.contains("hidden")){
     syncTabbar(); return;
   }
+  if(dest === "deck" && !$("deckScreen").classList.contains("hidden")){
+    syncTabbar(); return;
+  }
   if(dest === "guide" && !$("guideScreen").classList.contains("hidden")){
     syncTabbar(); return;
   }
@@ -15955,20 +15920,31 @@ function navigateTab(dest){
   }
   leaveOnlineAndBattleForTab();
   if(dest === "home") showMenu();
+  else if(dest === "deck") showDeck();
   else if(dest === "guide") showGuide();
   else if(dest === "deck-edit"){
     if(pendingLeaderId){ deckEditIntent = false; openDeckEdit(); }
     else { deckEditIntent = true; updateCpuModeUI(); showSelect(); }
   }
-  else if(dest === "preset") openPresetSelect("menu");
+  else if(dest === "preset") openPresetSelect("deck-hub");
   syncTabbar();
 }
 function showMenu(){
   hideAllScreens();
   $("menuScreen").classList.remove("hidden");
-  closeDeckSheet();
   document.body.classList.remove("in-battle");
   document.body.classList.remove("rules-open");
+  window.scrollTo(0,0);
+  syncTabbar();
+}
+/* Deck hub (v1.4.0): registered decks / deck edit entries,
+   replacing the sheet that used to open above the tab bar.
+   Registered decks return here via their back button; the deck
+   edit flow (leader / skill / editor) returns via the deck tab. */
+function showDeck(){
+  hideAllScreens();
+  $("deckScreen").classList.remove("hidden");
+  document.body.classList.remove("in-battle");
   window.scrollTo(0,0);
   syncTabbar();
 }
@@ -15977,7 +15953,6 @@ function showMenu(){
 function showGuide(){
   hideAllScreens();
   $("guideScreen").classList.remove("hidden");
-  closeDeckSheet();
   document.body.classList.remove("in-battle");
   window.scrollTo(0,0);
   syncTabbar();
@@ -16589,7 +16564,8 @@ function renderPresetSelect(keepScroll){
     + '</div></div>'
     + (presetReturn === "menu" ? ""
         : '<div class="preset-back"><button class="btn" data-act="preset-back">'
-          + (presetReturn === "deck" ? "デッキ編集へ戻る" : "能力者選択へ戻る")
+          + (presetReturn === "deck" ? "デッキ編集へ戻る"
+            : presetReturn === "deck-hub" ? "デッキへ戻る" : "能力者選択へ戻る")
           + '</button></div>');
   var newList = $("presetList");
   if(newList) observeLazyThumbs(newList);
@@ -17345,7 +17321,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.3.9"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.4.0"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
@@ -18033,12 +18009,11 @@ function onlineValidConfig(cfg){
 }
 function onlineShowBattleUI(){
   document.body.classList.add("in-battle");
-  ["menuScreen","selectScreen","onlineScreen","presetScreen","guideScreen",
+  ["menuScreen","selectScreen","onlineScreen","presetScreen","deckScreen","guideScreen",
    "matchupScreen","skillSelectScreen","deckEditScreen","dexScreen"].forEach(function(id){
     $(id).classList.add("hidden");
   });
   $("battleScreen").classList.remove("hidden");
-  closeDeckSheet();
   closeRulesSheet();
   syncTabbar();
   var sb = $("surrenderBtn");
@@ -18163,7 +18138,7 @@ function onlineUpdateBanner(){
 function onlineShowLobby(ui){
   if(!ONLINE) ONLINE = onlineNewSession();
   ONLINE.ui = ui;
-  ["menuScreen","selectScreen","presetScreen","guideScreen","matchupScreen",
+  ["menuScreen","selectScreen","presetScreen","deckScreen","guideScreen","matchupScreen",
    "skillSelectScreen","deckEditScreen","dexScreen","battleScreen"].forEach(function(id){
     $(id).classList.add("hidden");
   });
@@ -18541,7 +18516,7 @@ function onlineLeaveToSelect(sendBye){
   gameSeq++;
   G = null;
   document.body.classList.remove("in-battle");
-  ["battleScreen","onlineScreen","presetScreen","guideScreen","matchupScreen",
+  ["battleScreen","onlineScreen","presetScreen","deckScreen","guideScreen","matchupScreen",
    "skillSelectScreen","deckEditScreen","dexScreen"].forEach(function(id){
     $(id).classList.add("hidden");
   });
