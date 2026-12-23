@@ -5343,7 +5343,7 @@
 
   /* --- bottom tab bar: raised centre battle tab --- */
   .menu-tabbar{
-    flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:3px;
+    flex:none; display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:3px;
     position:relative; z-index:3; padding:5px 4px 5px;
     border-radius:17px; border:2.5px solid rgba(190,231,255,.55);
     background:linear-gradient(180deg,rgba(7,61,112,.96),rgba(4,38,76,.98));
@@ -5487,8 +5487,56 @@
       + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
   body.has-tabbar .dex-detail-panel{max-height:calc(100dvh - 134px);}
-  /* dex header without its back button */
   .dex-head{padding-left:2px;}
+
+  /* ================================================================
+     Guide screen (v1.3.9): dex / matchup / rules gathered behind
+     one bottom tab. Three large entries only, no descriptions;
+     each sub-screen returns here (dex/matchup back buttons, the
+     rules sheet closing over this screen). */
+  #guideScreen{
+    flex:1; min-height:0; display:flex; flex-direction:column;
+    padding:12px 14px 6px;
+  }
+  .guide-title{
+    margin:2px 2px 14px; font-family:var(--serif); font-size:20px;
+    font-weight:900; color:#f7e7bd; letter-spacing:.08em;
+  }
+  .guide-list{display:grid; gap:12px;}
+  .guide-item{
+    display:flex; align-items:center; gap:15px; min-height:78px;
+    padding:13px 18px 13px 14px; border-radius:16px; text-align:left;
+    border:2px solid #8a6d35; color:#f7e7bd;
+    background:linear-gradient(160deg,#32261a,#1e1710 72%);
+    box-shadow:0 7px 18px rgba(0,0,0,.48),
+      inset 0 2px 0 rgba(240,215,154,.16);
+    font-family:inherit; -webkit-tap-highlight-color:transparent;
+  }
+  .guide-item:active{transform:translateY(2px);}
+  .guide-item:focus-visible{outline:3px solid #ffe066; outline-offset:2px;}
+  .guide-icon{
+    flex:none; width:54px; height:54px; border-radius:15px;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    border:2px solid rgba(255,255,255,.65);
+    box-shadow:0 4px 0 rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.45);
+  }
+  .guide-icon svg{width:31px; height:31px;
+    filter:drop-shadow(0 2px 1px rgba(0,0,0,.45));}
+  .guide-item.gi-dex .guide-icon{
+    background:linear-gradient(180deg,#2b93d8,#0d68b0);}
+  .guide-item.gi-matchup .guide-icon{
+    background:linear-gradient(180deg,#3fae6a,#1e7a45);}
+  .guide-item.gi-rules .guide-icon{
+    background:linear-gradient(180deg,#8a5fc9,#5b3a94);}
+  .guide-item b{
+    flex:1; min-width:0; font-size:20px; font-weight:900;
+    letter-spacing:.08em; line-height:1.25; white-space:nowrap;
+    text-shadow:0 2px 0 rgba(0,0,0,.6);
+  }
+  .guide-chev{
+    flex:none; font-size:28px; font-weight:900; line-height:1;
+    color:var(--sub);
+  }
 
   /* ================================================================
      Frameless battle leaders (v1.3.1): the banner panel, its gold
@@ -5691,11 +5739,8 @@
     .leader-counts2{bottom:4px;}
   }
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<meta name="theme-color" content="#0d1120">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest" />
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </head>
 <body class="in-menu">
 <div class="wrap">
@@ -5749,7 +5794,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.3.8</span>
+      <span class="game-version" id="gameVersion">v1.3.9</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -5794,12 +5839,30 @@
   <!-- preset (registered) deck select -->
   <section id="presetScreen" class="hidden"></section>
 
+  <!-- guide: dex / matchup / rules behind one tab (v1.3.9) -->
+  <section id="guideScreen" class="hidden" aria-label="ガイド">
+    <h2 class="guide-title">ガイド</h2>
+    <nav class="guide-list" aria-label="ガイド">
+      <button class="guide-item gi-dex" data-act="guide-dex">
+        <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6C10.2 4.6 8 4 5 4v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2zm0 0v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>図鑑</b><span class="guide-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="guide-item gi-matchup" data-act="guide-matchup">
+        <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect fill="currentColor" x="4" y="4" width="7" height="7" rx="1.6"/><rect fill="currentColor" opacity=".55" x="13" y="4" width="7" height="7" rx="1.6"/><rect fill="currentColor" opacity=".55" x="4" y="13" width="7" height="7" rx="1.6"/><rect fill="currentColor" x="13" y="13" width="7" height="7" rx="1.6"/></svg></span><b>相性表</b><span class="guide-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="guide-item gi-rules" data-act="guide-rules">
+        <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3A2.7 2.7 0 1 1 12 12.3v1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle fill="currentColor" cx="12" cy="17.2" r="1.35"/></svg></span><b>ルール</b><span class="guide-chev" aria-hidden="true">›</span>
+      </button>
+    </nav>
+  </section>
+
   <!-- matchup table: measured win rates among the 15 decks -->
   <section id="matchupScreen" class="hidden"></section>
 
   <!-- card encyclopedia: every card, illustrated, filterable -->
   <section id="dexScreen" class="hidden" aria-label="カード図鑑">
     <div class="dex-head">
+      <button class="btn" data-act="guide-back"
+        aria-label="ガイドへ戻る">‹ ガイド</button>
       <div>
         <h2>カード図鑑</h2>
         <p id="dexHeadCount"></p>
@@ -5890,18 +5953,12 @@
       aria-expanded="false" aria-controls="menuDeckSheet">
       <span class="mt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="6" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-8 8.5 13.5)"/><rect x="10" y="3" width="11" height="15" rx="2" fill="currentColor" opacity=".55" transform="rotate(8 15.5 10.5)"/></svg></span><b>デッキ</b>
     </button>
-    <button class="menu-tab" data-act="tab-nav" data-tab="dex">
-      <span class="mt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6C10.2 4.6 8 4 5 4v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2zm0 0v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>図鑑</b>
-    </button>
     <button class="menu-tab is-center is-active" data-act="tab-nav" data-tab="home"
       aria-label="ホーム（対戦メニュー）" aria-current="page">
       <span class="mt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4.5 3.5 14 13M19.5 3.5 10 13M11 16l5-5M13 16l-5-5M15.2 15.2l3.3 3.3M8.8 15.2l-3.3 3.3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span><b>対戦</b>
     </button>
-    <button class="menu-tab" data-act="tab-nav" data-tab="matchup">
-      <span class="mt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect fill="currentColor" x="4" y="4" width="7" height="7" rx="1.6"/><rect fill="currentColor" opacity=".55" x="13" y="4" width="7" height="7" rx="1.6"/><rect fill="currentColor" opacity=".55" x="4" y="13" width="7" height="7" rx="1.6"/><rect fill="currentColor" x="13" y="13" width="7" height="7" rx="1.6"/></svg></span><b>相性表</b>
-    </button>
-    <button class="menu-tab" data-act="tab-nav" data-tab="rules">
-      <span class="mt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3A2.7 2.7 0 1 1 12 12.3v1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle fill="currentColor" cx="12" cy="17.2" r="1.35"/></svg></span><b>ルール</b>
+    <button class="menu-tab" data-act="tab-nav" data-tab="guide">
+      <span class="mt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg></span><b>ガイド</b>
     </button>
   </nav>
   </div>
@@ -15428,6 +15485,10 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(act === "tab-nav"){ navigateTab(el.getAttribute("data-tab")); return; }
+  if(act === "guide-dex"){ openDex("guide"); return; }
+  if(act === "guide-matchup"){ openMatchup("guide"); return; }
+  if(act === "guide-rules"){ openRulesSheet(); return; }
+  if(act === "guide-back"){ showGuide(); return; }
   if(act === "tab-deck-edit"){ navigateTab("deck-edit"); return; }
   if(act === "tab-preset"){ navigateTab("preset"); return; }
   if(act.indexOf("menu-") === 0){
@@ -15758,7 +15819,8 @@ document.addEventListener("click", function(ev){
    launch before anything is tapped (onlineInitResume hides the
    menu synchronously), so the menu never blocks reconnection. */
 var ALL_SCREENS = ["menuScreen","selectScreen","onlineScreen","presetScreen",
-  "matchupScreen","skillSelectScreen","deckEditScreen","dexScreen","battleScreen"];
+  "guideScreen","matchupScreen","skillSelectScreen","deckEditScreen","dexScreen",
+  "battleScreen"];
 function hideAllScreens(){
   ALL_SCREENS.forEach(function(id){ $(id).classList.add("hidden"); });
 }
@@ -15800,13 +15862,12 @@ function syncTabbar(){
   wrap.hidden = !show;
   document.body.classList.toggle("has-tabbar", show);
   if(!show) closeDeckSheet();
-  var rules = document.querySelector("details.rules");
   var active = "home";
-  if(rules && rules.open) active = "rules";
-  else if(!$("deckEditScreen").classList.contains("hidden")
+  if(!$("deckEditScreen").classList.contains("hidden")
       || !$("presetScreen").classList.contains("hidden")) active = "deck";
-  else if(!$("dexScreen").classList.contains("hidden")) active = "dex";
-  else if(!$("matchupScreen").classList.contains("hidden")) active = "matchup";
+  else if(!$("guideScreen").classList.contains("hidden")
+      || !$("dexScreen").classList.contains("hidden")
+      || !$("matchupScreen").classList.contains("hidden")) active = "guide";
   document.querySelectorAll("#mainTabbar [data-tab]").forEach(function(btn){
     var isActive = btn.getAttribute("data-tab") === active;
     btn.classList.toggle("is-active", isActive);
@@ -15867,14 +15928,6 @@ function navigateTab(dest){
     syncTabbar();
     return;
   }
-  if(dest === "rules"){
-    closeDeckSheet();
-    var rules = document.querySelector("details.rules");
-    if(rules && rules.open) closeRulesSheet();
-    else openRulesSheet();
-    syncTabbar();
-    return;
-  }
   closeDeckSheet();
   closeRulesSheet();
   /* never leave a battle in progress or a reconnect in flight;
@@ -15891,10 +15944,7 @@ function navigateTab(dest){
   if(dest === "home" && !$("menuScreen").classList.contains("hidden")){
     syncTabbar(); return;
   }
-  if(dest === "dex" && !$("dexScreen").classList.contains("hidden")){
-    syncTabbar(); return;
-  }
-  if(dest === "matchup" && !$("matchupScreen").classList.contains("hidden")){
+  if(dest === "guide" && !$("guideScreen").classList.contains("hidden")){
     syncTabbar(); return;
   }
   if(dest === "deck-edit" && !$("deckEditScreen").classList.contains("hidden")){
@@ -15905,8 +15955,7 @@ function navigateTab(dest){
   }
   leaveOnlineAndBattleForTab();
   if(dest === "home") showMenu();
-  else if(dest === "dex") openDex("menu");
-  else if(dest === "matchup") openMatchup("menu");
+  else if(dest === "guide") showGuide();
   else if(dest === "deck-edit"){
     if(pendingLeaderId){ deckEditIntent = false; openDeckEdit(); }
     else { deckEditIntent = true; updateCpuModeUI(); showSelect(); }
@@ -15920,6 +15969,16 @@ function showMenu(){
   closeDeckSheet();
   document.body.classList.remove("in-battle");
   document.body.classList.remove("rules-open");
+  window.scrollTo(0,0);
+  syncTabbar();
+}
+/* Guide hub (v1.3.9): dex / matchup / rules entries. The rules
+   sheet opens over this screen, so closing it lands back here. */
+function showGuide(){
+  hideAllScreens();
+  $("guideScreen").classList.remove("hidden");
+  closeDeckSheet();
+  document.body.classList.remove("in-battle");
   window.scrollTo(0,0);
   syncTabbar();
 }
@@ -16620,7 +16679,7 @@ var MATCHUP_SHORT = {
   "tier-trehan-knight":"トレハン", "tier-steal-knight":"スティール",
   "tier-samidare-karin":"五月雨カリン"
 };
-var matchupReturn = "preset"; /* screen to go back to: preset | select | menu */
+var matchupReturn = "preset"; /* screen to go back to: preset | select | menu | guide */
 function matchupPct(i, j){
   return (MATCHUP.wins[i][j] + MATCHUP.draws[i][j] / 2) / MATCHUP.games * 100;
 }
@@ -16647,7 +16706,8 @@ function matchupDeckTag(preset){
   return "";
 }
 function openMatchup(from){
-  matchupReturn = from === "select" ? "select" : from === "menu" ? "menu" : "preset";
+  matchupReturn = from === "select" ? "select" : from === "menu" ? "menu"
+    : from === "guide" ? "guide" : "preset";
   hideAllScreens();
   $("matchupScreen").classList.remove("hidden");
   renderMatchup();
@@ -16656,7 +16716,8 @@ function openMatchup(from){
 }
 function closeMatchup(){
   $("matchupScreen").classList.add("hidden");
-  if(matchupReturn === "menu") showMenu();
+  if(matchupReturn === "guide") showGuide();
+  else if(matchupReturn === "menu") showMenu();
   else if(matchupReturn === "select") $("selectScreen").classList.remove("hidden");
   else { $("presetScreen").classList.remove("hidden"); renderPresetSelect(true); }
   window.scrollTo(0,0);
@@ -16724,7 +16785,8 @@ function renderMatchup(){
     + '<div class="mu-rank-list">'+rankRows+'</div>'
     + '</div>'
     + (matchupReturn === "menu" ? ""
-        : '<div class="preset-back"><button class="btn" data-act="matchup-back">戻る</button></div>');
+        : '<div class="preset-back"><button class="btn" data-act="matchup-back">'
+          + (matchupReturn === "guide" ? "‹ ガイド" : "戻る") + '</button></div>');
 }
 function matchupCellDetail(i, j){
   var a = presetById(MATCHUP.ids[i]), b = presetById(MATCHUP.ids[j]);
@@ -17283,7 +17345,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.3.8"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.3.9"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
@@ -17971,8 +18033,8 @@ function onlineValidConfig(cfg){
 }
 function onlineShowBattleUI(){
   document.body.classList.add("in-battle");
-  ["menuScreen","selectScreen","onlineScreen","presetScreen","matchupScreen",
-   "skillSelectScreen","deckEditScreen","dexScreen"].forEach(function(id){
+  ["menuScreen","selectScreen","onlineScreen","presetScreen","guideScreen",
+   "matchupScreen","skillSelectScreen","deckEditScreen","dexScreen"].forEach(function(id){
     $(id).classList.add("hidden");
   });
   $("battleScreen").classList.remove("hidden");
@@ -18101,8 +18163,8 @@ function onlineUpdateBanner(){
 function onlineShowLobby(ui){
   if(!ONLINE) ONLINE = onlineNewSession();
   ONLINE.ui = ui;
-  ["menuScreen","selectScreen","presetScreen","matchupScreen","skillSelectScreen",
-   "deckEditScreen","dexScreen","battleScreen"].forEach(function(id){
+  ["menuScreen","selectScreen","presetScreen","guideScreen","matchupScreen",
+   "skillSelectScreen","deckEditScreen","dexScreen","battleScreen"].forEach(function(id){
     $(id).classList.add("hidden");
   });
   $("onlineScreen").classList.remove("hidden");
@@ -18479,7 +18541,7 @@ function onlineLeaveToSelect(sendBye){
   gameSeq++;
   G = null;
   document.body.classList.remove("in-battle");
-  ["battleScreen","onlineScreen","presetScreen","matchupScreen",
+  ["battleScreen","onlineScreen","presetScreen","guideScreen","matchupScreen",
    "skillSelectScreen","deckEditScreen","dexScreen"].forEach(function(id){
     $(id).classList.add("hidden");
   });
@@ -19875,6 +19937,5 @@ document.addEventListener("keydown", function(ev){
      ページ自体が読み込めれば追加のファイル取得なしで対戦できる。 */
 })();
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body>
 </html>
