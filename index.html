@@ -712,6 +712,8 @@
     border:1.5px solid var(--line); border-radius:99px;
   }
   details.rules summary::-webkit-details-marker{display:none;}
+  /* v1.4.2: no rules entry in the top header (guide -> rules only) */
+  details.rules > summary.rules-summary-hidden{display:none !important;}
   details.rules:not([open]) .rules-body{display:none;}
   details.rules .rules-body{
     position:fixed; z-index:55; left:10px; right:10px;
@@ -3794,7 +3796,8 @@
      drop the life bar (the red orb carries the number) and put
      tag + name + counts on one line above the gear strip.
      ================================================================ */
-  body.in-battle header.top{justify-content:flex-end; padding:1px 8px;}
+  /* v1.4.2: header held only the rules entry in battle; hide the empty row */
+  body.in-battle header.top{display:none;}
   body.in-battle header.top h1{display:none;}
   body.in-battle header.top .btn,
   body.in-battle details.rules summary{
@@ -5724,7 +5727,7 @@
   <header class="top">
     <h1>エーテルリンク<small>星刻の召喚士たち ― 試作版</small></h1>
     <details class="rules">
-      <summary aria-label="ルール"><span class="hdr-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M12 5.2C10.6 3.9 8.4 3.2 5.6 3.2c-.7 0-1.4.1-2.1.2v15.4c.7-.1 1.4-.2 2.1-.2 2.8 0 5 .7 6.4 2 1.4-1.3 3.6-2 6.4-2 .7 0 1.4.1 2.1.2V3.4c-.7-.1-1.4-.2-2.1-.2-2.8 0-5 .7-6.4 2zm0 13.1V6.9c1.3-1.2 3.3-1.8 5.7-1.8.3 0 .6 0 .9.1v12.4c-.3 0-.6-.1-.9-.1-2.4 0-4.4.6-5.7 1.8zM5.5 5.1c2.4 0 4.4.6 5.7 1.8v11.4c-1.3-1.2-3.3-1.8-5.7-1.8-.3 0-.6 0-.9.1V5.2c.3-.1.6-.1.9-.1z"/></svg></span><span class="hdr-label">ルール</span></summary>
+      <summary class="rules-summary-hidden" aria-hidden="true" tabindex="-1"></summary>
       <div class="rules-body">
         <button class="btn rules-close" data-act="close-rules">閉じる</button>
         <div class="icon-legend" aria-label="アイコンの凡例">
@@ -5794,7 +5797,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.4.1</span>
+      <span class="game-version" id="gameVersion">v1.4.2</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -17338,7 +17341,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.4.1"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.4.2"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
