@@ -2118,6 +2118,23 @@
       linear-gradient(180deg, rgba(8,5,2,.32), transparent 26%, transparent 56%, rgba(8,5,2,.64) 100%);}
   .card-art .art-emblem{position:absolute; left:50%; bottom:1%;
     transform:translateX(-50%); width:54%; height:auto; display:block;}
+  /* name-modifier emblem (v1.3.7): one pictogram for the salient
+     word of the name (flame / snow / wave / moon / crown ...),
+     upper right where no orb or icon sits, so cards sharing one
+     painted motif still read as their own name at a glance. Its
+     strength follows the rarity ladder like the suit emblem:
+     faint on a common, glowing on a legendary. */
+  .card-art .art-mod{position:absolute; right:3.5%; top:15%; z-index:1;
+    width:31%; height:auto; display:block; opacity:.5;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.75));}
+  .card-art.rar-C .art-mod{opacity:.34;}
+  .card-art.rar-R .art-mod{opacity:.52;}
+  .card-art.rar-SR .art-mod{opacity:.74;
+    filter:drop-shadow(0 0 4px rgba(255,233,168,.45));}
+  .card-art.rar-L .art-mod{opacity:.92;
+    filter:drop-shadow(0 0 6px rgba(255,233,168,.7));}
+  .card-art.rar-T .art-mod{opacity:.52;}
+  .card-art.is-evolved:not(.rar-L) .art-mod{opacity:.84;}
   .card-art .art-sparkles{position:absolute; inset:0; width:100%; height:100%; display:block;}
   .card-art::after{content:""; position:absolute; inset:0; border-radius:inherit;
     border:2px solid rgba(232,213,168,.55);
@@ -5711,10 +5728,9 @@
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="theme-color" content="#0d1120">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0d1120">
 </head>
 <body class="in-menu">
 <div class="wrap">
@@ -5749,7 +5765,7 @@
           <li><b>未攻撃クリーチャーのMP回復</b>：ターン終了時に、そのターン攻撃しなかった<b>サモン済み</b>クリーチャーがいる場合、その体数分のMPが回復（加算）されます。セット中のクリーチャーは対象になりません。</li>
           <li><b>能力者とスキル選択</b>：全16人から選べます。初期ライフ・初期MP・毎ターンのMP回復量・防御力は能力者ごとに異なります。各能力者は固有スキルを9種（ギア1・ギア2・ギア3に3種ずつ）持っていて、対戦前に<b>各ギアから1つずつ、合計3種</b>を選んで装備します（CPUはギア構成の相性を考えて選びます）。自動発動のスキルは対戦開始時に効果が適用されます。CPUはギア構成の相性を考えてスキルを選びます。</li>
           <li><b>スキル</b>：スキルごとに必要なタイプアイコン（スペード／ハート／ダイヤ／クラブと、人型・竜・獣・水棲・精霊・物質・悪魔・死霊）が決まっていて、サモン済みクリーチャーは自身のタイプアイコンを点灯させます。味方のサモン済みクリーチャーで必要なアイコンが全て揃っている間だけ、MPを払って発動できます。同じアイコンが複数必要な場合は、その数だけ該当タイプのクリーチャーが必要です。クリーチャーが破壊されてアイコンが欠けると使えなくなります（<b>スキルは1ターンに合計1回まで</b>。どれか1つを使うと、そのターンは他のスキルも使えません）。使用できるカード・スキルは緑に光り、未行動のクリーチャーには「Ready」と表示されます。</li>
-          <li><b>カードの見方</b>：カード面には名前ではなく、カード名や種族から決めた主モチーフ（竜・騎士・姫・魔女・獣などの姿）を大きく描いた、ダークファンタジー×歯車×エーテルの光の厚塗りイラストが表示されます。同じモチーフのカードも色調や向き、枠の色で見分けられます。マジックは雷・炎・矢・盾などの効果モチーフのイラストです。左上の緑の丸がコストで、クリーチャーは左真ん中がタイプアイコン、左下の青い丸（剣）が攻撃力、右下の赤い丸（盾）がライフです。レアリティは枠の色で表され（金がレジェンダリー）、名前・レアリティ・効果文はカードをタップした詳細表示で確認できます。<b>マジック</b>はタイプがないためタイプアイコンがなく、紫の枠で攻撃力／ライフの丸もなく、MPを払って即時発動します。</li>
+          <li><b>カードの見方</b>：カード面には名前ではなく、カード名や種族から決めた主モチーフ（竜・騎士・姫・魔女・獣などの姿）を大きく描いた、ダークファンタジー×歯車×エーテルの光の厚塗りイラストが表示されます。同じモチーフのカードも、名前の言葉に合わせた色と右上のエンブレム（炎・雪・波・月・王冠など）、向きで見分けられます。進化後の姿は元の姿と同じ絵柄でより豪華に、スタイル違いは同じ絵柄でスートの紋章だけが変わります。マジックは雷・炎・矢・盾などの効果モチーフのイラストです。左上の緑の丸がコストで、クリーチャーは左真ん中がタイプアイコン、左下の青い丸（剣）が攻撃力、右下の赤い丸（盾）がライフです。レアリティは枠の色で表され（金がレジェンダリー）、名前・レアリティ・効果文はカードをタップした詳細表示で確認できます。<b>マジック</b>はタイプがないためタイプアイコンがなく、紫の枠で攻撃力／ライフの丸もなく、MPを払って即時発動します。</li>
           <li><b>CPUの思考</b>：盤面・MP・手札・除去の温存・リーサル判断などの評価の重みは、最終環境Tier表のデッキ同士の自己対戦（累計約15万戦）による強化学習で調整されています。さらにCPUは、候補となる手順を実際にシミュレーションし、自分のターンの残りとあなたの次のターンの応手まで数手先を読んで、学習済みの評価で最善手を選びます。有望な手順はさらに自分の次のターンまで深く読み、勝負どころでは長く、単純な局面では速く考えます。CPUはあなたの手札やセット中クリーチャーの中身を見ることはなく、公開情報（能力者と装備スキル、墓地、サモン済みクリーチャー、セット中カードのコスト表示、手札・山札の枚数）からあなたのデッキ構成を推定した想定と、一般的な想定を混ぜて判断します。透視効果が有効な間だけ、その範囲で公開された情報を使います。</li>
           <li><b>操作</b>：対戦画面はイラストとアイコン・数字だけの表示で、能力者の名前やスキル名はタップした詳細パネルで確認できます。緑の丸がMP、赤の丸（ハート）がライフ、盾が防御力、能力者の下のアイコンが山札・墓地の枚数で、相手の手札はカード裏の並びで枚数が分かります。自分のターンは自分の能力者側が緑に光ります。カードをタップすると、効果文などの詳細が画面下部のパネルに表示されます。手札のカードを選んだら光っている枠・対象をタップし、サモン済みクリーチャーを選んだら攻撃先をタップします。相手のサモン済みクリーチャーをタップしても詳細を確認できます。自分のスキルは画面左下のスキルカード3枚（ギアI・II・III、MPコストと必要アイコンの点灯／消灯）で示され、緑に光っているときに発動できます。スキルカードをタップするとスキル名と効果文の詳細が表示され、対象が不要なスキルは詳細パネルの「発動する」、対象が必要なスキルは光っている対象をタップして発動します。能力者の左側にある大きな歯車にも、相手・自分それぞれのギアI〜IIIの必要アイコンの点灯／消灯が表示されます。相手（CPU）や自分の能力者をタップすると、ライフ・MP・防御力と、ギアI〜IIIそれぞれのスキル名・必要タイプ・MP・効果文・条件達成状況（使用済みかどうかを含む）を確認できます。攻撃や効果の対象として選べる場面では、能力者のタップは攻撃／対象選択が優先されます。</li>
           <li><b>カードプール</b>：スタンダード相当の全230種（クリーチャー190種・マジック40種）と、凰牙の聖戦相当の94種（クリーチャー84種・マジック10種）、パズル＆ドラゴンズ相当の222種（デッキに入れられるクリーチャー205種・マジック17種。進化後の姿71種はデッキには入らず、進化でのみ登場します）、神々の招集者相当の172種（デッキに入れられるクリーチャー167種・マジック5種。進化後の姿2種とトークンマジック1種はデッキには入らず、効果でのみ登場します）、パズル＆ドラゴンズR相当の267種（デッキに入れられるクリーチャー263種・マジック4種。進化後の姿34種とトークンカードはデッキには入らず、進化・効果でのみ登場します。いずれもスキン解放カードは通常版と同一性能のため1種にまとめています）、エクストラパック相当の55種（デッキに入れられるクリーチャー46種・マジック9種。ブタ・変化の幻狐・幻影分身など旧コモンパック専用カードを含み、進化後の姿1種はデッキには入らず進化でのみ登場します）の合計1040種を実装しています。カード名はオリジナルですが、コスト・攻撃力・ライフ・レアリティ・タイプ（スペード／ハート／ダイヤ／クラブと、人型・竜・獣・水棲・精霊・物質・悪魔・死霊）と能力は各パック相当です。能力はカードをタップした詳細パネルに表示されます。デッキ編集画面では、名前・効果文の検索と、種類・パック・属性・タイプ・レアリティの絞り込みをしながら20枚を選べます。スキル条件タイプがデッキに何枚入っているかも表示されます。</li>
@@ -5768,7 +5784,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.3.6</span>
+      <span class="game-version" id="gameVersion">v1.3.7</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6740,13 +6756,17 @@ function observeLazyThumbs(container){
    race type is the fallback -- then mapped to the closest painted
    motif cell. Magic cards and skills always use sheet 4 (effect
    motifs), picked by name keywords first and otherwise by effect
-   category and element. Cards sharing a motif are told apart by a
-   deterministic per-card variation seeded from the card id: hue
-   rotation, saturation/brightness, horizontal flip, zoom and pan
-   inside the cell, an element-tinted shade, a faint suit emblem,
-   rarity framing and sparkles for SR/L. The same card therefore
-   always renders the same picture everywhere (hand, board,
-   mulligan, deck-editor and registered-deck thumbnails). */
+   category and element. Since v1.3.7 the figure is fixed by the
+   head word itself (artCellFor, never a per-card lottery), the
+   rest of the name picks one modifier emblem and colour wash
+   (artModifier: flame/snow/wave/moon/crown...), and the remaining
+   variation (hue, flip, pan, saturation) is seeded from the name
+   identity, so an evolved form (真・X) and style variants keep the
+   base picture while a different person (・レン) still differs.
+   Rarity framing/graduation (v1.3.5/v1.3.6) sits on top. The same
+   card therefore always renders the same picture everywhere
+   (hand, board, mulligan, deck-editor and registered-deck
+   thumbnails); the opponent's face-down set card has no art. */
 var ART_SUIT_TYPES = ["スペード","ハート","ダイヤ","クラブ"];
 var ART_RACE_TYPES = ["人型","竜","獣","水棲","精霊","物質","悪魔","死霊"];
 var cardArtCache = {};
@@ -6845,14 +6865,14 @@ var ART_MOTIF_KEYWORDS = [
   ["unicorn","ユニコーン"],["pegasus","ペガサス"],
   ["griffin","グリフォン|グリフィン"],["chimera","キマイラ|キメラ"],
   ["cerberus","ケルベロス|ケルブ"],["hydra","ヒュドラ"],
-  ["sphinx","スフィンクス"],["kirin","麒麟"],
-  ["phoenix","鳳凰|朱雀|シームルグ"],
+  ["sphinx","スフィンクス"],["kirin","麒麟|キリン"],
+  ["phoenix","鳳凰|朱雀|シームルグ|フェニックス"],
   ["edragon","龍|リュウジン|リヴァイア"],
-  ["dragon","竜|ドラゴン|ドラグ|ドラゴ|ドレイク|ワイバーン|ファーヴニル"],
+  ["dragon","竜|ドラゴン|ドラグ|ドラゴ|ドレイク|ワイバーン|ファーヴニル|バハムート"],
   ["knight","騎士|パラディン|ナイト|ランサー|槍手"],
   ["swordsman","剣士|剣聖|フェンサー"],
   ["samurai","武者|侍|サムライ|浪人|武士"],
-  ["ninja","忍者|シノビ"],["pirate","海賊|パイレーツ"],
+  ["ninja","忍者|シノビ|シノブ"],["pirate","海賊|パイレーツ"],
   ["thief","盗賊|シーフ|ローグ"],
   ["archer","アーチャー|射手|弓兵|ハンター"],
   ["gunner","ガンナー|狙撃|銃士|銃火"],
@@ -6873,42 +6893,42 @@ var ART_MOTIF_KEYWORDS = [
   ["prince","王子|末裔"],
   ["goddess","女神"],["mother","聖母|賢母"],
   ["angel","天使|セラフィム|エンジェル"],
-  ["demon","悪魔|デーモン|デビル|インプ|魔人|魔将|魔帝|魔物|アスラ|イフリート|インキュバス|サキュバス"],
-  ["oni","鬼|夜叉|オーガ|トロル"],
+  ["demon","悪魔|デーモン|デビル|インプ|魔人|魔将|魔帝|魔物|海魔|鳥魔|獣魔|アスラ|イフリート|インキュバス|サキュバス|バルログ"],
+  ["oni","鬼|夜叉|オーガ|トロル|ゴブリン|オーク"],
   ["tengu","天狗"],
   ["fairy","妖精|フェアリー|ピクシー|シルフ|スプライト|エルフ"],
   ["elemental","精霊|エレメンタル|サラマンダー|ウンディーネ|ノーム"],
   ["ghost","幽霊|亡霊|ゴースト|レイス|悪霊|怨霊|幽鬼|英霊|バンシー|ウィスプ|ソウルイーター"],
   ["lich","リッチ"],["skeleton","骸骨|スケルトン"],
-  ["zombie","ゾンビ|屍"],["reaper","死神|リーパー"],
+  ["zombie","ゾンビ|屍|グール|マミー"],["reaper","死神|リーパー|デュラハン"],
   ["vampire","吸血鬼|ヴァンパイア"],
   ["mermaid","人魚|マーメイド|海女|セイレーン|トリトン"],
   ["centaur","ケンタウロス"],["beastman","獣人"],
-  ["yukionna","雪女"],["child","童子|小人"],
+  ["yukionna","雪女"],["child","童子|小人|悪童"],
   ["guardian","守護者|守り手|番人|護人|センチネル|ガード|ガーディアン|キーパー|渡し守|墓守"],
   ["traveler","旅人|使者|夜行者|巡礼"],
   ["siblings","兄妹"],
   ["fox","妖狐|狐|キツネ"],["tanuki","狸|タヌキ"],
-  ["cat","猫|ネコ"],["dog","犬|ドッグ|ハウンド"],
-  ["wolf","狼|ウルフ|遠吠え"],
+  ["cat","猫|ネコ|ケットシー"],["dog","犬|ドッグ|ハウンド|コボルト"],
+  ["wolf","狼|ウルフ|遠吠え|フェンリル"],
   ["lion","獅子|ライオン"],["tiger","虎|タイガー|白虎"],
   ["bear","熊|ベア"],["elephant","象|エレファント"],
   ["horse","木馬|馬|ホース"],["deer","鹿"],
   ["sheep","羊"],["goat","山羊|ヤギ"],
-  ["cow","牛|バッファロー"],["boar","猪|イノシシ|マヒシャ"],
+  ["cow","牛|バッファロー|ミノタウロス"],["boar","猪|イノシシ|マヒシャ"],
   ["pig","豚|ブタ|ピッグ"],["rabbit","兎|ウサギ|ラビット"],
   ["mouse","鼠|ネズミ|マウス"],["monkey","猿|モンキー"],
   ["frog","蛙|カエル"],["turtle","亀|カメ|玄武"],
-  ["crab","蟹|カニ"],["octopus","蛸|タコ|ディープワン"],
+  ["crab","蟹|カニ"],["octopus","蛸|タコ|ディープワン|アビサル|クラーケン"],
   ["squid","烏賊|イカ"],["catfish","鯰"],
   ["fish","魚|フィッシュ"],["whale","鯨|クジラ"],
   ["shark","鮫|サメ|シャーク"],
-  ["snake","蛇|ヘビ|サーペント|アナンタ|ヨルムンガンド"],
+  ["snake","蛇|ヘビ|サーペント|アナンタ|ヨルムンガンド|バジリスク|ワーム"],
   ["spider","蜘蛛|クモ"],["butterfly","蝶|バタフライ"],
   ["bee","蜂"],["beetle","甲虫|蟲|害虫|ビートル"],
   ["scorpion","蠍|サソリ"],
   ["bird","鳥|バード"],["owl","梟|フクロウ"],
-  ["crow","烏|カラス"],["eagle","鷲|ワシ|鷹|タカ|隼|ホーク"],
+  ["crow","烏|カラス"],["eagle","鷲|ワシ|鷹|タカ|隼|ホーク|ハーピー|ガルーダ"],
   ["bat","蝙蝠|コウモリ"],["rooster","鶏|ニワトリ|鶏鳴"],
   ["penguin","ペンギン"],["peacock","孔雀"],["crane","鶴"],
   ["tapir","獏"],["wheel","輪入道"],["wall","ぬりかべ"],
@@ -6949,7 +6969,7 @@ var ART_MOTIF_KEYWORDS = [
   ["talisman","符"],["seal","封印"],["gift","贈り物"],
   ["vortex","渦"],["rain","雨"],["cloud","雲"],
   ["press","重圧|重力"],["quake","怒り"],["charge","突撃"],
-  ["god","神"],["king2","王"],["beast2","獣"]
+  ["god","神|風伯|雷公"],["king2","王"],["beast2","獣"]
 ];
 var ART_WEAK_KEYWORDS = [
   ["demon","魔"],["ghost","霊"],["statue","像"],["human","贈り主|人|者|子|手"],
@@ -7006,6 +7026,8 @@ function artResolveMotif(card, isMagic, category, rv){
   if(motif === "god" || motif === "king"){
     var head = clean.slice(0, found.idx);
     var inner = artFindMotif(head, ART_MOTIF_KEYWORDS);
+    if(inner && inner.motif === "beast2") inner.motif = "beast";
+    if(inner && inner.motif === "king2") inner.motif = "king";
     if(inner && ART_ANIMAL_MOTIFS.indexOf(inner.motif) >= 0){
       motif = inner.motif;
       kw = inner.kw;
@@ -7025,21 +7047,15 @@ function artResolveMotif(card, isMagic, category, rv){
       var races = (card.types || []).filter(function(t){
         return ART_RACE_TYPES.indexOf(t) >= 0;
       });
-      var pool = races.length ? {
-        "人型":["knight","mage","archer","priest","warrior","dancer","thief","summoner"],
-        "竜":["dragon","edragon","dragon"],
-        "獣":["wolf","cat","fox","bear","beast","lion"],
-        "水棲":["fish","whale","turtle","octopus","crab","jellyfish"],
-        "精霊":["elemental","fairy"],
-        "物質":["robot","gear","crystal","statue"],
-        "悪魔":["demon","oni","vampire"],
-        "死霊":["ghost","skeleton","reaper","zombie"]
+      /* one fixed figure per race, never a per-card lottery: the
+         same kind of card always shows the same kind of picture */
+      motif = (races.length ? {
+        "人型":"knight", "竜":"dragon", "獣":"beast", "水棲":"fish",
+        "精霊":"fairy", "物質":"robot", "悪魔":"demon", "死霊":"ghost"
       }[races[0]] : {
-        fire:["elemental","warrior","dragon"], water:["mermaid","fish","whale"],
-        wind:["fairy","archer","bird"], earth:["robot","beast","tree"],
-        light:["angel","priest","princess"], dark:["demon","ghost","witch"]
-      }[card.el] || ["human"];
-      motif = artPick(rv, 21, pool);
+        fire:"elemental", water:"mermaid", wind:"fairy",
+        earth:"robot", light:"angel", dark:"demon"
+      }[card.el]) || "human";
     }
   }
   return {motif:motif, kw:kw, clean:clean};
@@ -7088,8 +7104,9 @@ var ART_CELLS = {
   vortex:[3,8], iceFx:[3,9], poisonFx:[3,10], crystal:[3,11],
   reviveFx:[3,12], meteor:[3,13], tornado:[3,14], flowerFx:[3,15]
 };
-/* resolved motif -> painted cell; arrays are picked per card so
-   broad motifs (beast, warrior, bird...) spread over several cells */
+/* resolved motif -> painted cell (base map; broad motifs are
+   resolved deterministically by head word in artCellFor below,
+   arrays here only contribute their first entry as a fallback) */
 var ART_MOTIF_CELL = {
   unicorn:"deer", pegasus:"eagle", griffin:"eagle", chimera:"lion",
   cerberus:"dog", hydra:"edragon", sphinx:"lion", kirin:"deer",
@@ -7155,10 +7172,354 @@ var ART_MOTIF_CELL = {
   jellyfish:["fish","crab"], crystal:"crystal",
   star:["fairy","butterfly"], darkness:"ghost", shadow:["ninja","ghost"]
 };
+
+/* ---- deterministic motif -> cell (v1.3.7) ----
+   Broad motifs used to pick a cell per card at random, so the same
+   word showed different animals (海獣 as tiger/bear/wolf, 武将 as a
+   minotaur, 守り手 as statue or knight) and evolved forms could
+   change species. Now the head word itself fixes the figure:
+   海獣 is always the whale, 子獣 the small cat, 武将/将軍 the
+   samurai, センチネル the statue, 旅人 the adventurer, 女神 the
+   angel against 女王/姫 the queen, ゴーレム/石像 the golem against
+   絡繰/兵器 the robot, and so on. */
+function artCellFor(card, resolved){
+  var nm = card.name || "", motif = resolved.motif, kw = resolved.kw;
+  /* four-god and animal modifiers outrank the generic head noun */
+  if(/朱雀/.test(nm)) return "phoenix";
+  if(/白虎|虎将/.test(nm)) return "tiger";
+  if(/蒼龍|青龍/.test(nm)) return "edragon";
+  if(/玄武|霊亀/.test(nm)) return "turtle";
+  if(/金牛/.test(nm)) return "cow";
+  if(/サラマンダー/.test(nm)) return "phoenix";
+  if(/ウンディーネ/.test(nm)) return "fish";
+  if(/ノーム/.test(nm)) return "golem";
+  if(["ghost","skeleton","zombie","lich"].indexOf(motif) >= 0
+      && /死神/.test(nm)) return "reaper";
+  if(["ghost","skeleton","zombie","lich"].indexOf(motif) >= 0
+      && /クモ|蜘蛛/.test(nm)) return "spider";
+  if(motif === "ghost" && /骸骨/.test(nm)) return "skeleton";
+  switch(motif){
+    case "beast":
+      if(kw === "海獣") return "whale";
+      if(kw === "子獣") return "cat";
+      if(kw === "守護獣") return "dog";
+      if(kw === "聖獣" || kw === "神獣") return "lion";
+      if(kw === "宝玉獣") return "tiger";
+      if(kw === "ベヒモス") return "elephant";
+      if(kw === "魔獣") return "wolf";
+      if(kw === "猛獣") return "tiger";
+      if(/獣神|獣王|獣帝/.test(nm)) return "lion";
+      if(/幻獣/.test(nm)) return "deer";
+      if(/鉄星獣/.test(nm)) return "robot";
+      return "bear";
+    case "guardian":
+      if(kw === "センチネル" || kw === "ガード"
+          || kw === "ガーディアン" || /ストーン/.test(nm)) return "golem";
+      if(kw === "渡し守") return "pirate";
+      return "knight";
+    case "traveler":
+      if(kw === "夜行者") return "ninja";
+      if(kw === "使者") return "knight";
+      return "pirate";
+    case "warrior":
+      if(kw === "バーサーカー") return "cow";
+      if(kw === "海兵") return "pirate";
+      if(kw === "戦士") return "knight";
+      return "samurai";
+    case "fairy": return kw === "スプライト" ? "butterfly" : "fairy";
+    case "summoner": return /巫女/.test(nm) ? "miko" : "witch";
+    case "god":
+      if(/海神/.test(nm)) return "edragon";
+      if(/魔神/.test(nm)) return "demon";
+      if(/機神/.test(nm)) return "robot";
+      if(/巨神/.test(nm)) return "golem";
+      if(/母神/.test(nm)) return "angel";
+      if(/漁猟神/.test(nm)) return "fish";
+      if(/雷神|軍神|鍛冶/.test(nm)) return "king";
+      return "angel";
+    case "king":
+      if(kw === "魔王") return "demon";
+      if(/冥府の王/.test(nm)) return "reaper";
+      if(/水軍/.test(nm)) return "pirate";
+      return "king";
+    case "elemental":
+      if(kw === "精霊") return "fairy";
+      return {fire:"phoenix", water:"fish", wind:"fairy",
+        earth:"golem", light:"angel", dark:"ghost"}[card.el] || "fairy";
+    case "oni": return "demon";
+    case "vampire": return "bat";
+    case "zombie": return "skeleton";
+    case "doll":
+      return kw === "土偶" ? "golem" : kw === "ぬいぐるみ" ? "tanuki" : "ghost";
+    case "human": return "knight";
+    case "princess": return kw === "乙女" ? "fairy" : "queen";
+    case "goddess": return "angel";
+    case "archer": return kw === "ハンター" ? "pirate" : "ninja";
+    case "sage": return "owl";
+    case "mage": return kw === "法師" ? "miko" : "witch";
+    case "ghost":
+      if(kw === "ウィスプ") return "fairy";
+      if(kw === "ソウルイーター") return "reaper";
+      if(kw === "英霊") return "angel";
+      return "ghost";
+    case "robot":
+      return /ゴーレム|石像|魔像|騎士像|巨像|鏡像/.test(nm)
+        ? "golem" : "robot";
+    case "swordsman": return "samurai";
+    case "bird": return /鳥魔/.test(nm) ? "demon" : "eagle";
+    case "book": return "bookFx";
+    case "tree": case "flower": return "fairy";
+    case "beastman": return "bear";
+    case "child": return "rabbit";
+    case "siblings": return "cat";
+    case "thief": return "ninja";
+    case "dancer": return "butterfly";
+  }
+  var mapped = ART_MOTIF_CELL[motif] || "knight";
+  return Array.isArray(mapped) ? mapped[0] : mapped;
+}
+/* ---- name modifier -> emblem + tint (v1.3.7) ----
+   The head noun picks the figure; the rest of the name picks one
+   pictogram and the colour wash, so 紅蓮の竜 (flame, red),
+   白銀の竜 (gem, silver) and 黒曜の竜 (gem, obsidian violet) are
+   told apart by the words themselves, not by a random hue. The
+   word closest to the head noun wins (翠姫 over 宵闇, 紅姫 over
+   黒曜), specific compounds outrank generic ones (海神 = wave,
+   not a generic god-sun), and a crown marks ロード/王/女王/姫 --
+   small for a princess, large for a queen. */
+function artNameKey(name){
+  var n = name || "";
+  if(n.indexOf("真・") === 0) n = n.slice(2);
+  n = n.replace(/(スペード|ハート|ダイヤ|クラブ|マキナ)スタイル$/, "");
+  return n;
+}
+var ART_EMBLEM_PATHS = {
+  flame:'<path fill="currentColor" d="M12 1.8c1.3 4-.3 6.1-2 8.2-1.7 2.1-3.1 3.7-3.1 5.9a5.1 5.1 0 0 0 10.2 0c0-1.9-.8-3.5-1.9-5-.3 1.2-1 2.1-2 2.7.8-4.2 0-8.3-1.2-11.8z"/>',
+  snow:'<g fill="currentColor"><rect x="11" y="2" width="2" height="20" rx="1"/><rect x="11" y="2" width="2" height="20" rx="1" transform="rotate(60 12 12)"/><rect x="11" y="2" width="2" height="20" rx="1" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="2.4"/></g>',
+  bolt:'<path fill="currentColor" d="M13.5 1.8 4.5 14h5.6l-1.8 8.2L18 9.6h-5.8z"/>',
+  wave:'<path fill="currentColor" d="M2 9.5c3.3-3.2 6.7-3.2 10 0s6.7 3.2 10 0v3.4c-3.3 3.2-6.7 3.2-10 0s-6.7-3.2-10 0zM2 16.5c3.3-3.2 6.7-3.2 10 0s6.7 3.2 10 0v3.4c-3.3 3.2-6.7 3.2-10 0s-6.7-3.2-10 0z"/>',
+  leaf:'<path fill="currentColor" d="M20.5 3.5C11 3.8 4.2 10.6 3.8 20.2c9.6-.4 16.4-7.2 16.7-16.7zM6 18c1.8-4.6 5-8.4 9.4-11-3.4 3.8-6.4 7.6-9.4 11z"/>',
+  flower:'<g fill="currentColor"><circle cx="12" cy="6" r="3.6"/><circle cx="17.7" cy="10.1" r="3.6"/><circle cx="15.5" cy="16.9" r="3.6"/><circle cx="8.5" cy="16.9" r="3.6"/><circle cx="6.3" cy="10.1" r="3.6"/><circle cx="12" cy="12" r="2.2" fill="#fff8e6"/></g>',
+  moon:'<path fill="currentColor" d="M20.5 15.2A9 9 0 1 1 8.8 3.5a7.2 7.2 0 0 0 11.7 11.7z"/>',
+  star:'<path fill="currentColor" d="M12 2.2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.3l-6 3.3 1.3-6.7-5-4.7 6.8-.8z"/>',
+  sun:'<g fill="currentColor"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.5l1.8 4.4h-3.6zM12 22.5l-1.8-4.4h3.6zM1.5 12l4.4-1.8v3.6zM22.5 12l-4.4 1.8v-3.6zM4.6 4.6l4.3 1.6-2.5 2.5zM19.4 19.4l-4.3-1.6 2.5-2.5zM19.4 4.6l-1.6 4.3-2.5-2.5zM4.6 19.4l1.6-4.3 2.5 2.5z"/></g>',
+  skull:'<path fill="currentColor" d="M12 2.8a7.7 7.7 0 0 1 7.7 7.7c0 2.9-1.5 5.1-3.7 6.4V20a1.2 1.2 0 0 1-1.2 1.2H9.2A1.2 1.2 0 0 1 8 20v-3.1C5.8 15.6 4.3 13.4 4.3 10.5A7.7 7.7 0 0 1 12 2.8z"/><circle fill="#171208" cx="9" cy="11" r="1.8"/><circle fill="#171208" cx="15" cy="11" r="1.8"/>',
+  paw:'<g fill="currentColor"><ellipse cx="5" cy="9.8" rx="2.1" ry="3" transform="rotate(-18 5 9.8)"/><ellipse cx="9.2" cy="5.4" rx="2.2" ry="3.1" transform="rotate(-6 9.2 5.4)"/><ellipse cx="14.8" cy="5.4" rx="2.2" ry="3.1" transform="rotate(6 14.8 5.4)"/><ellipse cx="19" cy="9.8" rx="2.1" ry="3" transform="rotate(18 19 9.8)"/><path d="M12 11c3.5 0 6.4 2.7 6.4 5.6 0 2.3-1.9 3.8-4.2 3.8-1.4 0-2.9-.5-4.5 0-2.3.7-4.6-.6-4.6-3.2 0-2.9 3.4-6.2 6.9-6.2z"/></g>',
+  dragon:'<path fill="currentColor" d="M2.8 3.2 7.8 6.2C10.5 5.2 13.5 5.6 16 7.2l5.8 2.4-5 1.8 3.8 2.4-5.4.8c-.4 2.4-1.8 4.2-4 5l1.8 2.6-4.2-1.8c-2.4-.2-4.2-1.8-4.8-4.2L2 21l.8-6.2C2.2 12.4 2.8 10 4.6 8.4L2.4 6.4l3 .4C4.4 5.6 3.5 4.4 2.8 3.2z"/><circle fill="#fff8e6" cx="11" cy="9" r="1.3"/>',
+  demon:'<path fill="currentColor" d="M4.2 2.4c2.7.7 4.5 2.3 5.3 4.8h5c.8-2.5 2.6-4.1 5.3-4.8-.3 3.3-1.3 5.7-2.9 7.5.4 4.7-1.5 8.6-4.9 11.7-3.4-3.1-5.3-7-4.9-11.7-1.6-1.8-2.6-4.2-2.9-7.5z"/><path fill="#fff8e6" d="M7.6 12.6l3-1-.6 2.2-2.4.4zM16.4 12.6l-3-1 .6 2.2 2.4.4z"/>',
+  gear:'<g fill="currentColor"><rect x="10.5" y="1.8" width="3" height="20.4" rx="1.2"/><rect x="10.5" y="1.8" width="3" height="20.4" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.5" y="1.8" width="3" height="20.4" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.5" y="1.8" width="3" height="20.4" rx="1.2" transform="rotate(135 12 12)"/><path fill-rule="evenodd" d="M12 5.6a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8zm0 3.8a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2z"/></g>',
+  crown:'<path fill="currentColor" d="M3 19.5h18v2H3zM3.2 17.5 2.4 7l5.4 4L12 4.2 16.2 11l5.4-4-.8 10.5z"/>',
+  sword:'<path fill="currentColor" d="M21 3 12.6 17.6 6.4 11.4Z"/><path fill="currentColor" d="M6 11.5 12.5 18 10.6 19.9 4.1 13.4Z"/><path fill="currentColor" d="M7.1 14.5 9.5 16.9 5.1 21.3 2.7 18.9Z"/><circle fill="currentColor" cx="3.6" cy="20.4" r="2.1"/>',
+  arrow:'<path fill="currentColor" d="M21.5 2.5 12 4l3.4 3.4-9.9 9.9 2.1 2.1 9.9-9.9L20.9 13zM4.6 15.4 2.5 21.5l6.1-2.1-2-2z"/>',
+  music:'<path fill="currentColor" d="M9.5 18.5V5.2L20 3v12.3h-2.4V6L11.9 7.2v11.3z"/><circle fill="currentColor" cx="6.8" cy="18.5" r="2.9"/><circle fill="currentColor" cx="17.3" cy="15.3" r="2.9"/>',
+  eye:'<path fill="currentColor" d="M1.8 12C4.8 7 8.3 4.8 12 4.8S19.2 7 22.2 12c-3 5-6.5 7.2-10.2 7.2S4.8 17 1.8 12z"/><circle fill="#171208" cx="12" cy="12" r="3.2"/>',
+  drop:'<path fill="currentColor" d="M12 2.6c3.2 5.2 6.2 8.4 6.2 11.6a6.2 6.2 0 1 1-12.4 0C5.8 11 8.8 7.8 12 2.6z"/>',
+  gem:'<path fill="currentColor" d="M12 2.2 19.2 12 12 21.8 4.8 12z"/><path fill="rgba(255,248,230,.45)" d="M12 2.2 19.2 12H12z"/>',
+  cloud:'<path fill="currentColor" d="M7 19a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.6 4.8 4.8 0 0 1 17.5 19z"/>',
+  wind:'<path d="M3 8h10.5a3 3 0 1 0-3-3.2M2 13h14.5a3 3 0 1 1-3 3.2M4 18h7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" fill="none"/>',
+  heart:'<path fill="currentColor" d="M12 20.8S3.4 15.6 3.4 9.7A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 8.6 3c0 5.9-8.6 11.1-8.6 11.1z"/>',
+  shield:'<path fill="currentColor" d="M12 2.8 19.2 5.4v5.8c0 5.2-3 8.7-7.2 10.2C7.8 19.9 4.8 16.4 4.8 11.2V5.4Z"/>',
+  book:'<path fill="currentColor" d="M5 3.5h13.5V20H7a2 2 0 0 1-2-2z"/><path fill="#171208" d="M8 6h7.5v2H8zM8 10h7.5v2H8z"/>',
+  flask:'<path fill="currentColor" d="M9.8 2.8h4.4v5.4l4.2 6.3a5.4 5.4 0 0 1-4.5 8.3h-3.8a5.4 5.4 0 0 1-4.5-8.3l4.2-6.3z"/>',
+  wing:'<path fill="currentColor" d="M3 21c.4-9.8 7-16.6 18-18-.8 10.6-6.8 16.8-15.4 17.4l4.6-6.2L4.6 19z"/>',
+  claw:'<path fill="currentColor" d="M6.5 2.8c.6 6-1 11.4-4.7 16.4 4.8-3.4 7.6-8.6 8.2-15zM13 2.2c.4 6.4-1.6 12.2-5.8 17.4C12.4 16 15.6 10.4 16.4 3.4zM19.4 3c.2 6.2-2.2 11.6-6.8 16.2 5.4-3.2 9-8.4 10.2-14.8z"/>'
+};
+/* [pattern, emblem, weight] -- higher weight = more specific */
+var ART_MOD_EMBLEMS = [
+  [/海神|海女神/, "wave", 9], [/雷神|雷公/, "bolt", 9],
+  [/軍神/, "sword", 9], [/魔神/, "demon", 9], [/機神/, "gear", 9],
+  [/母神/, "heart", 9], [/竜姫|竜女帝|竜喚士|龍喚士/, "dragon", 9],
+  [/鬼姫|鬼子|鬼火|女鬼/, "demon", 9], [/精霊姫|精霊王/, "wing", 9],
+  [/雪女/, "snow", 9], [/雷子/, "bolt", 9], [/海獣|海魔/, "wave", 9],
+  [/子獣/, "paw", 9], [/歌い手|歌姫|舞姫|吟遊詩人/, "music", 9],
+  [/射手|アーチャー/, "arrow", 9],
+  [/ロード|ローダー/, "crown", 8], [/女王|女帝|王子|魔王|竜王|獣王|覇王|覇者/, "crown", 8],
+  [/姫/, "crown", 7],
+  [/紅蓮|灼熱|炎獄|陽炎|煉獄|熔岩|炎|火詠み|炉火|火球/, "flame", 6],
+  [/氷河|氷|雪|凍|霜/, "snow", 6],
+  [/雷鳴|雷霆|雷歯車|雷/, "bolt", 6],
+  [/深海|深淵|冥海|潮騒|潮|波濤|波|海|水/, "wave", 5],
+  [/森羅|森|若葉|樹|大樹|世界樹/, "leaf", 5],
+  [/桜|桃|花|薔薇|蓮|椿|菊|蘭|向日葵|撫子/, "flower", 6],
+  [/残月|月影|月光|月詠み|月下|真夜中|月/, "moon", 6],
+  [/煌星|星屑|星霊|星詠み|星/, "star", 6],
+  [/骸骨|墓守|墓所|墓|亡霊|怨霊|怨念|死神|死/, "skull", 6],
+  [/宵闇|影縫い|影|闇|冥府|冥土|暗夜/, "moon", 5],
+  [/聖輝|聖夜|聖剣|聖典|聖獣|聖竜|太陽|暁|黎明|陽だまり|光/, "sun", 5],
+  [/疾風|烈風|暴風|突風|嵐|風詠み|風精|風/, "wind", 5],
+  [/毒/, "drop", 6], [/霧/, "cloud", 6],
+  [/夢幻|幻影|幻/, "eye", 5],
+  [/歯車|絡繰|機甲|鉄/, "gear", 5],
+  [/竜|龍/, "dragon", 3], [/鬼|夜叉/, "demon", 4],
+  [/獣爪|鉤爪|爪/, "claw", 6], [/獣|猫|狼|狐/, "paw", 3],
+  [/剣|刃|槍/, "sword", 4], [/盾|結界|守護|守り手|守り/, "shield", 4],
+  [/歌声|旋律|歌/, "music", 5], [/矢/, "arrow", 5],
+  [/飛竜|翼|羽ばたき|凰/, "wing", 5],
+  [/魔導書|聖典|書|契約|巻物/, "book", 5],
+  [/薬|錬金|果実|林檎/, "flask", 5],
+  [/虹色|虹/, "star", 6],
+  [/紅|赤|緋|朱|蒼|青|翠|緑|白銀|白|黒曜|黒|黄金|金色|紫|琥珀|瑠璃|真珠|黄昏/,
+    "gem", 4],
+  [/神/, "sun", 2], [/王/, "crown", 4],
+  [/朱雀/, "flame", 9], [/白虎/, "paw", 9], [/蒼龍|青龍/, "wave", 9],
+  [/玄武|霊亀/, "shield", 9], [/金牛/, "paw", 9],
+  [/石像|巨像|ゴーレム|魔像|騎士像|鏡像/, "gear", 6],
+  [/宝箱|財宝|宝玉/, "gem", 6], [/巫女/, "flower", 6],
+  [/絶望|終焉/, "skull", 5], [/希望|未来|伝説|幸運|永遠|悠久/, "star", 5],
+  [/静寂|刹那/, "moon", 5], [/堕天|天空/, "wing", 5],
+  [/憤怒|怒り/, "flame", 5], [/慈愛|魅惑|魅了|友情/, "heart", 5],
+  [/薄明|目覚め|夜明け|復活|凱旋/, "sun", 5],
+  [/天晶|古代|秩序/, "gem", 5], [/混沌|神秘/, "eye", 5],
+  [/破壊|捕食/, "claw", 5], [/彷徨|疾風/, "wind", 5],
+  [/双頭|三つ首|八首|双/, "eye", 5], [/千の|万の/, "star", 5],
+  [/豊穣|春風|山の|楽園|木漏れ日|若葉/, "leaf", 5],
+  [/糖衣|スイーツ|お菓子|茶釜|陶芸/, "flask", 5],
+  [/怨念|怨霊/, "skull", 6],
+  [/蘇生|復活/, "sun", 6], [/帰還/, "wind", 6], [/灯火/, "flame", 6],
+  [/墓守/, "shield", 7], [/冥土|冥府/, "moon", 7],
+  [/玉座/, "crown", 8], [/魔封じ|封印|封じ/, "shield", 7]
+];
+/* [pattern, shade tint "r,g,b", emblem colour, weight] */
+var ART_MOD_TINTS = [
+  [/虹色|虹/, "255,170,215", "#ffd7ec", 7],
+  [/紅蓮|灼熱|炎獄|陽炎|煉獄|熔岩/, "255,112,52", "#ffb37a", 7],
+  [/炎|火詠み|炉火|火球/, "255,122,60", "#ffb37a", 5],
+  [/氷河|氷|雪|凍|霜/, "165,222,255", "#d8f2ff", 7],
+  [/雷鳴|雷霆|雷/, "255,224,110", "#ffeeb0", 6],
+  [/桜|桃/, "255,172,202", "#ffd3e4", 7],
+  [/翠玉|翡翠|翠嵐/, "92,226,178", "#b8f4dc", 7],
+  [/翠|緑|若葉|森/, "96,222,150", "#bdf2d2", 6],
+  [/蒼穹|蒼|青|瑠璃|碧/, "92,172,255", "#bcdfff", 6],
+  [/紅|赤|緋|朱/, "255,86,72", "#ffb0a4", 6],
+  [/白銀|銀/, "218,230,246", "#eef4ff", 6],
+  [/真珠/, "242,226,202", "#fff3dc", 6],
+  [/白/, "246,240,226", "#fffaf0", 5],
+  [/黒曜|漆黒|黒/, "148,118,222", "#cdbcf5", 6],
+  [/黄金|金色|金牛/, "255,206,92", "#ffe6a8", 6],
+  [/琥珀/, "255,182,84", "#ffd9a3", 6],
+  [/黄昏/, "255,162,84", "#ffcf9e", 6],
+  [/深海|深淵|冥海/, "74,150,255", "#a9d2ff", 6],
+  [/潮騒|潮|波濤|波|海|水/, "80,182,255", "#b2e0ff", 5],
+  [/残月|月影|月光|月詠み|月下|真夜中|月/, "255,232,172", "#fff0c4", 6],
+  [/煌星|星屑|星霊|星詠み|星/, "255,222,142", "#ffedb8", 6],
+  [/宵闇|影|闇|冥府|冥土|暗夜/, "162,124,255", "#d3c0ff", 5],
+  [/聖輝|聖|太陽|暁|黎明|陽だまり|光/, "255,226,152", "#fff0c0", 5],
+  [/疾風|烈風|暴風|突風|嵐|風/, "112,232,202", "#bef5e6", 5],
+  [/大地|砂漠|岩|石/, "232,184,96", "#f2d5a0", 5],
+  [/毒/, "192,142,255", "#e0c6ff", 6],
+  [/霧/, "182,202,224", "#dde9f5", 5],
+  [/夢幻|幻/, "202,164,255", "#e4d2ff", 5],
+  [/骸骨|墓|亡霊|死/, "212,222,238", "#e8eef7", 5],
+  [/花|薔薇|蓮|椿|菊|蘭|向日葵|撫子/, "255,172,202", "#ffd3e4", 5],
+  [/糖衣|スイーツ|お菓子/, "255,186,214", "#ffd9ea", 5],
+  [/鬼|夜叉/, "255,96,84", "#ffb8ae", 3],
+  [/樹|大樹|世界樹|賢樹/, "96,222,150", "#bdf2d2", 5],
+  [/怨念|絶望|終焉/, "162,124,255", "#d3c0ff", 5],
+  [/希望|未来|伝説|幸運/, "255,222,142", "#ffedb8", 5],
+  [/天晶/, "165,222,255", "#d8f2ff", 6],
+  [/歯車|鉄|機/, "182,202,224", "#dde9f5", 4]
+];
+/* person suffix colours: 骸骨の幽鬼・モモ (peach) against
+   ・タマ (pearl) -- the emblem keeps the main word's shape and
+   takes the person's colour */
+var ART_PERSON_COLORS = {
+  "アオ":"#8fd0ff", "アカ":"#ffb0a4", "ベニ":"#ff9d94", "ミドリ":"#a8ecc4",
+  "ムラサキ":"#d3b8ff", "シロ":"#fffaf0", "クロ":"#b8a8e8", "キン":"#ffe6a8",
+  "ギン":"#eef4ff", "ユキ":"#d8f2ff", "ソラ":"#a9d8ff", "ヒカリ":"#fff0c0",
+  "ツキ":"#fff0c4", "ハナ":"#ffd3e4", "モモ":"#ffc9d9", "サクラ":"#ffd9e8",
+  "バラ":"#ffb3c8", "スミレ":"#cdbcf5", "アジサイ":"#b8c8ff",
+  "ヒマワリ":"#ffe98a", "タンポポ":"#fff0a0", "モミジ":"#ffb37a",
+  "ユリ":"#ffeef2", "クモ":"#c8c2dc", "ヤマ":"#bdf2d2", "ウタ":"#e4d2ff",
+  "ヒナ":"#fff0b8", "ナツ":"#a9e2ff", "フユ":"#d8f2ff", "アキ":"#ffcf9e",
+  "ハル":"#ffd9ea", "ルリ":"#9fc8ff", "アメ":"#a9d2ff", "キイ":"#ffeeb0",
+  "ハイ":"#dde3ea", "タマ":"#fff3dc", "チャ":"#c4ecc8", "コン":"#9fb8e8",
+  "シュ":"#ffb0a4", "レン":"#ffd3e4", "リン":"#e8eef7", "レイ":"#d8f2ff"
+};
+function artModifier(main, cellName){
+  var bestE = null, bestT = null;
+  ART_MOD_EMBLEMS.forEach(function(e){
+    var m = main.match(e[0]);
+    if(!m) return;
+    if(e[1] === "dragon" && (cellName === "dragon" || cellName === "edragon"))
+      return;
+    var score = e[2] * 10 + m.index + m[0].length;
+    if(!bestE || score > bestE.score) bestE = {key:e[1], score:score};
+  });
+  ART_MOD_TINTS.forEach(function(t){
+    var m = main.match(t[0]);
+    if(!m) return;
+    var score = t[3] * 10 + m.index + m[0].length;
+    if(!bestT || score > bestT.score)
+      bestT = {tint:t[1], color:t[2], score:score};
+  });
+  return {emblem:bestE ? bestE.key : null,
+    tint:bestT ? bestT.tint : null, color:bestT ? bestT.color : null};
+}
+
+/* ---- group-aware hue/flip assignment (v1.3.7) ----
+   Cards that would otherwise look alike -- same painted cell,
+   same modifier emblem, same colour wash, same figure size --
+   form a group, and inside the group hue and flip are dealt out
+   in a fixed rotation (7 hues 18+ degrees apart, flip alternating)
+   instead of rolled per card. Two cards of one group therefore
+   never share both hue and facing until the group passes fourteen
+   members, however their names hash. Assignment is by name
+   identity, so evolved forms and style variants keep the base
+   card's hue and facing, while same-title different-person cards
+   (骸骨の幽鬼・モモ / ・タマ) land on different steps. */
+function artFigScale(nameKey){
+  return /幼|小竜|子獣|小人|童子|悪童|インプ|小魚|小鬼/.test(nameKey)
+    ? .84 : /巨鳥|大鳥|巨像|巨人|巨獣|古龍|巨神/.test(nameKey) ? 1.05 : 1;
+}
+var ART_VARIANTS = null;
+function artVariantMap(){
+  if(ART_VARIANTS) return ART_VARIANTS;
+  ART_VARIANTS = {};
+  if(typeof CARD_BY_ID === "undefined") return ART_VARIANTS;
+  var groups = {}, seen = {};
+  Object.keys(CARD_BY_ID).forEach(function(id){
+    var card = CARD_BY_ID[id], nameKey = artNameKey(card.name);
+    if(seen[nameKey]) return;
+    seen[nameKey] = 1;
+    var isMagic = !!card.effect, category = artEffectCategory(card);
+    var rng = artRng(artHash(nameKey + "|card")), rv = [];
+    for(var i = 0; i < 40; i++) rv.push(rng());
+    var resolved = artResolveMotif(card, isMagic, category, rv);
+    var cellName = isMagic
+      ? artMagicCell(card, resolved.motif, category)
+      : artCellFor(card, resolved);
+    var parts = nameKey.split("・");
+    var mod = artModifier(parts[0], cellName);
+    if(!mod.emblem && !mod.tint && parts.length > 1)
+      mod = artModifier(parts.slice(1).join("・"), cellName);
+    if(!mod.emblem)
+      mod.emblem = {fire:"flame", water:"wave", wind:"wind",
+        earth:"leaf", light:"sun", dark:"moon"}[card.el] || "star";
+    var gk = [cellName, mod.emblem, mod.tint || "",
+      artFigScale(nameKey)].join("|");
+    (groups[gk] = groups[gk] || []).push(
+      {nameKey:nameKey, hasTint:!!mod.tint});
+  });
+  Object.keys(groups).forEach(function(gk){
+    var list = groups[gk].sort(function(a, b){
+      return a.nameKey < b.nameKey ? -1 : 1;
+    });
+    var rot = artHash(gk) % 7;
+    list.forEach(function(e, idx){
+      var pal = e.hasTint
+        ? [-54,-36,-18,0,18,36,54] : [-63,-42,-21,0,21,42,63];
+      ART_VARIANTS[e.nameKey] = {
+        hue:pal[(rot + idx * 3) % 7], flip:((idx + rot) % 2 === 0)};
+    });
+  });
+  return ART_VARIANTS;
+}
 /* magic: name keywords first (the name says what it looks like),
    then the resolved motif, then effect category + element */
 var ART_MAGIC_NAME_FX = [
   [/眠/, "flowerFx"], [/蘇生|復活|帰還/, "reviveFx"],
+  [/咆哮|遠吠え|威嚇|羽ばたき/, "tornado"], [/魔物/, "vortex"],
+  [/円舞|夢想/, "flowerFx"], [/鶏鳴/, "holy"],
   [/石化/, "crystal"], [/毒/, "poisonFx"], [/雷/, "lightning"],
   [/氷|凍|雪/, "iceFx"], [/渦/, "vortex"], [/矢/, "arrow"],
   [/結界|盾/, "shieldFx"], [/魔導書|聖典|巻物|契約/, "bookFx"],
@@ -7190,6 +7551,8 @@ function artMagicCell(card, motif, category){
     banner:"holy", trap:"poisonFx", fountain:"potionFx", thread:"vortex",
     fruit:"potionFx", egg:"flowerFx", lantern:"holy", cloak:"vortex",
     throne:"holy", crown:"holy", emblem:"shieldFx", board:"bookFx",
+    dragon:"tornado", wolf:"tornado", cat:"holy", demon:"vortex",
+    tree:"flowerFx", human:"arrow", rooster:"holy", bird:"tornado",
     talisman:"bookFx", fan:"tornado", boot:"tornado", fur:"shieldFx",
     charge:"meteor", roar:"tornado", prayer:"holy", cheer:"flowerFx",
     descent:"holy", return:"reviveFx", wings:"holy", circle:"shieldFx",
@@ -7224,34 +7587,25 @@ function cardArtHTML(card, options){
   var isMagic = !!opt.skill || !!card.effect;
   var rarity = card.rarity || (opt.skill ? "SR" : "C");
   var category = artEffectCategory(card);
-  var seedText = [card.id || "", card.name || "", card.el || "",
-    uniqueTypes.join(","), card.pack || "", rarity, card.cost || 0,
-    category, opt.skill ? "skill" : ""].join("|");
+  var nameKey = artNameKey(card.name);
+  var seedText = nameKey + "|" + (opt.skill ? "skill" : "card");
   var rng = artRng(artHash(seedText));
   var rv = [];
   for(var i = 0; i < 40; i++) rv.push(rng());
 
   var resolved = artResolveMotif(card, isMagic, category, rv);
-  var cellName;
-  if(isMagic){
-    cellName = artMagicCell(card, resolved.motif, category);
-  } else {
-    /* a few names say more than the head noun does: elemental
-       spirits by kind, and death/spider epithets on ghost cards */
-    var nm = card.name || "";
-    if(/サラマンダー/.test(nm)) cellName = "phoenix";
-    else if(/ウンディーネ/.test(nm)) cellName = "fish";
-    else if(/ノーム/.test(nm)) cellName = "golem";
-    else if(["ghost","skeleton","zombie","lich"].indexOf(resolved.motif) >= 0
-        && /死神/.test(nm)) cellName = "reaper";
-    else if(["ghost","skeleton","zombie","lich"].indexOf(resolved.motif) >= 0
-        && /クモ|蜘蛛/.test(nm)) cellName = "spider";
-    else if(resolved.motif === "ghost" && /骸骨/.test(nm)) cellName = "skeleton";
-    else {
-      var mapped = ART_MOTIF_CELL[resolved.motif] || "knight";
-      cellName = Array.isArray(mapped) ? artPick(rv, 23, mapped) : mapped;
-    }
-  }
+  var cellName = isMagic
+    ? artMagicCell(card, resolved.motif, category)
+    : artCellFor(card, resolved);
+  /* modifier emblem + tint from the name itself (person suffix
+     only when the main name carries no salient word) */
+  var nameParts = nameKey.split("・");
+  var mod = artModifier(nameParts[0], cellName);
+  if(!mod.emblem && !mod.tint && nameParts.length > 1)
+    mod = artModifier(nameParts.slice(1).join("・"), cellName);
+  if(!mod.emblem)
+    mod.emblem = {fire:"flame", water:"wave", wind:"wind",
+      earth:"leaf", light:"sun", dark:"moon"}[card.el] || "star";
   var cell = ART_CELLS[cellName] || ART_CELLS.knight;
   var sheet = cell[0] + 1, col = cell[1] % 4, row = Math.floor(cell[1] / 4);
 
@@ -7273,14 +7627,17 @@ function cardArtHTML(card, options){
     L:  {sat:1.34, bri:1.12, con:1.10, zoom:4.70, zoomVar:.18},
     T:  {sat:.8,   bri:.97,  con:.95,  zoom:4.10, zoomVar:.1}
   }[artRarity] || {sat:.94, bri:1, con:1, zoom:4.20, zoomVar:.13};
-  var hueSteps = [-42,-30,-18,-9,0,9,18,30,42,58];
-  var hue = hueSteps[Math.floor(rv[5] * hueSteps.length) % hueSteps.length];
+  var variant = opt.skill ? null : artVariantMap()[nameKey];
+  var hue = variant ? variant.hue : (mod.tint
+    ? [-28,-14,0,14,28][Math.floor(rv[5] * 5) % 5]
+    : Math.round((((artHash(nameKey) * 0.6180339887) % 1) * 120 - 60) / 6) * 6);
   var sat = ((0.92 + rv[6] * 0.34) * artPres.sat).toFixed(2);
   var bri = ((0.90 + rv[7] * 0.20) * artPres.bri).toFixed(2);
-  var flip = rv[37] < .5;
+  var flip = variant ? variant.flip : rv[37] < .5;
   var zoom = artPres.zoom + rv[38] * artPres.zoomVar;
   if(card.evolved && rarity === "L") zoom += 0.06;
-  var panX = (rv[39] - .5) * 0.05, panY = (rv[15] - .5) * 0.05;
+  var panX = (rv[39] - .5) * 0.08, panY = (rv[15] - .5) * 0.08;
+  var figScale = artFigScale(nameKey);
   function pos(c, pan){
     var p = (c * zoom / 4 + zoom / 8 - .5 + pan) / (zoom - 1);
     return (Math.max(0, Math.min(1, p)) * 100).toFixed(2);
@@ -7289,11 +7646,26 @@ function cardArtHTML(card, options){
     + "background-size:" + (zoom * 100).toFixed(1) + "% " + (zoom * 100).toFixed(1) + "%;"
     + "filter:hue-rotate(" + hue + "deg) saturate(" + sat + ") brightness(" + bri + ")"
     + " contrast(" + artPres.con + ");"
-    + (flip ? "transform:scaleX(-1);" : "");
+    + (flip || figScale !== 1
+      ? "transform:" + (flip ? "scaleX(-1) " : "")
+        + (figScale !== 1 ? "scale(" + figScale + ")" : "") + ";"
+      : "");
 
-  var elTint = {fire:"255,122,60", water:"70,160,255", wind:"80,220,170",
-    earth:"230,180,90", light:"255,224,140", dark:"170,110,255"}[card.el]
-    || "240,215,154";
+  var elTint = mod.tint || {fire:"255,122,60", water:"70,160,255",
+    wind:"80,220,170", earth:"230,180,90", light:"255,224,140",
+    dark:"170,110,255"}[card.el] || "240,215,154";
+  var modEmblem = "";
+  if(mod.emblem && ART_EMBLEM_PATHS[mod.emblem]){
+    var modW = resolved.motif === "princess" && mod.emblem === "crown"
+      ? 22 : (resolved.motif === "queen" || resolved.motif === "king")
+        && mod.emblem === "crown" ? 36 : 31;
+    var personColor = nameParts.length > 1
+      ? ART_PERSON_COLORS[nameParts.slice(1).join("・")] : null;
+    modEmblem = '<svg class="art-mod" viewBox="0 0 24 24" aria-hidden="true"'
+      + ' focusable="false" style="width:' + modW + '%;color:'
+      + (personColor || mod.color || "rgb(" + elTint + ")") + '">'
+      + ART_EMBLEM_PATHS[mod.emblem] + '</svg>';
+  }
   var suits = uniqueTypes.filter(function(t){
     return ART_SUIT_TYPES.indexOf(t) >= 0;
   });
@@ -7340,7 +7712,8 @@ function cardArtHTML(card, options){
   var html = '<span class="' + cls + '" aria-hidden="true"'
     + ' style="--art-tint:' + elTint + '">'
     + '<span class="art-img" style="' + imgStyle + '"></span>'
-    + '<span class="art-shade"></span>' + emblem + sparkles + '</span>';
+    + '<span class="art-shade"></span>' + emblem + modEmblem
+    + sparkles + '</span>';
   cardArtCache[cacheKey] = html;
   return html;
 }
@@ -16958,7 +17331,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.3.6"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.3.7"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
@@ -19603,6 +19976,6 @@ document.addEventListener("keydown", function(ev){
      ページ自体が読み込めれば追加のファイル取得なしで対戦できる。 */
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body>
 </html>
