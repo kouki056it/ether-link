@@ -4192,35 +4192,27 @@
     .ss-portrait{width:52px; height:52px;}
   }
 
-  /* ---------- leader portrait: pseudo-Live2D body motion ----------
-     The portrait itself does not scale or glow as a whole. The
-     same illustration is stacked in five feather-masked layers
-     (markup from leaderArtHTML) and each layer moves on its own
-     phase, so the character's body appears to move:
-       .ll-bg    backdrop, drifts slowly against the body
-       .ll-body  shoulders/torso (mask fades in below the neck),
-                 breathing rise + a slight sway from the waist
-       .ll-hair  side hair / costume edges (left+right strips),
-                 lagging behind the body like cloth and hair
-       .ll-head  head (mask fades out at the neck), tilting and
-                 bobbing around the neck point (--neckx/--necky,
-                 set per leader from the face focal point), with
-                 a small sideways shift that reads as a gaze move
-       .ll-front lower costume front, swaying last and widest
-     Every layer shares the same background window (--bgsx/--bgsy/--bgp)
-     and the same base scale(1.05), so at rest they align exactly
-     and the feathered masks hide the seams while they move a
-     percent or two apart; the opaque backdrop layer covers any
-     gap. Amplitudes are in % of the portrait size, so small
-     round portraits move proportionally less in px. --amp/--dir/
-     --dur vary per leader (set by leaderArtHTML); durations
-     divide 7.2s so the --ph phase delay keeps every layer in
-     phase across render() rebuilds. Transform/opacity only.
-     Battle events (fx-* classes from flushFx) move the body:
-     skill = step/thrust forward, hurt = stagger, heal = float
-     up, turn = nod. No blink: without per-leader eye positions
-     a fake eyelid would look wrong on half the cast. */
-  .leader-art{--aura:#f0d79a; --ph:0s; --amp:1; --dir:1; --dur:3.6s;
+  /* ---------- leader portraits: still image, event acting only ----------
+     The portrait is a still image (v1.4.6): no idle sway, breathing
+     or hair motion. The same illustration is stacked in five
+     feather-masked layers (markup from leaderArtHTML) purely so
+     battle events can act them out for a moment (fx-* classes from
+     flushFx: skill = thrust forward, hurt = stagger, heal = float
+     up, turn = nod); between events every layer rests at the same
+     base scale(1.05), so they align exactly into one still picture
+     and the feathered masks hide the seams while an event moves
+     them a percent or two apart. Layer roles:
+       .ll-bg    backdrop, stays put behind the acting layers
+       .ll-body  shoulders/torso (mask fades in below the neck)
+       .ll-hair  side hair / costume edges (left+right strips)
+       .ll-head  head (mask fades out at the neck), pivoting on the
+                 neck point (--neckx/--necky, set per leader from
+                 the face focal point)
+       .ll-front lower costume front
+     Every layer shares the same background window
+     (--bgsx/--bgsy/--bgp). --dir (set by leaderArtHTML) mirrors
+     the event acting per leader. Transform/opacity only. */
+  .leader-art{--aura:#f0d79a; --dir:1;
     overflow:hidden; isolation:isolate;
     background-size:var(--bgsx,400%) var(--bgsy,400%);
     background-position:var(--bgp,50% 50%);}
@@ -4253,9 +4245,10 @@
             mask-image:linear-gradient(to bottom, transparent var(--fm1,58%), #000 var(--fm2,84%));}
   /* Mimi (v1.4.3 art): both arms are raised wide, so the head and
      side-hair layers are also masked horizontally -- otherwise the
-     hands would tilt/sway with the head over the still backdrop
-     and ghost. Head keeps the centre column (face + hair mass);
-     hair keeps only the two side locks, not the far hands. */
+     hands would move with the head during event acting and ghost
+     over the still backdrop. Head keeps the centre column (face +
+     hair mass); hair keeps only the two side locks, not the far
+     hands. */
   .leader-art[data-skin="0"] .ll-head{
     -webkit-mask-image:
       linear-gradient(to right, transparent 16%, #000 30% 70%, transparent 84%),
@@ -4276,9 +4269,9 @@
         transparent 45% 55%, #000 63% 73%, transparent 81% 100%),
       linear-gradient(to bottom, transparent 0, #000 7% var(--bm2,54%), transparent var(--fm2,88%));
             mask-composite:intersect;}
-  /* Skins 1-5 hold cards / a coin / a crystal ball beside the face:
-     the head layer keeps only the centre column (face + hair mass)
-     so the props do not tilt with the head and ghost. */
+  /* Skins 1-6 hold cards / a coin beside the face: the head layer
+     keeps only the centre column (face + hair mass) so the props
+     do not move with the head during event acting and ghost. */
   .leader-art[data-skin="1"]{--hx1:22%; --hx2:35%; --hx3:65%; --hx4:78%;}
   .leader-art[data-skin="2"]{--hx1:28%; --hx2:40%; --hx3:70%; --hx4:82%;}
   .leader-art[data-skin="3"]{--hx1:25%; --hx2:38%; --hx3:64%; --hx4:76%;}
@@ -4294,97 +4287,18 @@
       linear-gradient(to right, transparent var(--hx1), #000 var(--hx2) var(--hx3), transparent var(--hx4)),
       linear-gradient(to bottom, #000 0 var(--hm1,31%), transparent var(--hm2,48%));
             mask-composite:intersect;}
-  /* skin 5's raised hand sits in the right hair strip: keep it still */
-  .leader-art[data-skin="5"] .ll-hair,
-  .leader-art[data-skin="6"] .ll-hair{animation:none;}
   .leader-portrait .ll{will-change:transform;}
 
-  /* idle body motion, one loop per layer, lagged phases */
-  .leader-anim .ll-bg{
-    animation:ll-bg-drift calc(var(--dur) * 2) ease-in-out infinite;
-    animation-delay:var(--ph);}
-  @keyframes ll-bg-drift{
-    0%,100%{transform:scale(1.07) translate(calc(var(--dir) * .7%), .3%);}
-    50%{transform:scale(1.07) translate(calc(var(--dir) * -.7%), -.3%);}
-  }
-  .leader-anim .ll-body{
-    animation:ll-body-breathe var(--dur) ease-in-out infinite;
-    animation-delay:var(--ph);}
-  @keyframes ll-body-breathe{
-    0%,100%{transform:scale(1.05) translateY(.45%)
-      rotate(calc(var(--dir) * -.45deg * var(--amp)));}
-    50%{transform:scale(1.05, 1.062) translateY(calc(-.85% * var(--amp)))
-      rotate(calc(var(--dir) * .45deg * var(--amp)));}
-  }
-  .leader-anim .ll-head{
-    animation:ll-head-tilt var(--dur) ease-in-out infinite;
-    animation-delay:calc(var(--ph) - var(--dur) + .28s);}
-  @keyframes ll-head-tilt{
-    0%,100%{transform:scale(1.05)
-      translate(calc(var(--dir) * -.55% * var(--amp)), .3%)
-      rotate(calc(var(--dir) * -1.5deg * var(--amp)));}
-    38%{transform:scale(1.05)
-      translate(calc(var(--dir) * .75% * var(--amp)), calc(-.55% * var(--amp)))
-      rotate(calc(var(--dir) * 1.35deg * var(--amp)));}
-    62%{transform:scale(1.05)
-      translate(calc(var(--dir) * .95% * var(--amp)), calc(-.35% * var(--amp)))
-      rotate(calc(var(--dir) * 1.7deg * var(--amp)));}
-  }
-  .leader-anim .ll-hair{
-    animation:ll-hair-sway var(--dur) ease-in-out infinite;
-    animation-delay:calc(var(--ph) - var(--dur) + .55s);}
-  @keyframes ll-hair-sway{
-    0%,100%{transform:scale(1.05)
-      translateX(calc(var(--dir) * -1.15% * var(--amp)))
-      skewX(calc(var(--dir) * -1.1deg * var(--amp)));}
-    50%{transform:scale(1.05)
-      translate(calc(var(--dir) * 1.15% * var(--amp)), -.4%)
-      skewX(calc(var(--dir) * 1.1deg * var(--amp)));}
-  }
-  .leader-anim .ll-front{
-    animation:ll-front-sway var(--dur) ease-in-out infinite;
-    animation-delay:calc(var(--ph) - var(--dur) + .8s);}
-  @keyframes ll-front-sway{
-    0%,100%{transform:scale(1.05)
-      translate(calc(var(--dir) * 1% * var(--amp)), .35%)
-      rotate(calc(var(--dir) * .7deg * var(--amp)));}
-    50%{transform:scale(1.05)
-      translate(calc(var(--dir) * -1% * var(--amp)), calc(-.6% * var(--amp)))
-      rotate(calc(var(--dir) * -.7deg * var(--amp)));}
-  }
   /* faint inner rim light in the leader's colour (static frame
-     accent only; the motion is the body's, not the glow's) */
+     accent; it does not pulse) */
   .leader-anim::before{
     content:""; position:absolute; inset:0; z-index:6;
     pointer-events:none; border-radius:inherit;
     box-shadow:inset 0 0 18px color-mix(in srgb, var(--aura) 34%, transparent);
     opacity:.55;
-    animation:leader-rim 3.6s ease-in-out infinite;
-    animation-delay:var(--ph);
   }
-  @keyframes leader-rim{0%,100%{opacity:.38;}50%{opacity:.68;}}
-  .ss-portrait::after,.detail-portrait::after,.de-portrait::after,
-  .result-portrait.is-winner::after{ /* light particles, inside the frame */
-    content:""; position:absolute; inset:0; z-index:7; pointer-events:none;
-    border-radius:inherit; opacity:0;
-    background-image:
-      radial-gradient(circle at 16% 80%, rgba(255,255,255,.95) 0 1.6px, transparent 2.8px),
-      radial-gradient(circle at 84% 68%, color-mix(in srgb, var(--aura) 85%, #fff) 0 2px, transparent 3.4px),
-      radial-gradient(circle at 70% 88%, rgba(255,255,255,.8) 0 1.3px, transparent 2.4px),
-      radial-gradient(circle at 28% 58%, color-mix(in srgb, var(--aura) 80%, #fff) 0 1.5px, transparent 2.7px),
-      radial-gradient(circle at 92% 34%, rgba(255,255,255,.75) 0 1.2px, transparent 2.2px),
-      radial-gradient(circle at 6% 38%, color-mix(in srgb, var(--aura) 75%, #fff) 0 1.4px, transparent 2.6px);
-    animation:leader-particles 7.2s ease-in-out infinite;
-    animation-delay:var(--ph);
-  }
-  @keyframes leader-particles{
-    0%{opacity:0; transform:translateY(7px);}
-    35%{opacity:.95;}
-    65%{opacity:.65;}
-    100%{opacity:0; transform:translateY(-11px);}
-  }
-  /* result screen: winner pops in, then keeps idling with a
-     strong rim light; loser stays still and dimmed */
+  /* result screen: winner pops in once and keeps a strong rim
+     light; loser stays still and dimmed */
   .result-portrait.is-winner{
     animation:leader-win-pop .55s ease-out;
   }
@@ -4393,7 +4307,7 @@
     60%{transform:scale(1.14);}
     100%{transform:scale(1);}
   }
-  .result-portrait.is-winner::before{opacity:.9; animation-duration:1.8s;}
+  .result-portrait.is-winner::before{opacity:.9;}
   .result-portrait.is-loser{animation:none;}
   .result-portrait.is-loser::before{animation:none; opacity:.15;}
   .result-portrait.is-loser .ll{animation:none;}
@@ -4436,7 +4350,7 @@
     40%{transform:translate(50%,-54%) scale(1.06);
       box-shadow:0 0 18px 5px color-mix(in srgb, var(--aura) 60%, transparent);}
   }
-  /* layer acting during events (overrides the idle loops) */
+  /* layer acting during events (the only leader motion) */
   .leader-art.fx-skill .ll-body{animation:ll-act-thrust .75s ease-out;}
   .leader-art.fx-skill .ll-head{animation:ll-act-thrust-head .75s ease-out;}
   .leader-art.fx-skill .ll-hair,
@@ -4511,7 +4425,6 @@
       rotate(calc(var(--dir) * -1.8deg));}
   }
   @media (prefers-reduced-motion: reduce){
-    .leader-anim .ll,.leader-anim::before,.leader-anim::after,
     .result-portrait.is-winner,
     .leader-art.fx-skill,.leader-art.fx-hurt,
     .leader-art.fx-heal,.leader-art.fx-turn,
@@ -4531,7 +4444,7 @@
      Layout and mood follow the photo; every illustration is the
      game's own original art. One-screen portrait (375x667 and
      ~375x550 with chrome), landscape split, drag & tap, green
-     usable glow, Ready tags, 透視 and leader animation all keep
+     usable glow, Ready tags, 透視 and leader event fx all keep
      working: the board rows (flex) absorb whatever height the
      fixed zones leave.
      ================================================================ */
@@ -5864,7 +5777,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.4.5</span>
+      <span class="game-version" id="gameVersion">v1.4.6</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6136,7 +6049,7 @@ TOKEN_CARDS.forEach(function(c){ CARD_BY_ID[c.id] = c; });
    position inside the cell, measured on the illustrations
    (fy is .25 for all by construction of the crops), used to
    centre the small face-zoomed round portraits and to place the
-   pseudo-Live2D neck pivot and layer masks. Mimi is drawn
+   event-acting neck pivot and layer masks. Mimi is drawn
    from her own skin sheet instead (MIMI_SKINS below); her
    cell here is only the phase/amp seed. */
 var LEADER_ART = {
@@ -6154,7 +6067,7 @@ var LEADER_ART = {
 /* Mimi skins (v1.4.5): seven illustrations on their own 3x3 sheet
    (.leader-art.mimi-skin), cell = skin index. fx/fy = eye position
    inside the cell, measured on each illustration; neck / hm / bm /
-   fm are the pseudo-Live2D pivot and layer-mask stops (cell
+   fm are the event-acting pivot and layer-mask stops (cell
    fractions). Skin 0 is the v1.4.3 orange-haired art. The player's
    pick is kept in localStorage; a battle leader carries its skin
    on leader.skin (CPU / unknown values fall back to skin 0). */
@@ -6226,27 +6139,19 @@ function leaderArtHTML(leader, cls, full, skinOverride){
     var v = ((idx + f) / count * size - 50) / (size - 100) * 100;
     return Math.max(0, Math.min(100, v)).toFixed(2);
   }
-  /* Pseudo-Live2D layers: the same cell is stacked five times
-     (backdrop / torso / side hair+costume / head / costume
-     front) and CSS moves each feather-masked layer on its own
-     lagged phase, so the body itself sways, breathes and tilts
-     its head instead of the whole portrait scaling.
-     --aura = the leader's own colour for the rim light;
-     --ph keeps the idle loops in phase across re-renders
-     (negative delay from the clock, offset per leader so the
-     select list does not sway in unison); --amp/--dir/--dur
-     give each leader a slightly different sway (durations
-     divide 7.2s so one phase delay serves every layer);
+  /* Still portrait (v1.4.6): no idle animation. The same cell is
+     stacked five times (backdrop / torso / side hair+costume /
+     head / costume front) only so battle events (fx-* classes)
+     can act the layers out for a moment; at rest they align into
+     one still picture. --aura = the leader's own colour for the
+     rim light; --dir mirrors the event acting per leader;
      --neckx/--necky = head pivot below the face focal point
-     (face-zoomed small portraits pivot near the centre).
-     The matchup table's many small portraits and the skin
-     picker thumbnails stay still. */
+     (face-zoomed small portraits pivot near the centre). The
+     matchup table's many small portraits and the skin picker
+     thumbnails skip the rim light too. */
   var animCls = (cls && (cls.indexOf("mu-portrait") >= 0
     || cls.indexOf("skin-thumb") >= 0)) ? "" : " leader-anim";
-  var phase = -(((performance.now() / 1000) + a.cell * 0.37) % 7.2);
-  var amp = (0.82 + (a.cell % 5) * 0.11).toFixed(2);
   var dir = (a.cell % 2) ? -1 : 1;
-  var dur = [3.6, 2.4, 3.6, 2.4][a.cell % 4];
   /* Neck pivot and layer-mask stops follow the face position in
      the new crops (chin just below fy, shoulders a little lower),
      mapped from cell coordinates into the displayed window. */
@@ -6260,9 +6165,7 @@ function leaderArtHTML(leader, cls, full, skinOverride){
     + ' '+(cls || "")+'" aria-hidden="true"'
     + ' data-leader="'+leader.id+'"'
     + (isMimi ? ' data-skin="'+skin+'"' : '')
-    + ' data-anim-off="'+(a.cell * 0.37).toFixed(2)+'"'
-    + ' style="--aura:'+(leader.c2 || "#f0d79a")+';--ph:'+phase.toFixed(2)+'s;'
-    + '--amp:'+amp+';--dir:'+dir+';--dur:'+dur+'s;'
+    + ' style="--aura:'+(leader.c2 || "#f0d79a")+';--dir:'+dir+';'
     + '--neckx:'+neckx+'%;--necky:'+necky+'%;'
     + '--hm1:'+winY(hm[0])+';--hm2:'+winY(hm[1])+';'
     + '--bm1:'+winY(bm[0])+';--bm2:'+winY(bm[1])+';'
@@ -8131,19 +8034,16 @@ function flushFx(){
         art.classList.remove("fx-skill","fx-hurt","fx-heal","fx-turn");
         void art.offsetWidth; /* restart even if same class */
         art.classList.add("fx-" + f.cls.slice(7));
-        /* remove the one-shot class when it ends so the idle
-           breathing resumes (timeout covers reduced-motion,
-           where no animationend fires); seq guards against a
-           newer event on the same portrait */
+        /* remove the one-shot class when it ends so the portrait
+           returns to its still pose (timeout covers
+           reduced-motion, where no animationend fires); seq
+           guards against a newer event on the same portrait */
         var seq = (parseInt(art.dataset.fxSeq || "0", 10) + 1);
         art.dataset.fxSeq = seq;
         var clearFx = function(ev){
           if(ev && ev.target !== art) return;
           if(parseInt(art.dataset.fxSeq || "0", 10) !== seq) return;
           art.classList.remove("fx-skill","fx-hurt","fx-heal","fx-turn");
-          var off = parseFloat(art.dataset.animOff || "0");
-          art.style.setProperty("--ph",
-            (-(((performance.now() / 1000) + off) % 7.2)).toFixed(2) + "s");
         };
         art.addEventListener("animationend", clearFx, {once:true});
         setTimeout(clearFx, 1000);
@@ -17486,7 +17386,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.4.5"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.4.6"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
