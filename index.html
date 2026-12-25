@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+    <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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" />
 <title>エーテルリンク ― 星刻の召喚士たち ―（試作版）</title>
 <meta name="description" content="歯車とエーテルの光が交わる世界で戦う、オリジナル対戦カードゲーム。能力者とギアスキル、20枚のデッキを組んでCPUや、部屋コードで友達とオンライン対戦できます。" />
@@ -5123,14 +5124,14 @@
   }
   .slot.set-card.face-up .lvl{top:34px; left:auto; right:7px;}
 
-  /* Set cards wear their owner's sleeve (v1.5.0): the sleeve is
-     the face, and the illustration shrinks to a small window on
-     top of it so the owner still recognises the card at a glance
-     (full detail stays on tap). Cost, set badge, level stars,
-     type icons and stat orbs keep their places over the sleeve.
+  /* Own set cards (v1.5.1) are just the owner's sleeve with the
+     mana pill and set badge over it; the card itself is checked
+     in the tap detail panel. A revealed opponent set card keeps
+     the illustration-window face over the opponent's sleeve.
      Sleeve 1 art comes from the .sleeve-1 rule above; sleeve 0
-     reuses the default ornate back. The same face serves a
-     revealed opponent set card, in the opponent's sleeve. */
+     reuses the default ornate back. */
+  .slot.set-card.own-set .set-badge{left:6px; transform:none;}
+  .slot.set-card.own-set .set-cost{z-index:7;}
   .slot.set-card.face-up.sleeve-0{
     background:
       radial-gradient(circle at 50% 42%, rgba(126,217,87,.34), transparent 46%),
@@ -5843,7 +5844,6 @@
     border:1.5px solid rgba(240,215,154,.55);
   }
 </style>
-<link rel="manifest" href="manifest.webmanifest" />
 </head>
 <body class="in-menu">
 <div class="wrap">
@@ -5877,7 +5877,7 @@
         </ul>
         <h3>セット・サモン・攻撃</h3>
         <ul>
-          <li><b>セットとサモン</b>：クリーチャーはMPを払って裏向きで「セット」し、<b>次の自分のターン開始時に表向きに「サモン」</b>されます。セット中は攻撃できず、相手の攻撃・効果の対象にもなりません。自分のセット中カードはイラストと数値が見えますが、相手のセット中カードは裏向きで、<b>コスト（マナ）だけが相手からも見えます</b>（透視で公開されている間だけイラストと情報が見えます）。カード裏のコスト表示は、通常セットが「X」、1進化（レベル2へ重ねた時）が「X+1」、2進化（レベル3へ重ねた時）が「X+2」です（例：コスト3なら「3」「3+1」「3+2」）。支払うMPも通常X、1進化時X＋1、2進化時X＋2です。相手の手札やセット中クリーチャーを見る効果は、条件を満たした時だけ、効果の持ち主のターン終了時まで有効で、手札の公開とセット中の公開は別々に管理されます。</li>
+          <li><b>セットとサモン</b>：クリーチャーはMPを払って裏向きで「セット」し、<b>次の自分のターン開始時に表向きに「サモン」</b>されます。セット中は攻撃できず、相手の攻撃・効果の対象にもなりません。自分のセット中カードも裏向き（スリーブとコスト表示だけ）で、タップすると詳細を確認できます。相手のセット中カードも裏向きで、<b>コスト（マナ）だけが相手からも見えます</b>（透視で公開されている間だけイラストと情報が見えます）。カード裏のコスト表示は、通常セットが「X」、1進化（レベル2へ重ねた時）が「X+1」、2進化（レベル3へ重ねた時）が「X+2」です（例：コスト3なら「3」「3+1」「3+2」）。支払うMPも通常X、1進化時X＋1、2進化時X＋2です。相手の手札やセット中クリーチャーを見る効果は、条件を満たした時だけ、効果の持ち主のターン終了時まで有効で、手札の公開とセット中の公開は別々に管理されます。</li>
           <li><b>レベルアップ</b>：サモン済みクリーチャーの上に新たなクリーチャーを重ねてセットするとレベルアップ（最大レベル3、セット中のクリーチャーには重ねられません）。<b>追加MPはレベル1→2で＋1、レベル2→3で＋2</b>必要です（空き枠への通常セットは通常コストのみ）。再び裏向きになり、次のターンにサモンされます。レベルが上がるごとに<svg class="stat-icon sword" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 3 12.6 17.6 6.4 11.4Z"/><path fill="currentColor" d="M6 11.5 12.5 18 10.6 19.9 4.1 13.4Z"/><path fill="currentColor" d="M7.1 14.5 9.5 16.9 5.1 21.3 2.7 18.9Z"/><circle fill="currentColor" cx="3.6" cy="20.4" r="2.1"/></svg><b>+1</b>・<svg class="stat-icon shield" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 19.2 5.4v5.8c0 5.2-3 8.7-7.2 10.2C7.8 19.9 4.8 16.4 4.8 11.2V5.4Z"/></svg><b>+2</b>されます（カード左下の青い丸が攻撃力、右下の赤い丸がライフ）（重ねたカードの数値が基準）。</li>
           <li><b>攻撃</b>：サモン済みクリーチャーは1ターンに1回、相手のサモン済みクリーチャーか相手リーダーを攻撃できます。<b>反射ダメージはありません</b>（反撃を持つクリーチャーは除きます）。ライフが0以下になったクリーチャーは破壊されます。</li>
           <li><b>未攻撃クリーチャーのMP回復</b>：ターン終了時に、そのターン攻撃しなかった<b>サモン済み</b>クリーチャーがいる場合、その体数分のMPが回復（加算）されます。セット中のクリーチャーは対象になりません。</li>
@@ -5920,7 +5920,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.5.0</span>
+      <span class="game-version" id="gameVersion">v1.5.1</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -14860,23 +14860,29 @@ function slotHTML(side, i){
     /* card-back mana = cost X, "X+1" after 1 evolution (level 2),
        "X+2" after 2 evolutions (level 3), e.g. "MP 3+1" */
     var costLabel = setCostLabel(c.card, c.level);
-    /* Own set cards show their owner's sleeve with the illustration
-       as a small window on top (v1.5.0). A CPU set card stays a
-       cost-only card back in the opponent's sleeve unless 透視
-       (set reveal) is active, in which case its illustration and
-       stats show over that sleeve too. The name never appears on
+    /* Own set cards show only their owner's sleeve, the mana
+       (cost) pill and the set badge (v1.5.1): no illustration
+       window, types, stats or level stars on the face; tapping
+       the card opens the detail panel as before. A CPU set card
+       stays a cost-only card back in the opponent's sleeve unless
+       透視 (set reveal) is active, in which case its illustration
+       and stats show over that sleeve. The name never appears on
        the face either way. */
-    var revealed = side === "cpu" && G.player.revealSet;
-    var faceUp = side === "player" || revealed;
-    if(!faceUp){
+    if(side === "player"){
+      return '<button class="slot set-card own-set'+sleeveClassOf(G[side].leader)+targetable+'" '+base
+        + ' aria-label="自分のセット中のクリーチャー（'+esc(c.card.name)+'、コスト'+costLabel+'。タップで詳細）">'
+        + '<span class="set-cost" title="コスト">'+costLabel+'</span>'
+        + '<span class="set-badge" aria-hidden="true" title="セット中">'+iconSVG("set")+'</span></button>';
+    }
+    var revealed = G.player.revealSet;
+    if(!revealed){
       return '<button class="slot set-card'+sleeveClassOf(G[side].leader)+targetable+'" '+base+' aria-label="相手のセット中のクリーチャー（コスト'+costLabel+(c.level > 1 ? "、レベルアップ" : "")+'）">'
         + '<span class="lvl">'+stars+'</span>'
         + '<span class="set-cost" title="コスト">'+costLabel+'</span>'
         + '<span class="set-emblem">'+iconSVG("star")+'</span></button>';
     }
     return '<button class="slot set-card face-up'+sleeveClassOf(G[side].leader)+(revealed ? " revealed" : "")+targetable+'" '+base
-      + ' style="--el:'+ELEMENTS[c.card.el].color+'" aria-label="'+(side==="player"?"自分の":"相手の")
-      + 'セット中のクリーチャー（'+esc(c.card.name)+'、'+esc((c.types || []).join("・"))
+      + ' style="--el:'+ELEMENTS[c.card.el].color+'" aria-label="相手のセット中のクリーチャー（'+esc(c.card.name)+'、'+esc((c.types || []).join("・"))
       + 'タイプ、コスト'+costLabel+'、レベル'+c.level+'、攻撃力'+c.atk+'、ライフ'+c.life
       + (revealed ? "、ターン終了時まで公開中" : "")+'）">'
       + cardArtHTML(c.card)
@@ -17668,7 +17674,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.5.0"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.5.1"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
