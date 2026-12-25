@@ -662,10 +662,6 @@
     font-size:13px; font-weight:800; line-height:1.55;}
   .online-banner span{flex:1; min-width:0;}
   .online-banner .btn{flex:none; padding:7px 10px; font-size:12.5px; border-radius:10px;}
-  #surrenderBtn{flex:none; background:rgba(214,69,69,.18); color:#ffb3b3;
-    border:1.5px solid rgba(255,140,140,.55); border-radius:99px;
-    padding:10px 12px; font-size:13px; font-weight:800; white-space:nowrap;}
-  #surrenderBtn.confirm{background:#d64545; color:#fff; border-color:#ffb3b3;}
   .online-overlay{position:fixed; inset:0; z-index:45; display:flex; align-items:center;
     justify-content:center; background:rgba(10,14,30,.66); padding:18px;}
   .online-overlay-card{background:var(--panel); border-radius:22px; padding:24px 20px;
@@ -5701,6 +5697,67 @@
     }
     .leader-counts2{bottom:4px;}
   }
+
+  /* ================================================================
+     Battle menu (v1.4.8): the ☰ button sits at the left end of
+     the centre bar, opposite the turn-end button; the log icon
+     and turn-end stay grouped at the right. The menu opens over
+     the battle at any time (opponent's turn / mid-animation
+     included) with リタイア / ホームへ戻る / 閉じる.
+     ================================================================ */
+  .center-bar #battleMenuBtn{
+    flex:none; position:relative; z-index:1;
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:46px; min-height:42px; padding:5px 13px;
+    color:#f0d79a; border:1.5px solid #a9823f; border-radius:50% / 62%;
+    background:radial-gradient(ellipse at 50% 28%, #5a4630, #2c2013 72%);
+    box-shadow:0 5px 13px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,244,214,.5);
+  }
+  .center-bar #cancelBtn{margin-right:0;}
+  .center-bar .log-box{margin-left:auto;}
+  @media(orientation:portrait) and (max-width:600px){
+    .center-bar #battleMenuBtn{min-width:44px; min-height:40px; padding:4px 11px;}
+  }
+  @media(orientation:landscape) and (max-height:540px){
+    .center-bar .log-box{margin-left:0;}
+  }
+  .battle-menu-overlay{
+    position:fixed; inset:0; z-index:44; display:flex;
+    align-items:center; justify-content:center;
+    background:rgba(10,8,24,.62); padding:18px;
+  }
+  .battle-menu-card{
+    background:linear-gradient(180deg, #2c2113, #1d1509);
+    border:2px solid #a9823f; border-radius:22px;
+    padding:22px 20px; text-align:center;
+    max-width:320px; width:100%;
+    box-shadow:0 18px 44px rgba(0,0,0,.65), inset 0 1px 0 rgba(240,215,154,.35);
+    color:#f7efdb;
+  }
+  .battle-menu-card h2{
+    margin:0 0 4px; font-family:var(--serif); font-size:19px;
+    letter-spacing:.06em; color:#f0d79a;
+  }
+  .battle-menu-card p{
+    margin:0 0 6px; font-size:13px; font-weight:700;
+    line-height:1.65; color:#e3d3ae;
+  }
+  .battle-menu-card .btn{
+    display:block; width:100%; margin-top:10px; padding:13px 12px;
+    font-size:15px; font-weight:800; border-radius:14px;
+  }
+  .battle-menu-card .bm-retire{
+    background:rgba(214,69,69,.16); color:#ffb3b3;
+    border:1.5px solid rgba(255,140,140,.55);
+  }
+  .battle-menu-card .bm-danger{
+    background:linear-gradient(180deg,#e05555,#c23333); color:#fff;
+    border:1.5px solid #ffb3b3;
+  }
+  .battle-menu-card .bm-plain{
+    background:rgba(255,248,230,.08); color:#f7efdb;
+    border:1.5px solid rgba(240,215,154,.55);
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -5762,7 +5819,7 @@
         </ul>
         <h3>オンライン対戦</h3>
         <ul>
-          <li><b>オンライン対戦</b>：「対戦」の<b>バトル開始</b>はランダムマッチで、相手を自動で探して接続します（見つからない場合は待つか探し直せます）。<b>友達と対戦</b>では、部屋を作ると6文字の部屋コードが発行され、友達が同じページでコードを入力すると接続できます。どちらの場合も、両者が能力者・ギアスキル・デッキ（登録デッキ／編集デッキ）を確定すると対戦が始まります。相手の手札・山札の順番・セット中カードの中身（コスト以外）は相手に送られず、透視が有効な間だけ見えます。対戦中は中央の「降参」ボタン（2回タップで確定）で降参でき、決着後は同じ構成での再戦希望か、部屋を閉じるかを選べます。通信が切れた場合は自動で再接続を試み、同じ部屋コードのまま対戦を続けられます。ゲームを再度立ち上げたときに進行中の部屋・対戦が残っていれば、確認を待たずに自動で再接続を開始し、部屋コードを入力し直さずに対戦へ戻れます（再接続中は表示のみで、自動で試し続けます。決着・降参・部屋を閉じた後は自動再接続しません）。再接続を待っている間は対戦が止まり、2分待っても戻らない場合は相手の降参として終了できます。対戦中の部屋には、同じコードを知っていても第三者は参加できません。相手とバージョンが違う場合は表示されるので、両者ともページを再読み込みしてから対戦してください。</li>
+          <li><b>オンライン対戦</b>：「対戦」の<b>バトル開始</b>はランダムマッチで、相手を自動で探して接続します（見つからない場合は待つか探し直せます）。<b>友達と対戦</b>では、部屋を作ると6文字の部屋コードが発行され、友達が同じページでコードを入力すると接続できます。どちらの場合も、両者が能力者・ギアスキル・デッキ（登録デッキ／編集デッキ）を確定すると対戦が始まります。相手の手札・山札の順番・セット中カードの中身（コスト以外）は相手に送られず、透視が有効な間だけ見えます。対戦中は中央バーの左端の「メニュー」ボタンから「リタイア」で対戦を終了でき、決着後は同じ構成での再戦希望か、部屋を閉じるかを選べます。通信が切れた場合は自動で再接続を試み、同じ部屋コードのまま対戦を続けられます。ゲームを再度立ち上げたときに進行中の部屋・対戦が残っていれば、確認を待たずに自動で再接続を開始し、部屋コードを入力し直さずに対戦へ戻れます（再接続中は表示のみで、自動で試し続けます。決着・リタイア・部屋を閉じた後は自動再接続しません）。再接続を待っている間は対戦が止まり、2分待っても戻らない場合は相手のリタイアとして終了できます。対戦中の部屋には、同じコードを知っていても第三者は参加できません。相手とバージョンが違う場合は表示されるので、両者ともページを再読み込みしてから対戦してください。</li>
         </ul>
         <h3>操作の補足</h3>
         <ul>
@@ -5778,7 +5835,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.4.7</span>
+      <span class="game-version" id="gameVersion">v1.4.8</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -5912,12 +5969,12 @@
       <div class="board cpu-board" id="cpuBoard"></div>
       <div class="center-bar">
         <span class="sr-only" id="turnStatus" aria-live="polite"></span>
+        <button class="btn" id="battleMenuBtn" data-act="battle-menu" aria-label="メニュー" aria-haspopup="dialog" title="メニュー"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span></button>
         <button class="btn hidden" id="cancelBtn" data-act="cancel" aria-label="選択を取り消す" title="取消"><span aria-hidden="true">×</span></button>
         <details class="log-box">
-          <summary aria-label="メニュー（対戦ログ）" title="メニュー"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></span></summary>
+          <summary aria-label="対戦ログ" title="対戦ログ"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="4.6" cy="6.5" r="1.7" fill="currentColor"/><circle cx="4.6" cy="12" r="1.7" fill="currentColor"/><circle cx="4.6" cy="17.5" r="1.7" fill="currentColor"/></svg></span></summary>
           <div id="log"></div>
         </details>
-        <button class="btn hidden" id="surrenderBtn" data-act="surrender" aria-label="降参する（2回タップで確定）">降参</button>
         <button class="btn" id="endTurnBtn" data-act="end-turn">ターン終了</button>
       </div>
       <div class="board player-board" id="playerBoard"></div>
@@ -5959,6 +6016,9 @@
     <p id="resultOnlineStatus" class="hidden"></p>
     <button class="btn primary" data-act="rematch">同じリーダーで再戦</button>
   </div>
+</div>
+<div class="battle-menu-overlay hidden" id="battleMenuOverlay" role="dialog" aria-modal="true" aria-label="対戦メニュー">
+  <div class="battle-menu-card" id="battleMenuCard"></div>
 </div>
 <div class="dex-detail-overlay hidden" id="dexDetailOverlay"></div>
 <div class="online-overlay hidden" id="onlineOverlay"></div>
@@ -7986,7 +8046,7 @@ function newGame(playerLeaderId, playerPicks, playerDeckIds, presetLabel){
   hideAllScreens();
   $("battleScreen").classList.remove("hidden");
   $("resultOverlay").classList.add("hidden");
-  $("surrenderBtn").classList.add("hidden");
+  closeBattleMenu();
   closeRulesSheet();
   syncTabbar();
   addLog("対戦開始！ あなたは「"+pl.name+"」、CPUは「"+cl.name+"」です。","sys");
@@ -15212,8 +15272,7 @@ function render(){
   $("turnStatus").textContent = G.winner
     ? (G.winner === "draw" ? "引き分け" : G.winner === "player" ? "あなたの勝利" : foeName()+"の勝利")
     : (G.turn === "player" ? "あなたのターン" : foeName()+"のターン");
-  var surrenderBtn = $("surrenderBtn");
-  if(surrenderBtn) surrenderBtn.classList.toggle("hidden", !ONLINE || !!G.winner);
+  if(G.winner) closeBattleMenu();
   if(G.detail && G.detail.kind === "hand" && !G.player.hand[G.detail.index]) G.detail = null;
   if(G.detail && G.detail.kind === "board" && !G[G.detail.side].board[G.detail.slot]) G.detail = null;
   if(G.detail && G.detail.kind === "foeHand" && (!G.player.revealHand || !G.cpu.hand[G.detail.index])) G.detail = null;
@@ -15488,6 +15547,84 @@ document.addEventListener("contextmenu", function(ev){
   if(dragPending || dragState) ev.preventDefault();
 });
 
+/* ================= battle menu (v1.4.8) =================
+   The ☰ button at the left end of the centre bar (opposite the
+   turn-end button) opens this menu at any time during a battle,
+   including the opponent's turn and mid-animation. Items are
+   リタイア (behind a confirmation; online it goes through the
+   existing surrender dispatch so the opponent sees the retire),
+   ホームへ戻る (CPU: discard the battle and go home; online:
+   confirm first, then leave the room) and 閉じる. */
+var battleMenuState = null; /* null | "main" | "retire" | "home" */
+function renderBattleMenu(){
+  var ov = $("battleMenuOverlay"), card = $("battleMenuCard");
+  if(!ov || !card) return;
+  if(!battleMenuState){
+    ov.classList.add("hidden"); card.innerHTML = ""; return;
+  }
+  var html;
+  if(battleMenuState === "retire"){
+    html = '<h2>リタイアしますか？</h2>'
+      + '<p>この対戦は敗北になります。</p>'
+      + '<button class="btn bm-danger" data-act="battle-menu-retire-confirm">リタイアする</button>'
+      + '<button class="btn bm-plain" data-act="battle-menu-back">やめる</button>';
+  } else if(battleMenuState === "home"){
+    html = '<h2>ホームへ戻りますか？</h2>'
+      + '<p>対戦を離れて部屋を閉じます。相手には切断として伝わります。</p>'
+      + '<button class="btn bm-danger" data-act="battle-menu-home-confirm">ホームへ戻る</button>'
+      + '<button class="btn bm-plain" data-act="battle-menu-back">やめる</button>';
+  } else {
+    html = '<h2>メニュー</h2>'
+      + '<button class="btn bm-retire" data-act="battle-menu-retire">リタイア</button>'
+      + '<button class="btn bm-plain" data-act="battle-menu-home">ホームへ戻る</button>'
+      + '<button class="btn bm-plain" data-act="battle-menu-close">閉じる</button>';
+  }
+  card.innerHTML = html;
+  ov.classList.remove("hidden");
+}
+function openBattleMenu(){ battleMenuState = "main"; renderBattleMenu(); }
+function closeBattleMenu(){
+  if(!battleMenuState) return;
+  battleMenuState = null; renderBattleMenu();
+}
+function battleMenuRetire(){
+  closeBattleMenu();
+  if(!G || G.winner) return;
+  if(ONLINE){ onlineDispatch({kind:"surrender"}); return; }
+  /* CPU battle: retiring is a loss on the usual result card.
+     The CPU loop and pending animations check G.winner, so they
+     stop on their own. */
+  G.winner = "cpu"; G.phase = "over";
+  G.selection = null; G.detail = null; G.busy = false;
+  addLog("あなたはリタイアした。", "sys");
+  addLog(foeName()+"の勝利です。", "sys");
+  render();
+  setTimeout(showResult, 500);
+}
+function battleMenuHome(){
+  closeBattleMenu();
+  leaveOnlineAndBattleForTab();
+  showMenu();
+}
+function battleMenuAct(act){
+  if(act === "battle-menu") openBattleMenu();
+  else if(act === "battle-menu-close") closeBattleMenu();
+  else if(act === "battle-menu-back"){
+    battleMenuState = "main"; renderBattleMenu();
+  }
+  else if(act === "battle-menu-retire"){
+    if(!G || G.winner){ closeBattleMenu(); return; }
+    battleMenuState = "retire"; renderBattleMenu();
+  }
+  else if(act === "battle-menu-retire-confirm") battleMenuRetire();
+  else if(act === "battle-menu-home"){
+    if(ONLINE && ONLINE.started && G && !G.winner){
+      battleMenuState = "home"; renderBattleMenu();
+    } else battleMenuHome();
+  }
+  else if(act === "battle-menu-home-confirm") battleMenuHome();
+}
+
 /* ================= input ================= */
 function clearSelection(){ G.selection = null; G.detail = null; hintOverride = null; }
 function afterPlayerAction(){ clearSelection(); render(); }
@@ -15498,6 +15635,7 @@ function sameDetail(d){
 }
 
 document.addEventListener("keydown", function(ev){
+  if(ev.key === "Escape"){ closeBattleMenu(); return; }
   if(ev.key !== "Enter" && ev.key !== " ") return;
   var el = ev.target && ev.target.closest
     ? ev.target.closest('[data-act="cpu-leader"],[data-act="player-leader"]')
@@ -15512,6 +15650,9 @@ document.addEventListener("click", function(ev){
   if(ev.target && ev.target.id === "dexDetailOverlay"){
     closeDexDetail(); return;
   }
+  if(ev.target && ev.target.id === "battleMenuOverlay"){
+    closeBattleMenu(); return;
+  }
   var el = ev.target.closest("[data-act]");
   if(!el) return;
   var act = el.getAttribute("data-act");
@@ -15520,6 +15661,7 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(act === "tab-nav"){ navigateTab(el.getAttribute("data-tab")); return; }
+  if(act.indexOf("battle-menu") === 0){ battleMenuAct(act); return; }
   if(act === "guide-dex"){ openDex("guide"); return; }
   if(act === "guide-matchup"){ openMatchup("guide"); return; }
   if(act === "guide-rules"){ openRulesSheet(); return; }
@@ -15942,7 +16084,7 @@ function leaveOnlineAndBattleForTab(){
   $("resultOverlay").classList.add("hidden");
   $("mulliganOverlay").classList.add("hidden");
   onlineHideOverlay();
-  $("surrenderBtn").classList.add("hidden");
+  closeBattleMenu();
   closeDexDetail();
   onlineUpdateBanner();
 }
@@ -17389,7 +17531,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.4.7"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.4.8"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
@@ -17712,7 +17854,7 @@ function onlineApplyAction(side, a){
   if(!G || !a || !a.kind) return fail("操作を受け付けられませんでした。");
   if(a.kind === "surrender"){
     if(G.winner) return fail("対戦は終了しています。");
-    addLog(sideName(side)+"は降参した。", side === "cpu" ? "cpu" : "");
+    addLog(sideName(side)+"はリタイアした。", side === "cpu" ? "cpu" : "");
     G.winner = other(side);
     G.phase = "over"; G.selection = null; G.detail = null; G.busy = false;
     addLog(G.winner === "player" ? "あなたの勝利です！" : foeName()+"の勝利です。", "sys");
@@ -18088,8 +18230,7 @@ function onlineShowBattleUI(){
   $("battleScreen").classList.remove("hidden");
   closeRulesSheet();
   syncTabbar();
-  var sb = $("surrenderBtn");
-  if(sb){ sb.textContent = "降参"; sb.classList.remove("confirm"); }
+  closeBattleMenu();
   onlineUpdateBanner();
 }
 function onlineStartGame(){
@@ -18333,7 +18474,7 @@ function onlineRenderLobby(){
       + (ONLINE.role === "host" && ONLINE.started && ONLINE.disconnectedAt
           && Date.now() - ONLINE.disconnectedAt >= ONLINE_FORFEIT_MS
           ? '<div class="online-actions">'
-            + '<button class="btn" data-act="online-forfeit-win">相手の降参として終了する</button></div>'
+            + '<button class="btn" data-act="online-forfeit-win">相手のリタイアとして終了する</button></div>'
           : "");
   } else if(ONLINE.ui === "error"){
     body = '<div class="online-card"><h2>オンライン対戦</h2>' + status + '</div>'
@@ -18374,7 +18515,7 @@ function onlineShowOverlay(title, message, opts){
         ? '<button class="btn'+(opts.reconnect ? "" : " primary")
           + '" data-act="online-overlay-close">このまま待つ</button>' : "")
     + (opts.forfeit
-        ? '<button class="btn" data-act="online-forfeit-win">相手の降参として終了する</button>' : "")
+        ? '<button class="btn" data-act="online-forfeit-win">相手のリタイアとして終了する</button>' : "")
     + (opts.hideClose ? ""
         : '<button class="btn'+(opts.keepWaiting || opts.reconnect ? "" : " primary")
           + '" data-act="online-close-room">'
@@ -18390,7 +18531,7 @@ function onlineWaitElapsedText(){
   return "切断から " + m + "分" + (r < 10 ? "0" : "") + r + "秒"
     + (ONLINE.role === "host" && ONLINE.started && G && !G.winner
         && sec * 1000 < ONLINE_FORFEIT_MS
-        ? "（2分待っても戻らなければ、相手の降参として終了できます）" : "");
+        ? "（2分待っても戻らなければ、相手のリタイアとして終了できます）" : "");
 }
 function onlineShowDisconnectOverlay(){
   if(!ONLINE || ONLINE.closing || ONLINE.foeLeft) return;
@@ -18446,7 +18587,7 @@ function onlineForfeitWin(){
   if(G){
     G.winner = "player";
     G.phase = "over"; G.selection = null; G.detail = null; G.busy = false;
-    addLog("相手が再接続しなかったため、相手の降参として終了しました。", "sys");
+    addLog("相手が再接続しなかったため、相手のリタイアとして終了しました。", "sys");
     addLog("あなたの勝利です！", "sys");
   }
   clearInterval(ONLINE.waitTimer);
@@ -18588,7 +18729,7 @@ function onlineLeaveToSelect(sendBye){
   $("mulliganOverlay").classList.add("hidden");
   $("resultOverlay").classList.add("hidden");
   onlineHideOverlay();
-  $("surrenderBtn").classList.add("hidden");
+  closeBattleMenu();
   onlineUpdateBanner();
   showMenu();
 }
@@ -19813,23 +19954,9 @@ document.addEventListener("visibilitychange", function(){
 /* ---------- online UI actions ---------- */
 function onlineHandleAct(act, el){
   if(act === "surrender"){
+    /* reached from the battle menu after its リタイア confirmation */
     if(!ONLINE || !G || G.winner) return;
-    var now = Date.now();
-    var btn = $("surrenderBtn");
-    if(now < ONLINE.surrenderArmUntil){
-      ONLINE.surrenderArmUntil = 0;
-      if(btn){ btn.textContent = "降参"; btn.classList.remove("confirm"); }
-      onlineDispatch({kind:"surrender"});
-    } else {
-      ONLINE.surrenderArmUntil = now + 3500;
-      if(btn){ btn.textContent = "降参する？"; btn.classList.add("confirm"); }
-      setTimeout(function(){
-        if(ONLINE && Date.now() >= ONLINE.surrenderArmUntil && btn){
-          btn.textContent = "降参";
-          btn.classList.remove("confirm");
-        }
-      }, 3600);
-    }
+    onlineDispatch({kind:"surrender"});
     return;
   }
   if(act === "online-open"){
