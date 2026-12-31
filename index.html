@@ -1709,25 +1709,54 @@
   .de-more-filters summary::after{content:" ▾"; color:var(--sub);}
   .de-more-filters[open] summary::after{content:" ▴";}
 
-  /* ---------- card editor (v1.8.2; simplified in v1.8.5):
-     the top block is fixed -- the equipped skills' required
-     suits in a bar up top (greyed out until a card of that type
-     is in the deck, lit in normal colours once one is) and the
-     current deck on a board tray below it (tap a card to take
-     it out). Only the lower block scrolls: creature / magic
-     tabs with 並び順 and フィルタ panels, and the card pool as
-     a tile grid (tap to add; the badge on a tile shows how many
-     copies are already in the deck). No leader portrait, deck
-     name, deck count or per-type breakdown is shown here. --- */
+  /* ---------- card editor (v1.8.2; simplified in v1.8.5;
+     v1.8.6: top action bar, fixed filter row, bigger suit
+     marks, in-place registration):
+     the top block is fixed -- an action bar (skill select at
+     the top-left, register / save at the top-right), the
+     equipped skills' required suits in a bar up top (greyed
+     out until a card of that type is in the deck, lit in
+     normal colours once one is), the current deck on a board
+     tray below it (tap a card to take it out) and the filter
+     row (kind tabs + 並び順 / フィルタ buttons; their panels
+     drop down over the pool). Only the lower block scrolls:
+     the card pool as a tile grid (tap to add; the badge on a
+     tile shows how many copies are already in the deck). No
+     leader portrait, deck name, deck count or per-type
+     breakdown is shown here. --- */
   .de-fixed{flex:none;}
+  .de-topbar{flex:none; display:flex; align-items:center; justify-content:space-between;
+    gap:8px; margin-bottom:7px;}
+  .de-topbar .flow-steps{margin:0;}
+  .de-top-btn{flex:none; cursor:pointer; font-family:inherit; border-radius:99px;
+    min-height:42px; padding:9px 15px; font-size:13.5px; font-weight:800; white-space:nowrap;
+    background:linear-gradient(180deg,#3a2d1b,#241a10); color:#f0d79a; border:1.5px solid #8a6d35;}
+  .de-top-btn:active{transform:translateY(1px);}
+  .de-top-btn.primary{background:linear-gradient(180deg,#d9a441,#a9761f);
+    border:2px solid #f0d79a; color:#2a1c05; font-size:14.5px; padding:9px 20px;}
+  .de-top-btn.primary.not-ready{opacity:.55;}
+  .de-reg-hint{flex:none; margin:0 2px 7px; padding:7px 10px; border-radius:10px;
+    text-align:center; font-size:12.5px; font-weight:800; color:#ffd9d2;
+    background:linear-gradient(160deg,#4a241c,#2c1712); border:1.5px solid #c0563f;}
+  .de-reg-hint[hidden]{display:none;}
+  .de-reg-hint.flash{animation:deHintFlash .45s ease-in-out 2;}
+  @keyframes deHintFlash{50%{border-color:#ff9d94; background:linear-gradient(160deg,#6b2d20,#3a1a12);}}
   .de-reqbar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;
     margin-bottom:7px; padding:6px 10px; border-radius:12px;
     background:linear-gradient(160deg,#2b2114,#1a140d); border:1px solid #4d3d24;}
   .de-reqbar:empty{display:none;}
-  .de-req-group{display:inline-flex; align-items:center; gap:3px;}
-  .de-req-group .type-mark{width:21px; height:21px; font-size:10.5px; margin-right:0;}
-  .de-req-group .type-mark.off{filter:grayscale(1); opacity:.32;}
-  .de-req-group .type-mark.on{box-shadow:0 0 0 1.5px rgba(126,217,87,.75), 0 2px 6px rgba(0,0,0,.4);}
+  .de-req-group{display:inline-flex; align-items:center; gap:4px;}
+  /* v1.8.6: large discs filled with the type's own colour and a
+     white pictogram, so each required suit reads at a glance by
+     shape and colour alike. Off stays greyed and faded; on gets
+     full colour plus the green ring. */
+  .de-req-group .type-mark{width:31px; height:31px; margin-right:0;
+    background:var(--type-color,#3a2a10); color:#fff8e6;
+    border:2px solid rgba(255,248,230,.92);
+    box-shadow:inset 0 -4px 7px rgba(0,0,0,.30), inset 0 2px 3px rgba(255,255,255,.38), 0 2px 6px rgba(0,0,0,.45);}
+  .de-req-group .type-mark .ui-icon{width:76%; height:76%;}
+  .de-req-group .type-mark.off{filter:grayscale(1); opacity:.30; box-shadow:0 1px 3px rgba(0,0,0,.35);}
+  .de-req-group .type-mark.on{box-shadow:0 0 0 2.5px #7ed957, inset 0 -4px 7px rgba(0,0,0,.30), inset 0 2px 3px rgba(255,255,255,.38), 0 2px 6px rgba(0,0,0,.45);}
   .de-pool-scroll{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch; touch-action:pan-y; padding-bottom:10px;}
   .de-board-wrap{flex:none; display:flex; gap:7px; margin-bottom:7px;
@@ -1760,8 +1789,20 @@
     border:1.5px solid #8a6d35;}
   .de-tool-btn.active{background:linear-gradient(180deg,#d9a441,#a9761f);
     color:#2a1c05; border-color:#f0d79a;}
-  .de-panel{flex:none; margin-bottom:7px; padding:8px 10px 3px; border-radius:12px;
-    background:linear-gradient(160deg,#2b2114,#1a140d); border:1px solid #4d3d24;}
+  /* v1.8.6: the tab row lives in the fixed block; the sort /
+     filter panels drop down over the pool instead of taking
+     layout height, so only the pool grid ever scrolls. The
+     panels open upward over the board: below the tab row there
+     is only the short pool strip and the app tab bar, while
+     the board side has room. A tall panel scrolls internally. */
+  .de-filterzone{flex:none; position:relative; z-index:30; margin-bottom:7px;}
+  .de-filterzone .de-tabbar{margin-bottom:0;}
+  .de-panel{position:absolute; left:0; right:0; bottom:calc(100% + 5px); z-index:31;
+    max-height:min(58dvh,470px); overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:8px 10px 3px; border-radius:12px;
+    background:linear-gradient(160deg,#2b2114,#1a140d); border:1px solid #4d3d24;
+    box-shadow:0 -12px 32px rgba(0,0,0,.6);}
   .de-panel[hidden]{display:none;}
   .de-panel .de-search-row{margin-bottom:7px;}
   .de-pool{display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
@@ -4353,7 +4394,7 @@
     border:2px solid rgba(240,215,154,.85);
     box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,14,8,.35);
   }
-  .lc-portrait{width:88px; height:88px; border-radius:14px;}
+    .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
   .preset-portrait{width:60px; height:60px; border-radius:12px;}
@@ -6286,7 +6327,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.8.5</span>
+      <span class="game-version" id="gameVersion">v1.8.6</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16426,10 +16467,19 @@ document.addEventListener("click", function(ev){
   if(act === "deck-random"){ randomizeDeck(); return; }
   if(act === "deck-clear"){ deckCounts = {}; markPresetEdited(); updateDeckChrome(); refreshDeckTiles(); return; }
   if(act === "deck-start"){
-    /* step 3 -> step 4 (v1.7.8): the editor no longer jumps
-       straight into battle; registration comes first */
-    if(deckTotal() !== 20) return;
-    openDeckRegister();
+    /* v1.8.6: registration completes right here on the card
+       editor -- no trip to the step-4 screen. The deck keeps
+       its current name (an existing deck being edited) or the
+       default "<leader>のデッキ", and a successful save lands
+       on the deck's home screen via saveRegisteredDeck. While
+       the deck is short of DECK_SIZE the hint under the action
+       bar already says why; flash it so the tap explains
+       itself. */
+    if(deckTotal() !== DECK_SIZE){ flashDeckRegHint(); return; }
+    var regLeader = LEADERS.filter(function(l){ return l.id === pendingLeaderId; })[0];
+    if(!regLeader) return;
+    registerName = activePreset ? activePreset.name : regLeader.name + "のデッキ";
+    saveRegisteredDeck();
     return;
   }
   if(act === "register-back"){ deckEditMode = "flow"; openDeckEdit(); return; }
@@ -16445,7 +16495,7 @@ document.addEventListener("click", function(ev){
   if(act === "deck-home-skill"){ openSkillChangeFromHome(); return; }
   if(act === "deck-home-cards"){ openCardEditFromHome(); return; }
   if(act === "deck-home-save"){
-    if(deckTotal() !== DECK_SIZE) return;
+    if(deckTotal() !== DECK_SIZE){ flashDeckRegHint(); return; }
     commitHomeCards();
     openDeckHome(homeDeckId);
     return;
@@ -17117,10 +17167,24 @@ function renderDeckEdit(){
   /* v1.8.5: simplified layout -- a fixed top block (required
      suits bar + the deck tray) and a scrolling lower block
      (tabs / panels / pool). No leader, deck name, deck count
-     or breakdown rows on this screen. */
+     or breakdown rows on this screen.
+     v1.8.6: the action bar moves to the top of the fixed block
+     (skill select top-left, register / save top-right; the
+     おまかせ and 全て外す buttons are gone), the filter row
+     (kind tabs + 並び順 / フィルタ) joins the fixed block with
+     its panels opening upward over the board, and only the
+     pool grid scrolls. */
   $("deckEditScreen").innerHTML =
     '<div class="de-fixed">'
-    + (deckEditMode === "home" ? "" : flowStepsHTML(3))
+    + '<div class="de-topbar">'
+    +   (deckEditMode === "home"
+        ? '<button class="de-top-btn" data-act="deck-home-discard" aria-label="変更を破棄してデッキ編集画面へ戻る">破棄して戻る</button>'
+        : '<button class="de-top-btn" data-act="deck-back" aria-label="スキル選択へ戻る">スキル選択</button>')
+    +   (deckEditMode === "home" ? "" : flowStepsHTML(3))
+    +   '<button class="de-top-btn primary" id="deStartBtn" data-act="'
+    +   (deckEditMode === "home" ? "deck-home-save" : "deck-start") + '"></button>'
+    + '</div>'
+    + '<p class="de-reg-hint" id="deRegHint" role="status" hidden></p>'
     + '<p class="select-lead">'
     + (deckEditMode === "home" ? "カードを編集してください" : "デッキを編集してください")
     + '</p>'
@@ -17128,8 +17192,7 @@ function renderDeckEdit(){
     + '<div class="de-board-wrap">'
     +   '<div class="de-board" id="deBoard" aria-label="現在のデッキ（タップで1枚外す）"></div>'
     + '</div>'
-    + '</div>'
-    + '<div class="de-pool-scroll">'
+    + '<div class="de-filterzone">'
     + '<div class="de-tabbar">'
     +   '<div class="de-kind-tabs" role="tablist" aria-label="カードの種類">'+kindTabs+'</div>'
     +   '<button class="de-tool-btn'+(deckPanelOpen === "sort" ? " active" : "")+'"'
@@ -17153,17 +17216,11 @@ function renderDeckEdit(){
           : '<div class="de-chip-row"><span class="de-chip-label">タイプ</span>'+typeChips+'</div>')
     +   '<div class="de-chip-row"><span class="de-chip-label">レア</span>'+rarityChips+'</div>'
     + '</div>'
+    + '</div>'
+    + '</div>'
+    + '<div class="de-pool-scroll">'
     + '<div class="de-pool" id="dePool"></div>'
     + '<div id="dePoolMore"></div>'
-    + '</div>'
-    + '<div class="de-actions">'
-    +   (deckEditMode === "home"
-        ? '<button class="btn" data-act="deck-home-discard" aria-label="変更を破棄してデッキ編集画面へ戻る">破棄して戻る</button>'
-        : '<button class="btn" data-act="deck-back" aria-label="スキル選択へ戻る">スキルへ</button>')
-    +   '<button class="btn" data-act="deck-random" aria-label="おまかせ構成にする">おまかせ</button>'
-    +   '<button class="btn" data-act="deck-clear">全て外す</button>'
-    +   '<button class="btn primary" id="deStartBtn" data-act="'
-    +   (deckEditMode === "home" ? "deck-home-save" : "deck-start") + '"></button>'
     + '</div>';
   syncDeckChips();
   updateDeckChrome();
@@ -17179,12 +17236,23 @@ function syncDeckChips(){
     if(chip.hasAttribute("aria-selected")) chip.setAttribute("aria-selected", !!active);
   });
 }
-/* Required-suits bar + start button + board (v1.8.5). The bar
+/* Required-suits bar + register button + board (v1.8.5). The bar
    at the top of the screen shows each equipped skill's required
    types and nothing else: a suit is greyed out while no card of
    that type is in the deck and switches to its normal colours
    as soon as one is. This runs on every add / remove, so the
-   bar tracks the deck in real time. */
+   bar tracks the deck in real time.
+   v1.8.6: the register / save button sits at the top-right and
+   is never disabled -- while the deck is not at DECK_SIZE it is
+   dimmed and a hint under the action bar states why it cannot
+   register yet, so tapping it always explains itself. */
+function flashDeckRegHint(){
+  var hint = $("deRegHint");
+  if(!hint || hint.hidden) return;
+  hint.classList.remove("flash");
+  void hint.offsetWidth;
+  hint.classList.add("flash");
+}
 function updateDeckChrome(){
   var reqBar = $("deReqBar");
   if(!reqBar) return;
@@ -17207,9 +17275,22 @@ function updateDeckChrome(){
     }).join("");
   }
   var startBtn = $("deStartBtn");
+  var total = deckTotal();
   if(startBtn){
-    startBtn.disabled = deckTotal() !== DECK_SIZE;
-    startBtn.textContent = deckEditMode === "home" ? "保存して戻る" : "デッキ登録へ";
+    startBtn.textContent = deckEditMode === "home" ? "保存" : "デッキ登録";
+    startBtn.classList.toggle("not-ready", total !== DECK_SIZE);
+  }
+  var regHint = $("deRegHint");
+  if(regHint){
+    if(total === DECK_SIZE){
+      regHint.hidden = true;
+    } else {
+      regHint.hidden = false;
+      regHint.textContent = (deckEditMode === "home" ? "保存" : "登録")
+        + "にはデッキ" + DECK_SIZE + "枚が必要です（現在" + total + "枚"
+        + (total < DECK_SIZE ? "・あと" + (DECK_SIZE - total) + "枚選んでください" : "")
+        + "）";
+    }
   }
   renderBoard();
 }
@@ -17860,11 +17941,16 @@ function saveRegisteredDeck(){
   /* v1.8.0: registration lands on the new deck's home screen.
      While an online room waits for this deck as its config, the
      register screen keeps its done state instead, so the config
-     can still be submitted from there. */
+     can still be submitted from there. v1.8.6: registration now
+     starts from the card editor, so that case moves the view
+     to the register screen explicitly. */
   if(ONLINE && !ONLINE.started && (ONLINE.connected || ONLINE.sessionId)){
     registerDone = true;
+    hideAllScreens();
+    $("deckRegisterScreen").classList.remove("hidden");
     renderDeckRegister();
     window.scrollTo(0,0);
+    syncTabbar();
   } else {
     deckHomeNote = "デッキ「"+name+"」を登録しました";
     openDeckHome(activePreset.id);
@@ -18933,7 +19019,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.8.5"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.8.6"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
