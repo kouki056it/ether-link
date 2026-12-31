@@ -1735,12 +1735,9 @@
   .de-top-btn.primary{background:linear-gradient(180deg,#d9a441,#a9761f);
     border:2px solid #f0d79a; color:#2a1c05; font-size:14.5px; padding:9px 20px;}
   .de-top-btn.primary.not-ready{opacity:.55;}
-  .de-reg-hint{flex:none; margin:0 2px 7px; padding:7px 10px; border-radius:10px;
-    text-align:center; font-size:12.5px; font-weight:800; color:#ffd9d2;
-    background:linear-gradient(160deg,#4a241c,#2c1712); border:1.5px solid #c0563f;}
-  .de-reg-hint[hidden]{display:none;}
-  .de-reg-hint.flash{animation:deHintFlash .45s ease-in-out 2;}
-  @keyframes deHintFlash{50%{border-color:#ff9d94; background:linear-gradient(160deg,#6b2d20,#3a1a12);}}
+  /* v1.8.7: the always-on register hint is gone -- why a deck
+     cannot register is shown only when the register / save
+     button is tapped, in the centred #deckRegOverlay dialog. */
   .de-reqbar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;
     margin-bottom:7px; padding:6px 10px; border-radius:12px;
     background:linear-gradient(160deg,#2b2114,#1a140d); border:1px solid #4d3d24;}
@@ -6250,6 +6247,85 @@
     .leader-card .leader-art.lc-banner-art{width:72px; height:94px;}
     .preset-stats.lc-stats{width:82px;}
   }
+
+  /* ================================================================
+     v1.8.7: card furniture one size up -- the suit (type) icons,
+     the cost orb and the attack / life numbers were hard to read
+     at the old sizes, on the full card faces and on the list
+     thumbnails alike. Orbs and icon discs grow together with
+     their numbers so nothing spills out or overlaps; the
+     small-screen ladders keep their steps, shifted up with the
+     rest so short screens stay clear of the level badge.
+     ================================================================ */
+  /* suit (type) icons on card faces */
+  .card-types .type-mark{width:22px; height:22px; font-size:12px;}
+  .hand-card .card-types .type-mark{
+    width:clamp(16px, calc(var(--hand-w) * .27), 21px);
+    height:clamp(16px, calc(var(--hand-w) * .27), 21px);
+    font-size:clamp(10px, calc(var(--hand-w) * .16), 12px);
+  }
+  .detail-card .card-types .type-mark{width:19px; height:19px; font-size:11px;}
+  .mulligan-pick .card-types .type-mark{width:19px; height:19px; font-size:11px;}
+  .fhr-card .card-types .type-mark{width:15px; height:15px; font-size:9.5px;}
+  @media(max-height:540px){
+    .slot .card-types .type-mark{width:19px; height:19px; font-size:11px;}
+  }
+  @media (orientation:portrait) and (max-width:430px) and (max-height:520px){
+    .card-types .type-mark{width:18px; height:18px;}
+  }
+  /* cost orbs and pills */
+  .card-cost-orb{width:35px; height:35px; font-size:18px;}
+  .detail-card .card-cost-orb{width:28px; height:28px; font-size:15px;}
+  .hand-card .cost{
+    width:calc(var(--hand-w) * .38); height:calc(var(--hand-w) * .38);
+    font-size:calc(var(--hand-w) * .22);
+  }
+  .mulligan-pick .cost{width:28px; height:28px; font-size:16px;}
+  .fhr-card .fhr-cost{width:25px; height:25px; font-size:13.5px;}
+  .slot.set-card.face-up .set-cost{font-size:14px; padding:4px 9px;}
+  @media(max-height:680px){
+    .card-cost-orb{width:30px; height:30px; font-size:15px;}
+  }
+  /* attack / life numbers (the badge font-size drives the number;
+     the orb itself keeps its size on full faces) */
+  .atk-badge,.hp-badge{font-size:23px;}
+  .hand-card .atk-badge,.hand-card .hp-badge{font-size:calc(var(--hand-w) * .24);}
+  .mulligan-pick .atk-badge,.mulligan-pick .hp-badge{font-size:18px;}
+  .detail-card .atk-badge,.detail-card .hp-badge{font-size:17px;}
+  .fhr-card .atk-badge,.fhr-card .hp-badge{font-size:15px;}
+  .dex-art .atk-badge,.dex-art .hp-badge{font-size:17px;}
+  .dex-detail-art .atk-badge,.dex-detail-art .hp-badge{font-size:21px;}
+  @media(min-width:560px){
+    .atk-badge,.hp-badge{font-size:25px;}
+  }
+  @media(max-width:400px){
+    .atk-badge,.hp-badge{font-size:20px;}
+  }
+  @media (orientation:portrait) and (max-width:430px) and (max-height:700px){
+    .atk-badge,.hp-badge{font-size:19px;}
+  }
+  @media (orientation:portrait) and (max-width:430px) and (max-height:620px){
+    .atk-badge,.hp-badge{font-size:18px;}
+  }
+  @media (orientation:portrait) and (max-width:430px) and (max-height:520px){
+    .atk-badge,.hp-badge{font-size:17px;}
+  }
+  @media (orientation:landscape) and (max-width:760px) and (max-height:430px){
+    .atk-badge,.hp-badge{font-size:18px;}
+  }
+  /* thumbnails: deck editor tiles and board, deck home grid,
+     registered-deck rows */
+  .card-thumb .thumb-cost{width:24px; height:24px; font-size:14px;}
+  .preset-card-row .card-thumb .thumb-cost{width:21px; height:21px; font-size:12.5px;}
+  .card-thumb .card-types .type-mark{width:15px; height:15px; font-size:9.5px;}
+  .preset-card-row .card-thumb .card-types .type-mark{width:13px; height:13px; font-size:8.5px;}
+  .card-thumb .atk-badge,.card-thumb .hp-badge{
+    width:22px; height:22px; min-width:22px; font-size:13px;
+  }
+  .preset-card-row .card-thumb .atk-badge,
+  .preset-card-row .card-thumb .hp-badge{
+    width:19px; height:19px; min-width:19px; font-size:11.5px;
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -6327,7 +6403,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.8.6</span>
+      <span class="game-version" id="gameVersion">v1.8.7</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6529,6 +6605,7 @@
   <div class="battle-menu-card" id="battleMenuCard"></div>
 </div>
 <div class="deck-delete-overlay hidden" id="deckDeleteOverlay"></div>
+<div class="deck-delete-overlay hidden" id="deckRegOverlay"></div>
 <div class="dex-detail-overlay hidden" id="dexDetailOverlay"></div>
 <div class="chara-viewer hidden" id="charaViewer" role="dialog" aria-modal="true" aria-label="全身イラスト"></div>
 <div class="online-overlay hidden" id="onlineOverlay"></div>
@@ -16292,6 +16369,9 @@ document.addEventListener("click", function(ev){
   if(ev.target && ev.target.id === "deckDeleteOverlay"){
     closeDeckDeleteDialog(); return;
   }
+  if(ev.target && ev.target.id === "deckRegOverlay"){
+    closeDeckRegDialog(); return;
+  }
   if(ev.target && ev.target.closest && ev.target.closest("#charaViewer")){
     closeCharaViewer(); return;
   }
@@ -16419,6 +16499,10 @@ document.addEventListener("click", function(ev){
     closeDeckDeleteDialog();
     return;
   }
+  if(act === "deck-reg-close"){
+    closeDeckRegDialog();
+    return;
+  }
   if(act === "preset-select"){
     var selId = el.getAttribute("data-id");
     setSelectedDeck(selId);
@@ -16471,11 +16555,11 @@ document.addEventListener("click", function(ev){
        editor -- no trip to the step-4 screen. The deck keeps
        its current name (an existing deck being edited) or the
        default "<leader>のデッキ", and a successful save lands
-       on the deck's home screen via saveRegisteredDeck. While
-       the deck is short of DECK_SIZE the hint under the action
-       bar already says why; flash it so the tap explains
-       itself. */
-    if(deckTotal() !== DECK_SIZE){ flashDeckRegHint(); return; }
+       on the deck's home screen via saveRegisteredDeck.
+       v1.8.7: nothing about the deck size is shown while
+       editing; when the deck is short of DECK_SIZE the reason
+       appears only now, in the centred dialog this tap opens. */
+    if(deckTotal() !== DECK_SIZE){ showDeckRegDialog(); return; }
     var regLeader = LEADERS.filter(function(l){ return l.id === pendingLeaderId; })[0];
     if(!regLeader) return;
     registerName = activePreset ? activePreset.name : regLeader.name + "のデッキ";
@@ -16495,7 +16579,7 @@ document.addEventListener("click", function(ev){
   if(act === "deck-home-skill"){ openSkillChangeFromHome(); return; }
   if(act === "deck-home-cards"){ openCardEditFromHome(); return; }
   if(act === "deck-home-save"){
-    if(deckTotal() !== DECK_SIZE){ flashDeckRegHint(); return; }
+    if(deckTotal() !== DECK_SIZE){ showDeckRegDialog(); return; }
     commitHomeCards();
     openDeckHome(homeDeckId);
     return;
@@ -16854,6 +16938,7 @@ function navigateTab(dest){
   if(!$("mulliganOverlay").classList.contains("hidden")) return;
   if(!$("onlineOverlay").classList.contains("hidden")) return;
   if(!$("deckDeleteOverlay").classList.contains("hidden")) return;
+  if(!$("deckRegOverlay").classList.contains("hidden")) return;
   if(ONLINE && (ONLINE.reconnecting || ONLINE.autoSince
       || ONLINE.ui === "reconnecting")) return;
   if(!$("battleScreen").classList.contains("hidden")
@@ -17184,7 +17269,6 @@ function renderDeckEdit(){
     +   '<button class="de-top-btn primary" id="deStartBtn" data-act="'
     +   (deckEditMode === "home" ? "deck-home-save" : "deck-start") + '"></button>'
     + '</div>'
-    + '<p class="de-reg-hint" id="deRegHint" role="status" hidden></p>'
     + '<p class="select-lead">'
     + (deckEditMode === "home" ? "カードを編集してください" : "デッキを編集してください")
     + '</p>'
@@ -17244,14 +17328,32 @@ function syncDeckChips(){
    bar tracks the deck in real time.
    v1.8.6: the register / save button sits at the top-right and
    is never disabled -- while the deck is not at DECK_SIZE it is
-   dimmed and a hint under the action bar states why it cannot
-   register yet, so tapping it always explains itself. */
-function flashDeckRegHint(){
-  var hint = $("deRegHint");
-  if(!hint || hint.hidden) return;
-  hint.classList.remove("flash");
-  void hint.offsetWidth;
-  hint.classList.add("flash");
+   dimmed. v1.8.7: no reason text is shown while editing; the
+   reason appears only when the button is tapped, in the centred
+   dialog below (same card style as the deck delete dialog). */
+function showDeckRegDialog(){
+  var ov = $("deckRegOverlay");
+  if(!ov) return;
+  var total = deckTotal();
+  var home = deckEditMode === "home";
+  var reason = "デッキは" + DECK_SIZE + "枚で" + (home ? "保存" : "登録")
+    + "します（現在" + total + "枚）。";
+  if(total < DECK_SIZE)
+    reason += "<br>あと" + (DECK_SIZE - total) + "枚選んでください。";
+  ov.innerHTML =
+      '<div class="deck-delete-card" role="alertdialog" aria-modal="true"'
+    +   ' aria-label="' + (home ? "保存" : "デッキ登録") + 'できない理由">'
+    +   '<h2>' + (home ? "保存できません" : "デッキ登録できません") + '</h2>'
+    +   '<p>' + reason + '</p>'
+    +   '<button class="btn primary" data-act="deck-reg-close">閉じる</button>'
+    + '</div>';
+  ov.classList.remove("hidden");
+}
+function closeDeckRegDialog(){
+  var ov = $("deckRegOverlay");
+  if(!ov) return;
+  ov.classList.add("hidden");
+  ov.innerHTML = "";
 }
 function updateDeckChrome(){
   var reqBar = $("deReqBar");
@@ -17279,18 +17381,6 @@ function updateDeckChrome(){
   if(startBtn){
     startBtn.textContent = deckEditMode === "home" ? "保存" : "デッキ登録";
     startBtn.classList.toggle("not-ready", total !== DECK_SIZE);
-  }
-  var regHint = $("deRegHint");
-  if(regHint){
-    if(total === DECK_SIZE){
-      regHint.hidden = true;
-    } else {
-      regHint.hidden = false;
-      regHint.textContent = (deckEditMode === "home" ? "保存" : "登録")
-        + "にはデッキ" + DECK_SIZE + "枚が必要です（現在" + total + "枚"
-        + (total < DECK_SIZE ? "・あと" + (DECK_SIZE - total) + "枚選んでください" : "")
-        + "）";
-    }
   }
   renderBoard();
 }
@@ -19019,7 +19109,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.8.6"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.8.7"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
