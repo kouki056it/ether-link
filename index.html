@@ -4135,6 +4135,7 @@
     border:2px solid rgba(240,215,154,.85);
     box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,14,8,.35);
   }
+
   .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
@@ -5292,6 +5293,8 @@
     background:linear-gradient(180deg,#3fae6a,#1e7a45);}
   .guide-item.gi-rules .guide-icon{
     background:linear-gradient(180deg,#8a5fc9,#5b3a94);}
+  .guide-item.gi-chara .guide-icon{
+    background:linear-gradient(180deg,#d96a9e,#a83a6e);}
   .guide-item.di-preset .guide-icon{
     background:linear-gradient(180deg,#2b93d8,#0d68b0);}
   .guide-item.di-edit .guide-icon{
@@ -5304,6 +5307,131 @@
   .guide-chev{
     flex:none; font-size:28px; font-weight:900; line-height:1;
     color:var(--sub);
+  }
+
+  /* ================================================================
+     Character encyclopedia (v1.7.1): the 16 leaders behind the
+     guide tab, separate from the card dex. The list is a grid of
+     full-body illustrations (the supplied art itself via
+     .leader-full -- still, uncropped, no presentation effect)
+     with only the name under each; the detail screen shows the
+     same art large, the leader's name / title / stats and all
+     nine gear skills, read straight from LEADERS. */
+  #charaDexScreen,#charaDetailScreen{
+    flex:1; min-height:0; display:flex; flex-direction:column;
+    padding:2px 10px 0;
+  }
+  .chara-head{flex:none;}
+  .chara-scroll{
+    flex:1 1 auto; min-height:0; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    touch-action:pan-y;
+    padding:2px 1px max(14px, env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px));
+  }
+  .chara-grid{
+    display:grid; gap:10px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  @media(min-width:560px){
+    .chara-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  }
+  @media(min-width:900px){
+    .chara-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+  }
+  .chara-tile{
+    min-width:0; padding:0; text-align:center; color:var(--ink);
+    background:linear-gradient(165deg,#32261a,#1e1710 72%);
+    border:2px solid #6b5836; border-radius:14px; overflow:hidden;
+    box-shadow:0 7px 18px rgba(0,0,0,.48);
+    font-family:inherit; -webkit-tap-highlight-color:transparent;
+  }
+  .chara-tile:active{transform:translateY(1px);}
+  .chara-tile:focus-visible{outline:3px solid #ffe066; outline-offset:2px;}
+  .chara-tile-art{display:block; aspect-ratio:3/4; overflow:hidden;}
+  .leader-art.chara-art-img{
+    width:100%; height:100%;
+    border:none; box-shadow:none; background-color:transparent;
+  }
+  .chara-tile-name{
+    display:block; padding:7px 6px 9px;
+    font-size:15px; font-weight:900; letter-spacing:.06em;
+    color:#f7e7bd; line-height:1.3; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+    text-shadow:0 2px 0 rgba(0,0,0,.6);
+  }
+  .chara-detail-art{
+    width:min(300px,76vw); margin:4px auto 10px; aspect-ratio:3/4;
+    border-radius:16px; border:2px solid #a9823f; overflow:hidden;
+    box-shadow:0 12px 28px rgba(0,0,0,.55);
+  }
+  button.chara-detail-art{
+    display:block; padding:0; cursor:pointer; font:inherit;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button.chara-detail-art:active{transform:translateY(1px);}
+  button.chara-detail-art:focus-visible{
+    outline:3px solid #ffe066; outline-offset:2px;
+  }
+  /* Full-screen art viewer (v1.7.2): only the supplied illustration
+     itself over a dark backdrop, fitted whole via .leader-full's
+     contain -- never cropped -- plus a single close button. A tap
+     anywhere on the viewer returns to the detail screen. No text,
+     no presentation effect, no motion on the art. */
+  .chara-viewer{
+    position:fixed; inset:0; z-index:96;
+    background:rgba(5,3,1,.95);
+    padding:max(8px, env(safe-area-inset-top,0px)) 8px
+      max(8px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .leader-art.chara-viewer-img{
+    display:block; width:100%; height:100%;
+    border:none; box-shadow:none; background-color:transparent;
+  }
+  .chara-viewer-close{
+    position:absolute; z-index:1;
+    top:max(10px, env(safe-area-inset-top,0px)); right:10px;
+    width:44px; height:44px; min-height:44px; border-radius:50%;
+    background:linear-gradient(180deg,#3a2d1b,#241a10); color:#f0d79a;
+    border:1.5px solid #8a6d35; font-size:20px; font-weight:900;
+    font-family:inherit; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .chara-viewer-close:focus-visible{
+    outline:3px solid #ffe066; outline-offset:2px;
+  }
+  .chara-detail-name{
+    margin:0; text-align:center; font-family:var(--serif);
+    font-size:24px; line-height:1.3; color:#fff8e6; letter-spacing:.05em;
+  }
+  .chara-detail-title{
+    text-align:center; color:var(--sub); font-size:13px; font-weight:700;
+    margin-top:3px; line-height:1.5;
+  }
+  .chara-stats{
+    display:flex; flex-wrap:nowrap; gap:6px;
+    margin:12px 0 16px;
+  }
+  .chara-stats .stat-chip{
+    flex:1 1 0; min-width:0; text-align:center; white-space:normal;
+    line-height:1.4; padding:6px 4px; font-size:12.5px; border-radius:9px;
+  }
+  .chara-stats .stat-chip span{
+    display:block; margin:0 0 1px; font-size:10.5px; line-height:1.3;
+  }
+  .chara-stats .stat-chip:nth-child(2){flex:.72 1 0;}
+  .chara-stats .stat-chip:nth-child(3){flex:1.42 1 0; white-space:nowrap;}
+  @media(max-width:600px){
+    #charaDexScreen,#charaDetailScreen{padding:2px 8px 0;}
+    .chara-head{gap:8px; padding:2px 0 5px;}
+    .chara-head .btn{
+      position:relative; min-height:34px; padding:5px 13px; font-size:13px;
+    }
+    .chara-head .btn::after{
+      content:""; position:absolute; left:0; right:0; top:-5px; bottom:-5px;
+    }
+    .chara-head h2{font-size:16px;}
+    .chara-head p{display:none;}
   }
 
   /* ================================================================
@@ -5563,6 +5691,148 @@
     background:rgba(255,248,230,.08); color:#f7efdb;
     border:1.5px solid rgba(240,215,154,.55);
   }
+
+  /* ================================================================
+     Preset deck select: horizontal banner rows (v1.7.3)
+     Modelled on the supplied reference banner: an index plaque at
+     the left edge, the leader's supplied full-body illustration
+     standing at the left (whole figure via .leader-full contain,
+     still, no effect, no crop), the deck name large with the
+     leader name under it, gear motifs worked into the dark bronze
+     background, and at the right a shield (defence) over a green
+     orb (initial MP) and a red orb (life). Only real leader data
+     is shown -- deck name, leader name, life, defence, MP -- and
+     no invented stats. The concept / skills / cost curve / card
+     breakdown move into the disclosure under the banner so the
+     row itself stays icon-led with minimal text; the edit /
+     start buttons and their flow are unchanged.
+     ================================================================ */
+  .preset-list{grid-template-columns:minmax(0,1fr);}
+  @media(min-width:560px){ .preset-list{grid-template-columns:minmax(0,1fr);} }
+  @media(orientation:landscape) and (max-height:540px){
+    .preset-list{grid-template-columns:minmax(0,1fr);} }
+  .preset-card{padding:0; border-radius:12px; background:#2b2013;}
+  .preset-banner{position:relative; display:flex; align-items:center; gap:9px;
+    min-height:108px; padding:8px 10px 8px 16px; overflow:hidden;
+    border-radius:10px 10px 0 0; background:#332619;
+    box-shadow:inset 0 0 0 1px rgba(240,215,154,.16),
+      inset 0 -16px 26px rgba(0,0,0,.38);}
+  .preset-index{position:absolute; top:0; left:0; z-index:4;
+    min-width:36px; height:30px; padding:0 11px 0 5px;
+    display:flex; align-items:center; justify-content:center;
+    background:#d9a441; color:#2a1c05;
+    font-family:var(--serif); font-size:16px; font-weight:900; line-height:1;
+    clip-path:polygon(0 0, 74% 0, 100% 50%, 74% 100%, 0 100%);}
+  .preset-gear{position:absolute; z-index:0; pointer-events:none;
+    right:58px; top:50%; width:158px; height:158px;
+    transform:translateY(-50%); color:rgba(240,215,154,.13);}
+  .preset-gear svg{display:block; width:100%; height:100%; fill:currentColor;}
+  .preset-gear-sm{right:auto; left:104px; top:auto; bottom:-30px;
+    width:78px; height:78px; transform:none; color:rgba(240,215,154,.09);}
+  .preset-banner .leader-art.preset-banner-art{
+    position:relative; z-index:2; flex:none; align-self:center;
+    width:56px; height:92px; aspect-ratio:auto;
+    border:none; border-radius:0; box-shadow:none;
+    background-color:transparent;}
+  .preset-banner-main{position:relative; z-index:2; flex:1 1 auto; min-width:0;}
+  .preset-banner-name{margin:0; font-family:var(--serif); font-size:16.5px;
+    font-weight:900; line-height:1.3; color:#f7e7bd; overflow-wrap:break-word;}
+  .preset-banner-leader{margin-top:3px; font-size:12.5px; font-weight:800;
+    color:#f0d79a; line-height:1.4; overflow-wrap:break-word;}
+  .preset-banner-leader .preset-banner-title{color:var(--sub);
+    font-size:11px; font-weight:700;}
+  .preset-banner-tags{display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;}
+  .preset-banner-tags .tier-tag,
+  .preset-banner-tags .archetype-tag,
+  .preset-banner-tags .muse-tag{font-size:10px; padding:2px 8px; line-height:1.4;}
+  .preset-stats{position:relative; z-index:2; flex:none; width:88px; height:100px;}
+  .pstat-shield{position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:42px; height:47px; display:block;}
+  .pstat-shield svg{position:absolute; inset:0; width:100%; height:100%;}
+  .pstat-shield b{position:absolute; left:0; right:0; top:8px; text-align:center;
+    font-size:17px; font-weight:900; line-height:1; color:#fff8e6;
+    text-shadow:0 1px 3px rgba(0,0,0,.75);}
+  .pstat-shield small{position:absolute; left:0; right:0; top:27px; text-align:center;
+    font-size:7.5px; font-weight:900; letter-spacing:.1em; color:#ffe9b0;
+    text-shadow:0 1px 2px rgba(0,0,0,.75);}
+  .pstat-orbs{position:absolute; left:0; right:0; bottom:0;
+    display:flex; align-items:flex-end; justify-content:center;}
+  .pstat-orb{position:relative; flex:none; border-radius:50%; color:#fff;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border:1.5px solid rgba(255,248,230,.85);
+    box-shadow:0 3px 8px rgba(0,0,0,.5), inset 0 -4px 8px rgba(0,0,0,.28);}
+  .pstat-orb small{font-size:7.5px; font-weight:900; letter-spacing:.05em;
+    line-height:1; text-shadow:0 1px 2px rgba(0,0,0,.65);}
+  .pstat-orb b{font-size:15px; font-weight:900; line-height:1.15;
+    text-shadow:0 1px 3px rgba(0,0,0,.65);}
+  .pstat-orb.orb-mp{width:40px; height:40px; margin-right:-9px; margin-bottom:9px;
+    z-index:1; background:radial-gradient(circle at 32% 26%, #b9f29a, #4da62e 58%, #2c6e1a);}
+  .pstat-orb.orb-life{width:48px; height:48px; z-index:2;
+    background:radial-gradient(circle at 32% 26%, #ffb09a, #d84f3d 55%, #8f2418);}
+  .pstat-orb.orb-life b{font-size:18px;}
+  .pstat-orb.orb-life small{font-size:8px;}
+  .preset-more{margin:2px 12px 0;}
+  .preset-more .preset-concept{margin-top:2px;}
+  .preset-more .preset-source{padding-bottom:2px;}
+  .preset-card .preset-actions{margin:10px 12px 12px;}
+  .preset-card .preset-actions .btn{flex:1 1 0; white-space:normal;}
+  .preset-card .preset-actions .btn.primary{flex:1.6 1 0; white-space:nowrap;
+    font-size:clamp(12.5px,3.6vw,13.5px);}
+  @media(max-width:380px){
+    .preset-banner{gap:7px; padding-left:13px;}
+    .preset-banner .leader-art.preset-banner-art{width:50px; height:86px;}
+    .preset-banner-name{font-size:15.5px;}
+    .preset-stats{width:82px;}
+  }
+  /* MP orbs carry two numbers (initial / per-turn gain, the game's
+     existing notation) on both banner screens. */
+  .pstat-orb.orb-mp b{font-size:12.5px; letter-spacing:-.02em;}
+
+  /* ================================================================
+     Leader select: horizontal banner rows (v1.7.3, same banner
+     system as the preset deck select above, modelled on the
+     second supplied reference): the supplied full-body leader
+     illustration stands large at the left (whole figure via
+     .leader-full contain, still, no effect, no crop), the leader
+     name sits large in the centre with the title under it, and a
+     framed panel at the right edge carries the same shield
+     (defence) over green orb (MP, initial/gain) and red orb
+     (life). Background, frame and gear motif match the preset
+     banners. Only real leader data is shown: the banner and the
+     スキルを選ぶ button are the whole card -- the gear skills
+     themselves are picked, with full descriptions, on the skill
+     select screen that tapping the card opens (unchanged flow).
+     ================================================================ */
+  .leader-cards{grid-template-columns:minmax(0,1fr);}
+  @media(min-width:560px){ .leader-cards{grid-template-columns:minmax(0,1fr);} }
+  @media(orientation:landscape) and (max-height:540px){
+    .leader-cards{grid-template-columns:minmax(0,1fr);} }
+  .leader-card{padding:0; background:#2b2013;}
+  .lc-banner{position:relative; display:flex; align-items:center; gap:10px;
+    width:100%; min-height:116px; padding:8px 10px; overflow:hidden;
+    background:#332619; border-radius:10px 10px 0 0;
+    box-shadow:inset 0 0 0 1px rgba(240,215,154,.16),
+      inset 0 -16px 26px rgba(0,0,0,.38);}
+  .preset-gear.lc-gear{right:72px;}
+  .leader-card .leader-art.lc-banner-art{
+    position:relative; z-index:2; flex:none; align-self:center;
+    width:64px; height:100px; aspect-ratio:auto;
+    border:none; border-radius:0; box-shadow:none;
+    background-color:transparent;}
+  .lc-banner-main{position:relative; z-index:2; flex:1 1 auto; min-width:0;
+    text-align:center;}
+  .lc-banner-main h2{font-size:clamp(19px, 5.6vw, 23px); line-height:1.25;}
+  .lc-banner-main .title{margin:3px 0 0; font-size:12px;}
+  .preset-stats.lc-stats{height:104px; background:#241a10;
+    border:1.5px solid #8a6d35; border-radius:9px;
+    box-shadow:inset 0 0 0 1px rgba(240,215,154,.14),
+      inset 0 -10px 18px rgba(0,0,0,.4);}
+  .leader-card .pick-btn{margin:8px 12px 12px;}
+  @media(max-width:380px){
+    .lc-banner{gap:7px;}
+    .leader-card .leader-art.lc-banner-art{width:56px; height:94px;}
+    .preset-stats.lc-stats{width:82px;}
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -5640,7 +5910,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.7.0</span>
+      <span class="game-version" id="gameVersion">v1.7.3</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -5705,6 +5975,9 @@
       <button class="guide-item gi-dex" data-act="guide-dex">
         <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6C10.2 4.6 8 4 5 4v14c3 0 5.2.6 7 2 1.8-1.4 4-2 7-2V4c-3 0-5.2.6-7 2zm0 0v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><b>図鑑</b><span class="guide-chev" aria-hidden="true">›</span>
       </button>
+      <button class="guide-item gi-chara" data-act="guide-chara">
+        <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="7.6" r="3.8" fill="currentColor"/><path d="M4.2 20.4c.8-3.9 3.9-5.9 7.8-5.9s7 2 7.8 5.9" fill="currentColor"/></svg></span><b>キャラ図鑑</b><span class="guide-chev" aria-hidden="true">›</span>
+      </button>
       <button class="guide-item gi-matchup" data-act="guide-matchup">
         <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect fill="currentColor" x="4" y="4" width="7" height="7" rx="1.6"/><rect fill="currentColor" opacity=".55" x="13" y="4" width="7" height="7" rx="1.6"/><rect fill="currentColor" opacity=".55" x="4" y="13" width="7" height="7" rx="1.6"/><rect fill="currentColor" x="13" y="13" width="7" height="7" rx="1.6"/></svg></span><b>相性表</b><span class="guide-chev" aria-hidden="true">›</span>
       </button>
@@ -5759,6 +6032,10 @@
       <div class="dex-more" id="dexMore"></div>
     </div>
   </section>
+
+  <!-- character encyclopedia: the 16 leaders (v1.7.1; full-screen art viewer v1.7.2) -->
+  <section id="charaDexScreen" class="hidden" aria-label="キャラ図鑑"></section>
+  <section id="charaDetailScreen" class="hidden" aria-label="キャラクター詳細"></section>
 
   <!-- skill select: 9 skills, pick 1 per gear -->
   <section id="skillSelectScreen" class="hidden"></section>
@@ -5826,6 +6103,7 @@
   <div class="battle-menu-card" id="battleMenuCard"></div>
 </div>
 <div class="dex-detail-overlay hidden" id="dexDetailOverlay"></div>
+<div class="chara-viewer hidden" id="charaViewer" role="dialog" aria-modal="true" aria-label="全身イラスト"></div>
 <div class="online-overlay hidden" id="onlineOverlay"></div>
 
 <script>
@@ -15525,6 +15803,9 @@ document.addEventListener("click", function(ev){
   if(ev.target && ev.target.id === "battleMenuOverlay"){
     closeBattleMenu(); return;
   }
+  if(ev.target && ev.target.closest && ev.target.closest("#charaViewer")){
+    closeCharaViewer(); return;
+  }
   var el = ev.target.closest("[data-act]");
   if(!el) return;
   var act = el.getAttribute("data-act");
@@ -15535,6 +15816,10 @@ document.addEventListener("click", function(ev){
   if(act === "tab-nav"){ navigateTab(el.getAttribute("data-tab")); return; }
   if(act.indexOf("battle-menu") === 0){ battleMenuAct(act); return; }
   if(act === "guide-dex"){ openDex("guide"); return; }
+  if(act === "guide-chara"){ openCharaDex(); return; }
+  if(act === "chara-card"){ openCharaDetail(el.getAttribute("data-id"), el); return; }
+  if(act === "chara-back"){ backToCharaDex(); return; }
+  if(act === "chara-full"){ openCharaViewer(el.getAttribute("data-id"), el); return; }
   if(act === "guide-matchup"){ openMatchup("guide"); return; }
   if(act === "guide-rules"){ openRulesSheet(); return; }
   if(act === "guide-back"){ showGuide(); return; }
@@ -15875,7 +16160,7 @@ document.addEventListener("click", function(ev){
    menu synchronously), so the menu never blocks reconnection. */
 var ALL_SCREENS = ["menuScreen","selectScreen","onlineScreen","presetScreen",
   "deckScreen","guideScreen","matchupScreen","skillSelectScreen","deckEditScreen",
-  "dexScreen","battleScreen"];
+  "dexScreen","charaDexScreen","charaDetailScreen","battleScreen"];
 function hideAllScreens(){
   ALL_SCREENS.forEach(function(id){ $(id).classList.add("hidden"); });
 }
@@ -15918,6 +16203,8 @@ function syncTabbar(){
       || !$("presetScreen").classList.contains("hidden")) active = "deck";
   else if(!$("guideScreen").classList.contains("hidden")
       || !$("dexScreen").classList.contains("hidden")
+      || !$("charaDexScreen").classList.contains("hidden")
+      || !$("charaDetailScreen").classList.contains("hidden")
       || !$("matchupScreen").classList.contains("hidden")) active = "guide";
   document.querySelectorAll("#mainTabbar [data-tab]").forEach(function(btn){
     var isActive = btn.getAttribute("data-tab") === active;
@@ -16068,16 +16355,20 @@ function skillMiniHTML(leader, picks){
 function renderLeaderSelect(){
   $("leaderCards").innerHTML = LEADERS.map(function(l){
     return '<button class="leader-card" data-act="select-leader" data-id="'+l.id+'" aria-label="'+esc(l.name)+'を選んでスキル選択へ">'
-      + '<div class="lc-head">'
-      +   leaderArtHTML(l, "lc-portrait", true)
-      +   '<div class="lc-names"><h2>'+esc(l.name)+'</h2><div class="title">'+esc(l.title)+'</div></div>'
-      +   '<div class="stat-row">'
-      +     '<div class="stat-chip"><span>初期ライフ</span>'+iconSVG("heart")+' '+l.life+'</div>'
-      +     '<div class="stat-chip"><span>防御力</span>'+l.defense+'</div>'
-      +     '<div class="stat-chip"><span>初期MP</span>'+l.initialMp+'（+'+l.mpGain+' / ターン）</div>'
+      + '<div class="lc-banner">'
+      +   '<span class="preset-gear lc-gear" aria-hidden="true">'+presetGearSVG()+'</span>'
+      +   leaderArtHTML(l, "lc-banner-art", true)
+      +   '<div class="lc-banner-main"><h2>'+esc(l.name)+'</h2>'
+      +     '<div class="title">'+esc(l.title)+'</div></div>'
+      +   '<div class="preset-stats lc-stats" role="img" aria-label="防御力'+l.defense
+      +     '、初期MP'+l.initialMp+'（毎ターン+'+l.mpGain+'）、ライフ'+l.life+'">'
+      +     '<span class="pstat-shield">'+PRESET_SHIELD_SVG+'<b>'+l.defense+'</b><small>防御</small></span>'
+      +     '<span class="pstat-orbs">'
+      +       '<span class="pstat-orb orb-mp"><small>MP</small><b>'+l.initialMp+'/'+l.mpGain+'</b></span>'
+      +       '<span class="pstat-orb orb-life"><small>ライフ</small><b>'+l.life+'</b></span>'
+      +     '</span>'
       +   '</div>'
       + '</div>'
-      + '<div class="skill-mini">'+skillMiniHTML(l, l.def)+'</div>'
       + '<div class="pick-btn btn">スキルを選ぶ</div>'
       + '</button>';
   }).join("");
@@ -16559,31 +16850,78 @@ function presetCardListHTML(preset){
       + '</div>';
   }).join("");
 }
-function presetCardHTML(preset){
+/* Gear motif for the preset banner background (v1.7.3): an
+   original 8-tooth gear drawn as one even-odd path (outer teeth
+   ring with a punched centre hole), generated point by point so
+   every card can repeat it without duplicate SVG ids. Purely
+   decorative and static. */
+function presetGearSVG(){
+  function pt(aDeg, r){
+    var a = aDeg * Math.PI / 180;
+    return (50 + r * Math.sin(a)).toFixed(1) + "," + (50 - r * Math.cos(a)).toFixed(1);
+  }
+  var pts = [];
+  for(var i = 0; i < 8; i++){
+    var a = i * 45;
+    pts.push(pt(a - 21, 35)); pts.push(pt(a - 11, 47));
+    pts.push(pt(a + 11, 47)); pts.push(pt(a + 21, 35));
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'
+    + '<path fill-rule="evenodd" d="M' + pts.join(" L") + ' Z '
+    + 'M32,50 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0"/></svg>';
+}
+var PRESET_SHIELD_SVG = '<svg viewBox="0 0 48 54" aria-hidden="true" focusable="false">'
+  + '<path d="M24 2 L43 9 V25 C43 38 35 47 24 52 C13 47 5 38 5 25 V9 Z"'
+  + ' fill="#2e5f74" stroke="#d8c49a" stroke-width="2.5"/>'
+  + '<path d="M24 7.5 L37.5 12.5 V25 C37.5 34.5 31.5 41.5 24 45.5 C16.5 41.5 10.5 34.5 10.5 25 V12.5 Z"'
+  + ' fill="#3f7d8c"/>'
+  + '<path d="M24 7.5 L37.5 12.5 V25 C37.5 34.5 31.5 41.5 24 45.5 Z"'
+  + ' fill="rgba(255,248,230,.16)"/></svg>';
+/* Banner row (v1.7.3): index plaque / full-body leader art /
+   deck name + leader name / shield=defence, green orb=initial MP,
+   red orb=life. Only real leader data; the concept, skills, cost
+   curve and card breakdown sit in the disclosure under the
+   banner, and the edit / start actions keep their data-act flow. */
+function presetCardHTML(preset, idx){
   var leader = LEADERS.filter(function(l){ return l.id === preset.leader; })[0];
   if(!leader) return "";
   var cards = preset.cards.map(function(id){ return CARD_BY_ID[id]; }).filter(Boolean);
   var nMagic = cards.filter(function(c){ return !!c.effect; }).length;
+  var tags = (preset.muse ? '<span class="muse-tag">Muse作成</span>' : '')
+    + (preset.tier ? '<span class="tier-tag tier'+preset.tier+'">最終環境 Tier'+preset.tier+'</span>' : '')
+    + '<span class="archetype-tag">'+esc(preset.archetype)+'</span>';
   return '<article class="preset-card'+(preset.muse ? ' muse' : '')+'">'
-    + '<div class="preset-head">'
-    +   leaderArtHTML(leader, "preset-portrait")
-    +   '<div class="preset-names"><h2>'+esc(preset.name)+'</h2>'
-    +   '<div class="preset-sub">'+esc(leader.name)+'（'+esc(leader.title)+'）／初期ライフ'+leader.life
-    +     '・防御力'+leader.defense+'・初期MP'+leader.initialMp+'（+'+leader.mpGain+' / ターン）</div></div>'
-    +   (preset.muse ? '<span class="muse-tag">Muse作成</span>' : '')
-    +   (preset.tier ? '<span class="tier-tag tier'+preset.tier+'">最終環境 Tier'+preset.tier+'</span>' : '')
-    +   '<span class="archetype-tag">'+esc(preset.archetype)+'</span>'
+    + '<div class="preset-banner">'
+    +   (typeof idx === "number" ? '<span class="preset-index" aria-hidden="true">'+(idx + 1)+'</span>' : '')
+    +   '<span class="preset-gear" aria-hidden="true">'+presetGearSVG()+'</span>'
+    +   '<span class="preset-gear preset-gear-sm" aria-hidden="true">'+presetGearSVG()+'</span>'
+    +   leaderArtHTML(leader, "preset-banner-art", true)
+    +   '<div class="preset-banner-main">'
+    +     '<h2 class="preset-banner-name">'+esc(preset.name)+'</h2>'
+    +     '<div class="preset-banner-leader">'+esc(leader.name)
+    +       ' <span class="preset-banner-title">'+esc(leader.title)+'</span></div>'
+    +     '<div class="preset-banner-tags">'+tags+'</div>'
+    +   '</div>'
+    +   '<div class="preset-stats" role="img" aria-label="防御力'+leader.defense
+    +     '、初期MP'+leader.initialMp+'（毎ターン+'+leader.mpGain+'）、ライフ'+leader.life+'">'
+    +     '<span class="pstat-shield">'+PRESET_SHIELD_SVG+'<b>'+leader.defense+'</b><small>防御</small></span>'
+    +     '<span class="pstat-orbs">'
+    +       '<span class="pstat-orb orb-mp"><small>MP</small><b>'+leader.initialMp+'/'+leader.mpGain+'</b></span>'
+    +       '<span class="pstat-orb orb-life"><small>ライフ</small><b>'+leader.life+'</b></span>'
+    +     '</span>'
+    +   '</div>'
     + '</div>'
-    + '<p class="preset-concept">'+esc(preset.concept)+'</p>'
-    + (preset.sim ? '<div class="preset-sim">'+esc(preset.sim)+'</div>' : '')
-    + '<div class="preset-skills skill-mini">'+skillMiniHTML(leader, preset.picks)+'</div>'
-    + '<div class="preset-meta">'
-    +   '<div class="de-stat-nums">クリーチャー '+(cards.length-nMagic)+'<span>枚</span>　マジック '+nMagic+'<span>枚</span></div>'
-    +   '<div class="de-curve" aria-label="コストカーブ">'+presetCurveHTML(cards)+'</div>'
-    + '</div>'
-    + '<details class="preset-preview"><summary>カード20枚の内訳を見る</summary>'
-    +   '<div class="preset-cards-list">'+presetCardListHTML(preset)+'</div></details>'
-    + '<div class="preset-source">'+esc(preset.source)+'</div>'
+    + '<details class="preset-preview preset-more"><summary>コンセプト・スキル・カード内訳を見る</summary>'
+    +   '<p class="preset-concept">'+esc(preset.concept)+'</p>'
+    +   (preset.sim ? '<div class="preset-sim">'+esc(preset.sim)+'</div>' : '')
+    +   '<div class="preset-skills skill-mini">'+skillMiniHTML(leader, preset.picks)+'</div>'
+    +   '<div class="preset-meta">'
+    +     '<div class="de-stat-nums">クリーチャー '+(cards.length-nMagic)+'<span>枚</span>　マジック '+nMagic+'<span>枚</span></div>'
+    +     '<div class="de-curve" aria-label="コストカーブ">'+presetCurveHTML(cards)+'</div>'
+    +   '</div>'
+    +   '<div class="preset-cards-list">'+presetCardListHTML(preset)+'</div>'
+    +   '<div class="preset-source">'+esc(preset.source)+'</div>'
+    + '</details>'
     + '<div class="preset-actions">'
     +   '<button class="btn" data-act="preset-edit" data-id="'+preset.id+'">内容を見て編集</button>'
     +   '<button class="btn primary" data-act="preset-start" data-id="'+preset.id+'">'
@@ -17297,6 +17635,134 @@ function moveDexDetail(delta){
   if(i < 0 || i >= dexCards.length) return;
   openDexDetail(dexCards[i].key, i);
 }
+
+/* ---------- character encyclopedia (キャラ図鑑, v1.7.1; 全身ビューア v1.7.2) ----------
+   Read-only browser over the existing LEADERS data: all 16 leaders
+   as full-body still illustrations (the supplied art itself via
+   leaderArtHTML / .leader-full -- no crop, no effect, no motion),
+   name only on the list tiles. The detail screen shows the same
+   art large with the leader's name, title, life / defence /
+   initial MP + MP gain and every gear skill (3 gears x 3 skills,
+   name and description), all read straight from LEADERS -- no new
+   numbers or text are invented here. Reached only from the guide
+   hub; detail returns to the list, the list returns to the guide. */
+var charaLastFocus = null;
+function openCharaDex(){
+  hideAllScreens();
+  $("charaDexScreen").classList.remove("hidden");
+  if(!$("charaDexScreen").children.length) renderCharaDex();
+  window.scrollTo(0, 0);
+  syncTabbar();
+}
+function renderCharaDex(){
+  $("charaDexScreen").innerHTML =
+    '<div class="dex-head chara-head">'
+    + '<button class="btn" data-act="guide-back"'
+    + ' aria-label="ガイドへ戻る">‹ ガイド</button>'
+    + '<div><h2>キャラ図鑑</h2>'
+    + '<p>能力者 全' + LEADERS.length + '人</p></div>'
+    + '</div>'
+    + '<div class="chara-scroll"><div class="chara-grid">'
+    + LEADERS.map(function(l){
+        return '<button class="chara-tile" data-act="chara-card"'
+          + ' data-id="' + l.id + '"'
+          + ' aria-label="' + esc(l.name) + 'の詳細を開く">'
+          + '<span class="chara-tile-art"'
+          + ' style="background:linear-gradient(165deg,' + l.c1 + '59,#171208 84%)">'
+          + leaderArtHTML(l, "chara-art-img", true)
+          + '</span>'
+          + '<span class="chara-tile-name">' + esc(l.name) + '</span>'
+          + '</button>';
+      }).join("")
+    + '</div></div>';
+}
+function openCharaDetail(id, fromTile){
+  var leader = LEADERS.filter(function(l){ return l.id === id; })[0];
+  if(!leader) return;
+  if(fromTile) charaLastFocus = fromTile;
+  hideAllScreens();
+  $("charaDetailScreen").classList.remove("hidden");
+  renderCharaDetail(leader);
+  window.scrollTo(0, 0);
+  syncTabbar();
+}
+function backToCharaDex(){
+  openCharaDex();
+  if(charaLastFocus && document.contains(charaLastFocus)) charaLastFocus.focus();
+  charaLastFocus = null;
+}
+/* Full-screen art viewer (v1.7.2): tapping the detail screen's
+   illustration opens the same supplied art full-screen -- whole
+   figure, contain, no crop, no effect, no motion -- with only a
+   close button over it. A tap anywhere on the viewer (or Escape)
+   closes it and returns to the detail screen underneath. */
+var charaViewerReturnFocus = null;
+function openCharaViewer(id, fromEl){
+  var leader = LEADERS.filter(function(l){ return l.id === id; })[0];
+  if(!leader) return;
+  if(fromEl) charaViewerReturnFocus = fromEl;
+  var v = $("charaViewer");
+  v.innerHTML = leaderArtHTML(leader, "chara-viewer-img", true)
+    + '<button type="button" class="chara-viewer-close"'
+    + ' aria-label="閉じる">×</button>';
+  v.classList.remove("hidden");
+  var btn = v.querySelector(".chara-viewer-close");
+  if(btn) btn.focus();
+}
+function closeCharaViewer(){
+  var v = $("charaViewer");
+  if(!v || v.classList.contains("hidden")) return;
+  v.classList.add("hidden");
+  v.innerHTML = "";
+  if(charaViewerReturnFocus && document.contains(charaViewerReturnFocus))
+    charaViewerReturnFocus.focus();
+  charaViewerReturnFocus = null;
+}
+document.addEventListener("keydown", function(ev){
+  if(ev.key === "Escape") closeCharaViewer();
+});
+function renderCharaDetail(leader){
+  var gears = leader.gears.map(function(gear, gi){
+    var options = gear.map(function(sk){
+      return '<div class="skill-option">'
+        + '<span class="so-top">' + sk.req.map(typeMark).join("")
+        + '<span class="so-cost' + (sk.passive ? " passive" : "") + '">'
+        + (sk.passive ? "自動発動" : "MP " + sk.cost) + '</span></span>'
+        + '<b>' + esc(sk.name) + '</b>'
+        + '<span class="so-desc">' + esc(sk.desc) + '</span>'
+        + '</div>';
+    }).join("");
+    return '<div class="gear-group">'
+      + '<h3 class="gear-title"><span class="gear-tag">ギア' + (gi + 1)
+      + '</span></h3>'
+      + '<div class="skill-options">' + options + '</div>'
+      + '</div>';
+  }).join("");
+  $("charaDetailScreen").innerHTML =
+    '<div class="dex-head chara-head">'
+    + '<button class="btn" data-act="chara-back"'
+    + ' aria-label="キャラ図鑑へ戻る">‹ キャラ図鑑</button>'
+    + '<div><h2>キャラ図鑑</h2></div>'
+    + '</div>'
+    + '<div class="chara-scroll">'
+    + '<button type="button" class="chara-detail-art" data-act="chara-full"'
+    + ' data-id="' + leader.id + '"'
+    + ' aria-label="' + esc(leader.name) + 'の全身イラストを大きく見る"'
+    + ' style="background:linear-gradient(165deg,' + leader.c1 + '59,#171208 84%)">'
+    + leaderArtHTML(leader, "chara-art-img", true)
+    + '</button>'
+    + '<h3 class="chara-detail-name">' + esc(leader.name) + '</h3>'
+    + '<div class="chara-detail-title">' + esc(leader.title) + '</div>'
+    + '<div class="stat-row chara-stats">'
+    + '<div class="stat-chip"><span>初期ライフ</span>'
+    + iconSVG("heart") + ' ' + leader.life + '</div>'
+    + '<div class="stat-chip"><span>防御力</span>' + leader.defense + '</div>'
+    + '<div class="stat-chip"><span>初期MP</span>' + leader.initialMp
+    + '（+' + leader.mpGain + ' / ターン）</div>'
+    + '</div>'
+    + gears
+    + '</div>';
+}
 document.addEventListener("input", function(ev){
   if(ev.target && ev.target.id === "dexSearch"){
     dexFilter.q = ev.target.value;
@@ -17390,7 +17856,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.7.0"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.7.3"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
