@@ -5154,6 +5154,11 @@
   .menu-battle.mb-random b{text-shadow:0 1.5px 0 rgba(255,255,255,.65);}
   .menu-battle.mb-sub b{font-size:17px;
     text-shadow:0 2px 0 rgba(3,48,92,.85);}
+  /* v1.7.9: the deck picked on the deck-select screen, shown by
+     name only under the battle buttons */
+  .menu-deck{margin:0; text-align:center; font-size:13px; font-weight:700;
+    color:#dff2ff; text-shadow:0 1px 3px rgba(3,48,92,.85);}
+  .menu-deck b{color:#ffe98a; overflow-wrap:break-word;}
 
   /* --- bottom tab bar: raised centre battle tab --- */
   .menu-tabbar{
@@ -5890,6 +5895,25 @@
   .preset-card .preset-actions .btn{flex:1 1 0; white-space:normal;}
   .preset-card .preset-actions .btn.primary{flex:1.6 1 0; white-space:nowrap;
     font-size:clamp(12.5px,3.6vw,13.5px);}
+  /* v1.7.9: the three equipped skills sit on the banner itself
+     (gear tag + skill name + cost), and the deck chosen with
+     デッキ選択 is highlighted as 選択中. Concept / Tier /
+     deck-type tags no longer appear on this screen. */
+  .preset-banner-skills{display:flex; flex-direction:column; gap:2px; margin-top:6px;}
+  .preset-banner-skills .pb-skill{display:flex; align-items:center; gap:5px;
+    min-width:0; font-size:11.5px; line-height:1.35; color:#e8dcc0;}
+  .preset-banner-skills .gear-tag{flex:none; font-size:9.5px; font-weight:800;
+    color:#2a1c05; background:linear-gradient(180deg,#f0d79a,#c9a24a);
+    border-radius:99px; padding:1px 7px; line-height:1.5;}
+  .preset-banner-skills .pb-skill b{font-weight:700; color:#fff3d6;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .preset-banner-skills .pb-cost{flex:none; font-size:10.5px; color:#c9b98d;}
+  .preset-card.selected{border-color:#f5c542;
+    box-shadow:0 0 0 2px rgba(245,197,66,.55), 0 12px 26px rgba(0,0,0,.5);}
+  .selected-tag{flex:none; font-size:10px; font-weight:900; color:#2a1c05;
+    background:linear-gradient(180deg,#ffe98a,#f5c542);
+    border-radius:99px; padding:2px 8px; line-height:1.4;}
+  .preset-actions .btn.primary[disabled]{opacity:.85;}
   @media(max-width:380px){
     .preset-banner{gap:7px; padding-left:13px;}
     .preset-banner .leader-art.preset-banner-art{width:64px; height:86px;}
@@ -6030,7 +6054,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.7.8</span>
+      <span class="game-version" id="gameVersion">v1.7.9</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6046,6 +6070,7 @@
     </div>
 
     <nav class="menu-battles" aria-label="対戦">
+      <p class="menu-deck">使用デッキ：<b id="menuDeckName"></b></p>
       <button class="menu-battle mb-random" data-act="menu-random"
         aria-label="バトル開始（ランダムマッチ）"><b>バトル開始</b></button>
       <div class="menu-sub-battles">
@@ -16005,9 +16030,11 @@ document.addEventListener("click", function(ev){
   if(act === "deck-hub-preset"){ navigateTab("preset"); return; }
   if(act.indexOf("menu-") === 0){
     if(act === "menu-cpu"){
+      /* v1.7.9: CPU battles start straight from the battle menu
+         with the deck picked on the deck-select screen */
       leaveOnlineAndBattleForTab();
-      deckEditIntent = false; cpuDeckMode = "tier";
-      updateCpuModeUI(); showSelect();
+      deckEditIntent = false;
+      startSelectedDeckBattle();
     } else if(act === "menu-online"){
       onlineHandleAct("online-open", el);
     } else if(act === "menu-random"){
@@ -16066,7 +16093,12 @@ document.addEventListener("click", function(ev){
   }
   if(act === "preset-back"){
     $("presetScreen").classList.add("hidden");
-    if(presetReturn === "deck-hub") showDeck();
+    if(presetReturn === "online"){
+      onlineConfigPick = false;
+      if(ONLINE) onlineShowLobby(ONLINE.myConfig ? "waiting" : "connected");
+      else showMenu();
+    }
+    else if(presetReturn === "deck-hub") showDeck();
     else if(presetReturn === "menu") showMenu();
     else if(presetReturn === "deck") openDeckEdit();
     else { $("selectScreen").classList.remove("hidden"); window.scrollTo(0,0); }
@@ -16082,18 +16114,20 @@ document.addEventListener("click", function(ev){
     renderPresetSelect(true);
     return;
   }
-  if(act === "preset-start"){ applyPreset(el.getAttribute("data-id"), true); return; }
-  if(act === "preset-edit"){ applyPreset(el.getAttribute("data-id"), false); return; }
-  if(act === "preset-delete"){
-    /* two-tap delete for own registered decks: first tap arms
-       the button, second tap within the same render deletes */
-    var delId = el.getAttribute("data-id");
-    if(el.getAttribute("data-armed") === "1"){ deleteUserDeck(delId); return; }
-    el.setAttribute("data-armed", "1");
-    el.classList.add("armed");
-    el.textContent = "本当に削除？";
+  if(act === "preset-select"){
+    var selId = el.getAttribute("data-id");
+    setSelectedDeck(selId);
+    if(onlineConfigPick && ONLINE && (ONLINE.connected || ONLINE.sessionId)){
+      /* an online room is waiting for a config: the deck picked
+         here is submitted as that config */
+      onlineConfigPick = false;
+      applyPreset(selId, true);
+      return;
+    }
+    renderPresetSelect(true);
     return;
   }
+  if(act === "preset-edit"){ applyPreset(el.getAttribute("data-id"), false); return; }
   if(act === "leader-skin" || act === "mimi-skin"){
     setLeaderSkin(el.getAttribute("data-leader") || "mimi",
       parseInt(el.getAttribute("data-skin"), 10));
@@ -16428,6 +16462,7 @@ function isOnlineActiveForTab(){
   return false;
 }
 function leaveOnlineAndBattleForTab(){
+  onlineConfigPick = false;
   if(ONLINE){
     if(isOnlineActiveForTab()){
       var hadRoom = !!(ONLINE.sessionId || ONLINE.code
@@ -16499,6 +16534,7 @@ function showMenu(){
   $("menuScreen").classList.remove("hidden");
   document.body.classList.remove("in-battle");
   document.body.classList.remove("rules-open");
+  updateMenuDeckLabel();
   window.scrollTo(0,0);
   syncTabbar();
 }
@@ -17037,11 +17073,50 @@ function presetById(id){
 }
 function openPresetSelect(from){
   if(from) presetReturn = from;
+  if(from) onlineConfigPick = (from === "online");
   hideAllScreens();
   $("presetScreen").classList.remove("hidden");
   renderPresetSelect();
   window.scrollTo(0,0);
   syncTabbar();
+}
+
+/* ---------- selected deck (v1.7.9) ----------
+   The deck chosen on the deck-select screen with the デッキ選択
+   button. Battles started from the battle menu (CPU対戦 /
+   友達と対戦 / ランダムマッチ) always use this deck. The pick
+   is kept in localStorage next to the user decks; with no stored
+   pick (or a stale one) the first registered deck counts as
+   selected, so a battle can always be started. */
+var SELECTED_DECK_KEY = "ether-link-selected-deck-v1";
+var selectedDeckId = null;
+try{ selectedDeckId = window.localStorage.getItem(SELECTED_DECK_KEY) || null; }catch(e){}
+var onlineConfigPick = false; /* deck select opened from an online room */
+function selectedDeck(){
+  if(selectedDeckId){
+    var p = presetById(selectedDeckId);
+    if(p) return p;
+  }
+  return userDecks[0] || PRESET_DECKS[0] || null;
+}
+function setSelectedDeck(id){
+  selectedDeckId = id;
+  try{ window.localStorage.setItem(SELECTED_DECK_KEY, id); }
+  catch(e){ /* storage unavailable: selection lasts this session */ }
+  updateMenuDeckLabel();
+}
+function updateMenuDeckLabel(){
+  var el = $("menuDeckName");
+  if(!el) return;
+  var d = selectedDeck();
+  el.textContent = d ? d.name : "―";
+}
+/* Take the selected deck into battle: offline this starts a CPU
+   game; with an online session open it submits the deck as the
+   player's online config instead (applyPreset handles both). */
+function startSelectedDeckBattle(){
+  var d = selectedDeck();
+  if(d) applyPreset(d.id, true);
 }
 function presetCurveHTML(cards){
   var curve = [0,0,0,0,0,0,0,0];
@@ -17098,23 +17173,36 @@ var PRESET_SHIELD_SVG = '<svg viewBox="0 0 48 54" aria-hidden="true" focusable="
   + ' fill="#3f7d8c"/>'
   + '<path d="M24 7.5 L37.5 12.5 V25 C37.5 34.5 31.5 41.5 24 45.5 Z"'
   + ' fill="rgba(255,248,230,.16)"/></svg>';
+/* Banner skill lines (v1.7.9): the deck's three equipped skills
+   by name, one per gear, shown on the banner itself. */
+function presetBannerSkillsHTML(leader, picks){
+  return leader.gears.map(function(gear, gi){
+    var sk = gear[picks[gi]];
+    return '<span class="pb-skill"><span class="gear-tag">ギア'+(gi+1)+'</span>'
+      + '<b>'+esc(sk.name)+'</b>'
+      + '<span class="pb-cost">'+(sk.passive ? "自動発動" : "MP "+sk.cost)+'</span></span>';
+  }).join("");
+}
 /* Banner row (v1.7.3; v1.7.4: upper-body leader close-up and no
    leader name on this banner; v1.7.5: face-centred close-up with
-   per-leader windows): index plaque / leader art /
-   deck name only / shield=defence, green orb=initial MP,
-   red orb=life. Only real leader data; the concept, skills, cost
-   curve and card breakdown sit in the disclosure under the
-   banner, and the edit / start actions keep their data-act flow. */
+   per-leader windows; v1.7.9: equipped skills on the banner, no
+   concept / Tier / deck-type display anywhere on this screen,
+   and only two actions -- デッキ編集 and デッキ選択): index
+   plaque / leader art / deck name + skills / shield=defence,
+   green orb=initial MP, red orb=life. The disclosure under the
+   banner keeps only the card breakdown. Battles start from the
+   battle menu with the deck picked here. */
 function presetCardHTML(preset, idx){
   var leader = LEADERS.filter(function(l){ return l.id === preset.leader; })[0];
   if(!leader) return "";
   var cards = preset.cards.map(function(id){ return CARD_BY_ID[id]; }).filter(Boolean);
   var nMagic = cards.filter(function(c){ return !!c.effect; }).length;
-  var tags = (preset.muse ? '<span class="muse-tag">Muse作成</span>' : '')
-    + (preset.user ? '<span class="muse-tag">自作</span>' : '')
-    + (preset.tier ? '<span class="tier-tag tier'+preset.tier+'">最終環境 Tier'+preset.tier+'</span>' : '')
-    + '<span class="archetype-tag">'+esc(preset.archetype)+'</span>';
-  return '<article class="preset-card'+(preset.muse ? ' muse' : '')+'">'
+  var selDeck = selectedDeck();
+  var isSel = !!selDeck && selDeck.id === preset.id;
+  var tags = (isSel ? '<span class="selected-tag">選択中</span>' : '')
+    + (preset.muse ? '<span class="muse-tag">Muse作成</span>' : '')
+    + (preset.user ? '<span class="muse-tag">自作</span>' : '');
+  return '<article class="preset-card'+(preset.muse ? ' muse' : '')+(isSel ? ' selected' : '')+'">'
     + '<div class="preset-banner">'
     +   (typeof idx === "number" ? '<span class="preset-index" aria-hidden="true">'+(idx + 1)+'</span>' : '')
     +   '<span class="preset-gear" aria-hidden="true">'+presetGearSVG()+'</span>'
@@ -17123,6 +17211,7 @@ function presetCardHTML(preset, idx){
     +   '<div class="preset-banner-main">'
     +     '<h2 class="preset-banner-name">'+esc(preset.name)+'</h2>'
     +     '<div class="preset-banner-tags">'+tags+'</div>'
+    +     '<div class="preset-banner-skills">'+presetBannerSkillsHTML(leader, preset.picks)+'</div>'
     +   '</div>'
     +   '<div class="preset-stats" role="img" aria-label="防御力'+leader.defense
     +     '、初期MP'+leader.initialMp+'（毎ターン+'+leader.mpGain+'）、ライフ'+leader.life+'">'
@@ -17133,48 +17222,31 @@ function presetCardHTML(preset, idx){
     +     '</span>'
     +   '</div>'
     + '</div>'
-    + '<details class="preset-preview preset-more"><summary>コンセプト・スキル・カード内訳を見る</summary>'
-    +   (preset.concept ? '<p class="preset-concept">'+esc(preset.concept)+'</p>' : '')
-    +   (preset.sim ? '<div class="preset-sim">'+esc(preset.sim)+'</div>' : '')
-    +   '<div class="preset-skills skill-mini">'+skillMiniHTML(leader, preset.picks)+'</div>'
+    + '<details class="preset-preview preset-more"><summary>カード内訳を見る</summary>'
     +   '<div class="preset-meta">'
     +     '<div class="de-stat-nums">クリーチャー '+(cards.length-nMagic)+'<span>枚</span>　マジック '+nMagic+'<span>枚</span></div>'
     +     '<div class="de-curve" aria-label="コストカーブ">'+presetCurveHTML(cards)+'</div>'
     +   '</div>'
     +   '<div class="preset-cards-list">'+presetCardListHTML(preset)+'</div>'
-    +   '<div class="preset-source">'+esc(preset.source)+'</div>'
     + '</details>'
     + '<div class="preset-actions">'
-    +   '<button class="btn" data-act="preset-edit" data-id="'+preset.id+'">内容を見て編集</button>'
-    +   '<button class="btn primary" data-act="preset-start" data-id="'+preset.id+'">'
-    +   (ONLINE ? "このデッキで確定する" : "このデッキで対戦開始") + '</button>'
-    +   (preset.user ? '<button class="btn danger" data-act="preset-delete" data-id="'+preset.id+'">削除</button>' : '')
+    +   '<button class="btn" data-act="preset-edit" data-id="'+preset.id+'">デッキ編集</button>'
+    +   (isSel
+        ? '<button class="btn primary" data-act="preset-select" data-id="'+preset.id+'" aria-pressed="true" disabled>選択中</button>'
+        : '<button class="btn primary" data-act="preset-select" data-id="'+preset.id+'" aria-pressed="false">デッキ選択</button>')
     + '</div>'
     + '</article>';
 }
 function renderPresetSelect(keepScroll){
   var scroller = $("presetScreen").querySelector(".screen-scroll");
   var scroll = keepScroll && scroller ? scroller.scrollTop : 0;
-  var archetypeChips = [["all","すべて"]].concat(PRESET_ARCHETYPES.map(function(a){ return [a,a]; }))
-    .map(function(p){
-      var active = presetFilter.archetype === p[0];
-      return '<button class="de-chip'+(active ? " active" : "")+'" data-act="preset-chip"'
-        + ' data-value="'+esc(p[0])+'" aria-pressed="'+!!active+'">'+esc(p[1])+'</button>';
-    }).join("");
   var leaderOptions = '<option value="all"'+(presetFilter.leader === "all" ? " selected" : "")+'>全能力者</option>'
     + LEADERS.map(function(l){
         return '<option value="'+l.id+'"'+(presetFilter.leader === l.id ? " selected" : "")+'>'+esc(l.name)+'</option>';
       }).join("");
-  var tierChips = [["all","すべて"],["1","Tier1"],["2","Tier2"],["3","Tier3"],["none","最終環境以外"]]
-    .map(function(p){
-      var active = presetFilter.tier === p[0];
-      return '<button class="de-chip'+(active ? " active" : "")+'" data-act="preset-tier-chip"'
-        + ' data-value="'+p[0]+'" aria-pressed="'+!!active+'">'+p[1]+'</button>';
-    }).join("");
+  /* v1.7.9: no Tier / deck-type filters on this screen either;
+     the leader filter is the only one left. */
   var shown = userDecks.concat(PRESET_DECKS).filter(function(p){
-    if(presetFilter.tier === "none" && p.tier) return false;
-    if(presetFilter.tier !== "all" && presetFilter.tier !== "none" && p.tier !== Number(presetFilter.tier)) return false;
-    if(presetFilter.archetype !== "all" && p.archetype !== presetFilter.archetype) return false;
     if(presetFilter.leader !== "all" && p.leader !== presetFilter.leader) return false;
     return true;
   });
@@ -17187,8 +17259,6 @@ function renderPresetSelect(keepScroll){
     +   '<button class="btn matchup-open" data-act="matchup-open" data-from="preset">デッキ相性表'
     +   '</button></div>'
     + '<div class="preset-filters">'
-    +   '<div class="preset-filter-row"><span class="de-chip-label">最終環境Tier</span>'+tierChips+'</div>'
-    +   '<div class="preset-filter-row"><span class="de-chip-label">タイプ</span>'+archetypeChips+'</div>'
     +   '<div class="preset-filter-row"><span class="de-chip-label">能力者</span>'
     +     '<select class="preset-leader-select" id="presetLeaderSelect" aria-label="能力者で絞り込む">'+leaderOptions+'</select>'
     +     '<span class="de-chip-label" style="width:auto">'+shown.length+'デッキ</span></div>'
@@ -17200,7 +17270,8 @@ function renderPresetSelect(keepScroll){
     + (presetReturn === "menu" ? ""
         : '<div class="preset-back"><button class="btn" data-act="preset-back">'
           + (presetReturn === "deck" ? "デッキ編集へ戻る"
-            : presetReturn === "deck-hub" ? "デッキへ戻る" : "能力者選択へ戻る")
+            : presetReturn === "deck-hub" ? "デッキへ戻る"
+            : presetReturn === "online" ? "対戦ロビーへ戻る" : "能力者選択へ戻る")
           + '</button></div>');
   var newList = $("presetList");
   if(newList) observeLazyThumbs(newList);
@@ -17282,6 +17353,11 @@ function saveUserDecks(){
 function deleteUserDeck(id){
   userDecks = userDecks.filter(function(d){ return d.id !== id; });
   if(activePreset && activePreset.id === id) activePreset = null;
+  if(selectedDeckId === id){
+    selectedDeckId = null;
+    try{ window.localStorage.removeItem(SELECTED_DECK_KEY); }catch(e){}
+    updateMenuDeckLabel();
+  }
   saveUserDecks();
   renderPresetSelect(true);
 }
@@ -18228,7 +18304,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.7.8"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.7.9"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
@@ -19147,11 +19223,13 @@ function onlineRenderLobby(){
       + status + '</div>'
       + '<div class="online-actions"><button class="btn" data-act="online-cancel">キャンセル</button></div>';
   } else if(ONLINE.ui === "connected"){
+    var selDeck = selectedDeck();
     body = '<div class="online-card"><h2>接続しました</h2>'
-      + '<p>構成を選んでください。</p>'
+      + '<p>使用デッキ「'+esc(selDeck ? selDeck.name : "")+'」で対戦します。</p>'
       + status + '</div>'
       + '<div class="online-actions">'
-      + '<button class="btn primary" data-act="online-choose-config">構成を選ぶ</button>'
+      + '<button class="btn primary" data-act="online-choose-config">このデッキで確定する</button>'
+      + '<button class="btn" data-act="online-reselect-config">デッキを選び直す</button>'
       + '<button class="btn" data-act="online-close-room">部屋を閉じる</button></div>';
   } else if(ONLINE.ui === "waiting"){
     var mine = ONLINE.myConfig
@@ -19165,7 +19243,7 @@ function onlineRenderLobby(){
                  : "相手の構成確定を待っています…") + '</p>'
       + status + '</div>'
       + '<div class="online-actions">'
-      + '<button class="btn" data-act="online-reselect-config">構成を選び直す</button>'
+      + '<button class="btn" data-act="online-reselect-config">デッキを選び直す</button>'
       + '<button class="btn" data-act="online-close-room">部屋を閉じる</button></div>';
   } else if(ONLINE.ui === "reconnecting"){
     body = '<div class="online-card"><h2>'
@@ -20764,12 +20842,9 @@ function onlineHandleAct(act, el){
   } else if(act === "online-forfeit-win"){
     onlineForfeitWin();
   } else if(act === "online-choose-config"){
-    hideAllScreens();
-    $("selectScreen").classList.remove("hidden");
-    updateSelectChrome();
-    onlineUpdateBanner();
-    window.scrollTo(0,0);
-    syncTabbar();
+    /* v1.7.9: the config is the deck picked on the deck-select
+       screen; it is submitted as-is, no separate picking step */
+    startSelectedDeckBattle();
   } else if(act === "online-reselect-config"){
     ONLINE.myConfig = null;
     onlineSaveSession();
@@ -20777,12 +20852,9 @@ function onlineHandleAct(act, el){
       if(ONLINE.role === "guest") onlineSend({t:"config-reset"});
       else onlineSend({t:"foe-unready"});
     }
-    hideAllScreens();
-    $("selectScreen").classList.remove("hidden");
-    updateSelectChrome();
-    onlineUpdateBanner();
-    window.scrollTo(0,0);
-    syncTabbar();
+    /* pick the replacement on the deck-select screen; choosing
+       デッキ選択 there submits it (see the preset-select act) */
+    openPresetSelect("online");
   }
 }
 onlineInitResume();
@@ -20796,6 +20868,7 @@ onlineInitResume();
   });
   var el = $("gameVersion");
   if(el) el.textContent = "v" + GAME_VERSION;
+  updateMenuDeckLabel();
 })();
 document.addEventListener("keydown", function(ev){
   if(ev.key === "Enter" && ev.target && ev.target.id === "onlineCodeInput"){
