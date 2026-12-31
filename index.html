@@ -5944,10 +5944,11 @@
     background:#d9a441; color:#2a1c05;
     font-family:var(--serif); font-size:16px; font-weight:900; line-height:1;
     clip-path:polygon(0 0, 74% 0, 100% 50%, 74% 100%, 0 100%);}
-  /* Deck delete (v1.8.2): a trash icon at the banner's top-right
-     corner, on every deck (user-registered and built-in alike).
-     Icon only, no text label. The first tap arms it (red); only
-     the second tap deletes, so a stray tap cannot remove a deck. */
+  /* Deck delete (v1.8.2; v1.8.4: confirmation dialog): a trash
+     icon at the banner's top-right corner, on every deck
+     (user-registered and built-in alike). Icon only, no text
+     label. Tapping it opens the centred confirmation dialog
+     below; the deck is deleted only from there. */
   .preset-delete{position:absolute; top:6px; right:6px; z-index:5;
     width:32px; height:32px; padding:6.5px; border-radius:50%; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
@@ -5955,9 +5956,31 @@
     border:1.5px solid rgba(240,215,154,.4); font-family:inherit;}
   .preset-delete svg{width:100%; height:100%; display:block;}
   .preset-delete:active{transform:translateY(1px);}
-  .preset-delete.armed{background:linear-gradient(180deg,#c23a2a,#8f2418);
-    color:#ffe9e5; border-color:#ff9d94;
-    box-shadow:0 0 0 2px rgba(255,120,100,.45), 0 4px 10px rgba(0,0,0,.5);}
+  /* Deck delete confirmation (v1.8.4): centred modal in the
+     battle-menu card style. Tapping the dimmed backdrop or
+     キャンセル closes it without deleting anything. */
+  .deck-delete-overlay{position:fixed; inset:0; z-index:48; display:flex;
+    align-items:center; justify-content:center;
+    background:rgba(10,8,24,.62); padding:18px;}
+  .deck-delete-card{
+    background:linear-gradient(180deg, #2c2113, #1d1509);
+    border:2px solid #a9823f; border-radius:22px;
+    padding:22px 20px; text-align:center;
+    max-width:320px; width:100%;
+    box-shadow:0 18px 44px rgba(0,0,0,.65), inset 0 1px 0 rgba(240,215,154,.35);
+    color:#f7efdb;}
+  .deck-delete-card h2{
+    margin:0 0 8px; font-family:var(--serif); font-size:19px;
+    letter-spacing:.06em; color:#f0d79a;}
+  .deck-delete-card p{
+    margin:0 0 6px; font-size:14px; font-weight:700;
+    line-height:1.65; color:#e3d3ae; overflow-wrap:anywhere;}
+  .deck-delete-card .btn{
+    display:block; width:100%; margin-top:10px; padding:13px 12px;
+    font-size:15px; font-weight:800; border-radius:14px;}
+  .deck-delete-card .dd-danger{
+    background:rgba(214,69,69,.16); color:#ffb3b3;
+    border:1.5px solid rgba(255,140,140,.55);}
   .preset-gear{position:absolute; z-index:0; pointer-events:none;
     right:58px; top:50%; width:158px; height:158px;
     transform:translateY(-50%); color:rgba(240,215,154,.13);}
@@ -6258,7 +6281,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.8.3</span>
+      <span class="game-version" id="gameVersion">v1.8.4</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6459,6 +6482,7 @@
 <div class="battle-menu-overlay hidden" id="battleMenuOverlay" role="dialog" aria-modal="true" aria-label="対戦メニュー">
   <div class="battle-menu-card" id="battleMenuCard"></div>
 </div>
+<div class="deck-delete-overlay hidden" id="deckDeleteOverlay"></div>
 <div class="dex-detail-overlay hidden" id="dexDetailOverlay"></div>
 <div class="chara-viewer hidden" id="charaViewer" role="dialog" aria-modal="true" aria-label="全身イラスト"></div>
 <div class="online-overlay hidden" id="onlineOverlay"></div>
@@ -16219,6 +16243,9 @@ document.addEventListener("click", function(ev){
   if(ev.target && ev.target.id === "battleMenuOverlay"){
     closeBattleMenu(); return;
   }
+  if(ev.target && ev.target.id === "deckDeleteOverlay"){
+    closeDeckDeleteDialog(); return;
+  }
   if(ev.target && ev.target.closest && ev.target.closest("#charaViewer")){
     closeCharaViewer(); return;
   }
@@ -16331,20 +16358,22 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(act === "preset-delete"){
-    var delId = el.getAttribute("data-id");
-    if(presetDeleteArmedId !== delId){
-      /* first tap only arms the icon; the deck is deleted on
-         the second tap, so a stray tap cannot remove it */
-      presetDeleteArmedId = delId;
-      renderPresetSelect(true);
-      return;
-    }
-    presetDeleteArmedId = null;
-    deleteDeckById(delId);
+    /* v1.8.4: no more two-tap arming -- the trash icon opens the
+       centred confirmation dialog; deletion happens only there */
+    openDeckDeleteDialog(el.getAttribute("data-id"));
+    return;
+  }
+  if(act === "preset-delete-confirm"){
+    var confirmId = pendingDeleteDeckId;
+    closeDeckDeleteDialog();
+    if(confirmId) deleteDeckById(confirmId);
+    return;
+  }
+  if(act === "preset-delete-cancel"){
+    closeDeckDeleteDialog();
     return;
   }
   if(act === "preset-select"){
-    presetDeleteArmedId = null;
     var selId = el.getAttribute("data-id");
     setSelectedDeck(selId);
     if(onlineConfigPick && ONLINE && (ONLINE.connected || ONLINE.sessionId)){
@@ -16357,7 +16386,7 @@ document.addEventListener("click", function(ev){
     renderPresetSelect(true);
     return;
   }
-  if(act === "preset-edit"){ presetDeleteArmedId = null; openDeckHome(el.getAttribute("data-id")); return; }
+  if(act === "preset-edit"){ openDeckHome(el.getAttribute("data-id")); return; }
   if(act === "leader-skin" || act === "mimi-skin"){
     setLeaderSkin(el.getAttribute("data-leader") || "mimi",
       parseInt(el.getAttribute("data-skin"), 10));
@@ -16769,6 +16798,7 @@ function navigateTab(dest){
   /* the bar is hidden in these states; guard keyboard focus too */
   if(!$("mulliganOverlay").classList.contains("hidden")) return;
   if(!$("onlineOverlay").classList.contains("hidden")) return;
+  if(!$("deckDeleteOverlay").classList.contains("hidden")) return;
   if(ONLINE && (ONLINE.reconnecting || ONLINE.autoSince
       || ONLINE.ui === "reconnecting")) return;
   if(!$("battleScreen").classList.contains("hidden")
@@ -17539,10 +17569,9 @@ function presetCardHTML(preset, idx){
     +     '<div class="preset-banner-skills">'+presetBannerSkillsHTML(leader, preset.picks)+'</div>'
     +   '</div>'
     +   presetStatsHTML(leader)
-    +   '<button class="preset-delete'+(presetDeleteArmedId === preset.id ? " armed" : "")+'"'
+    +   '<button class="preset-delete"'
     +     ' data-act="preset-delete" data-id="'+preset.id+'"'
-    +     ' aria-label="'+esc(preset.name)+'を削除する'
-    +     (presetDeleteArmedId === preset.id ? '（確認：もう一度押すと削除します）' : '')+'"'
+    +     ' aria-label="'+esc(preset.name)+'を削除する"'
     +     ' title="デッキを削除">'+PRESET_TRASH_SVG+'</button>'
     + '</div>'
     + '<details class="preset-preview preset-more"><summary>カード内訳を見る</summary>'
@@ -17718,7 +17747,40 @@ function saveDeletedPresetIds(){
 function visiblePresetDecks(){
   return PRESET_DECKS.filter(function(p){ return !deletedPresetIds[p.id]; });
 }
-var presetDeleteArmedId = null; /* trash icon armed for one deck id */
+var pendingDeleteDeckId = null; /* deck id awaiting delete confirmation */
+/* Delete confirmation dialog (v1.8.4): tapping a banner's trash
+   icon opens this centred dialog naming the deck; 削除する runs
+   the shared delete path, while キャンセル or a tap on the dimmed
+   backdrop closes it and deletes nothing. */
+function renderDeckDeleteDialog(){
+  var ov = $("deckDeleteOverlay");
+  if(!ov) return;
+  var d = pendingDeleteDeckId ? presetById(pendingDeleteDeckId) : null;
+  if(!d){
+    ov.classList.add("hidden");
+    ov.innerHTML = "";
+    return;
+  }
+  ov.innerHTML =
+      '<div class="deck-delete-card" role="alertdialog" aria-modal="true"'
+    +   ' aria-label="デッキ削除の確認">'
+    +   '<h2>デッキを削除しますか？</h2>'
+    +   '<p>「'+esc(d.name)+'」を削除します。<br>この操作は元に戻せません。</p>'
+    +   '<button class="btn dd-danger" data-act="preset-delete-confirm">削除する</button>'
+    +   '<button class="btn" data-act="preset-delete-cancel">キャンセル</button>'
+    + '</div>';
+  ov.classList.remove("hidden");
+}
+function openDeckDeleteDialog(id){
+  if(!presetById(id)) return;
+  pendingDeleteDeckId = id;
+  renderDeckDeleteDialog();
+}
+function closeDeckDeleteDialog(){
+  if(!pendingDeleteDeckId) return;
+  pendingDeleteDeckId = null;
+  renderDeckDeleteDialog();
+}
 /* Shared delete path for the banner trash icon: user decks are
    removed from their store; built-in decks are recorded as
    deleted. Either way, if the deleted deck was the selected
@@ -18903,7 +18965,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.8.3"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.8.4"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
