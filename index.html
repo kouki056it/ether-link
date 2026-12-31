@@ -1709,13 +1709,27 @@
   .de-more-filters summary::after{content:" ▾"; color:var(--sub);}
   .de-more-filters[open] summary::after{content:" ▴";}
 
-  /* ---------- card editor (v1.8.2): rebuilt in the reference
-     layout -- the current deck on a board tray up top (tap a
-     card to take it out; element counts run down the left rail
-     as icon + number), creature / magic tabs with 並び順 and
-     フィルタ panels in the middle, and the card pool as a tile
-     grid below (tap to add; the badge on a tile shows how many
-     copies are already in the deck). ---------- */
+  /* ---------- card editor (v1.8.2; simplified in v1.8.5):
+     the top block is fixed -- the equipped skills' required
+     suits in a bar up top (greyed out until a card of that type
+     is in the deck, lit in normal colours once one is) and the
+     current deck on a board tray below it (tap a card to take
+     it out). Only the lower block scrolls: creature / magic
+     tabs with 並び順 and フィルタ panels, and the card pool as
+     a tile grid (tap to add; the badge on a tile shows how many
+     copies are already in the deck). No leader portrait, deck
+     name, deck count or per-type breakdown is shown here. --- */
+  .de-fixed{flex:none;}
+  .de-reqbar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;
+    margin-bottom:7px; padding:6px 10px; border-radius:12px;
+    background:linear-gradient(160deg,#2b2114,#1a140d); border:1px solid #4d3d24;}
+  .de-reqbar:empty{display:none;}
+  .de-req-group{display:inline-flex; align-items:center; gap:3px;}
+  .de-req-group .type-mark{width:21px; height:21px; font-size:10.5px; margin-right:0;}
+  .de-req-group .type-mark.off{filter:grayscale(1); opacity:.32;}
+  .de-req-group .type-mark.on{box-shadow:0 0 0 1.5px rgba(126,217,87,.75), 0 2px 6px rgba(0,0,0,.4);}
+  .de-pool-scroll{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch; touch-action:pan-y; padding-bottom:10px;}
   .de-board-wrap{flex:none; display:flex; gap:7px; margin-bottom:7px;
     padding:9px 9px 10px; border-radius:14px;
     background:
@@ -1723,12 +1737,6 @@
       linear-gradient(165deg,#3a2d1c,#1c150d 78%);
     border:1.5px solid #6b5836;
     box-shadow:inset 0 0 0 1px rgba(240,215,154,.10), 0 6px 16px rgba(0,0,0,.4);}
-  .de-rail{flex:none; width:26px; display:flex; flex-direction:column;
-    justify-content:space-evenly; align-items:center; gap:2px;}
-  .de-rail-row{display:flex; flex-direction:column; align-items:center; gap:1px;}
-  .de-rail-row .el-mark{width:19px; height:19px; margin:0;}
-  .de-rail-row b{font-size:11px; font-weight:900; color:#f7e7bd; line-height:1;}
-  .de-rail-row.zero{opacity:.45;}
   .de-board{flex:1; min-width:0; display:grid;
     grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; align-content:start;}
   .de-slot{position:relative; display:block; width:100%; padding:0; margin:0;
@@ -1892,16 +1900,13 @@
   .dh-deck-top b{font-size:14px; font-weight:900; color:#f7e7bd;}
   .dh-deck-edit-label{margin-left:auto; font-size:12.5px; font-weight:800; color:#f0d79a;
     white-space:nowrap;}
-  /* v1.8.3: the deck's cards are larger (66px wide) and each
-     card overlaps the one before it by 14px, like a fanned
-     hand, so the whole deck reads at a glance. The block is a
-     single button into the card editor, so the overlap costs
-     no tap targets. The count badge keeps z-index 9 so it
-     stays readable above the neighbouring card's orbs. */
-  .dh-grid{display:flex; flex-wrap:wrap; margin-top:12px; padding:2px 2px 10px;}
-  .dh-cell{position:relative; display:block; flex:none; width:66px;
-    margin:0 -14px 7px 0;}
-  .dh-cell .card-thumb{display:block; width:66px; height:92px;}
+  /* v1.8.5: back to a plain grid -- the v1.8.3 fan overlap is
+     gone. Cards keep a readable size (five across, fluid width)
+     and sit side by side with even gaps, wrapping into rows. */
+  .dh-grid{display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:9px 7px; margin-top:12px; padding:2px 2px 10px;}
+  .dh-cell{position:relative; display:block; width:100%; margin:0;}
+  .dh-cell .card-thumb{display:block; width:100%; height:auto; aspect-ratio:44/61;}
   .dh-cnt{position:absolute; left:50%; top:-6px; transform:translateX(-50%); z-index:9;
     min-width:19px; height:19px; padding:0 4px; border-radius:99px;
     display:flex; align-items:center; justify-content:center;
@@ -6256,7 +6261,7 @@
         <ul>
           <li><b>CPUの思考</b>：盤面・MP・手札・除去の温存・リーサル判断などの評価の重みは、最終環境Tier表のデッキ同士の自己対戦（累計約15万戦）による強化学習で調整されています。さらにCPUは、候補となる手順を実際にシミュレーションし、自分のターンの残りとあなたの次のターンの応手まで数手先を読んで、学習済みの評価で最善手を選びます。有望な手順はさらに自分の次のターンまで深く読み、勝負どころでは長く、単純な局面では速く考えます。CPUはあなたの手札やセット中クリーチャーの中身を見ることはなく、公開情報（能力者と装備スキル、墓地、サモン済みクリーチャー、セット中カードのコスト表示、手札・山札の枚数）からあなたのデッキ構成を推定した想定と、一般的な想定を混ぜて判断します。透視効果が有効な間だけ、その範囲で公開された情報を使います。</li>
           <li><b>操作</b>：対戦画面はイラストとアイコン・数字だけの表示で、能力者の名前やスキル名はタップした詳細パネルで確認できます。緑の丸がMP、赤の丸（ハート）がライフ、盾が防御力、能力者の下のアイコンが山札・墓地の枚数で、相手の手札はカード裏の並びで枚数が分かります。自分のターンは自分の能力者側が緑に光ります。カードをタップすると、効果文などの詳細が画面下部のパネルに表示されます。手札のカードを選んだら光っている枠・対象をタップし、サモン済みクリーチャーを選んだら攻撃先をタップします。相手のサモン済みクリーチャーをタップしても詳細を確認できます。自分のスキルは画面左下のスキルカード3枚（スキル1・2・3、MPコストと必要アイコンの点灯／消灯）で示され、緑に光っているときに発動できます。スキルカードをタップするとスキル名と効果文の詳細が表示され、対象が不要なスキルは詳細パネルの「発動する」、対象が必要なスキルは光っている対象をタップして発動します。能力者の左側にある大きな歯車にも、相手・自分それぞれのスキル1〜3の必要アイコンの点灯／消灯が表示されます。相手（CPU）や自分の能力者をタップすると、ライフ・MP・防御力と、スキル1〜3それぞれのスキル名・必要タイプ・MP・効果文・条件達成状況（使用済みかどうかを含む）を確認できます。同じ詳細で、先攻・後攻、山札の残り枚数、墓地のカード一覧も確認できます（山札の中身は見えません）。攻撃や効果の対象として選べる場面では、能力者のタップは攻撃／対象選択が優先されます。</li>
-          <li><b>カードプール</b>：構築可能なカードは全1040種（スタンダード・凰牙の聖戦・パズル＆ドラゴンズ・神々の招集者・パズル＆ドラゴンズR・エクストラパックの各相当。スキン解放カードは通常版と同一性能のため1種にまとめています）。進化後の姿とトークンはデッキに入らず、進化・効果でのみ登場します。カード名はオリジナルで、コスト・攻撃力・ライフ・レアリティ・タイプと能力は各パック相当です（推定で再現した部分を含みます）。図鑑とデッキ編集では、名前・効果文の検索と、種類・パック・属性・タイプ・レアリティの絞り込みができます。デッキ編集ではスキル条件タイプが何枚入っているかも表示されます。相性表の勝率は、Muse最強＋最終環境Tier14デッキの総当たりを高速AI（数手先探索なし）で測定した目安で、実際の対戦では探索AIが操作します。</li>
+          <li><b>カードプール</b>：構築可能なカードは全1040種（スタンダード・凰牙の聖戦・パズル＆ドラゴンズ・神々の招集者・パズル＆ドラゴンズR・エクストラパックの各相当。スキン解放カードは通常版と同一性能のため1種にまとめています）。進化後の姿とトークンはデッキに入らず、進化・効果でのみ登場します。カード名はオリジナルで、コスト・攻撃力・ライフ・レアリティ・タイプと能力は各パック相当です（推定で再現した部分を含みます）。図鑑とデッキ編集では、名前・効果文の検索と、種類・パック・属性・タイプ・レアリティの絞り込みができます。カード編集では、スキル条件タイプがデッキに入っているかが画面上部のアイコンの点灯で分かります。相性表の勝率は、Muse最強＋最終環境Tier14デッキの総当たりを高速AI（数手先探索なし）で測定した目安で、実際の対戦では探索AIが操作します。</li>
         </ul>
         <h3>能力・状態異常</h3>
         <ul>
@@ -6281,7 +6286,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.8.4</span>
+      <span class="game-version" id="gameVersion">v1.8.5</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -17109,25 +17114,22 @@ function renderDeckEdit(){
     .map(function(p){ return deckChipHTML("rarity", p[0], p[1], f.rarity === p[0]); }).join("");
   var packChips = [["all","全パック"],["standard","スタンダード相当"],["ouga","凰牙相当"],["pazdra","パズドラ相当"],["kami","神々相当"],["pazdra2","パズドラR相当"],["extra","エクストラ相当"]]
     .map(function(p){ return deckChipHTML("pack", p[0], p[1], f.pack === p[0]); }).join("");
+  /* v1.8.5: simplified layout -- a fixed top block (required
+     suits bar + the deck tray) and a scrolling lower block
+     (tabs / panels / pool). No leader, deck name, deck count
+     or breakdown rows on this screen. */
   $("deckEditScreen").innerHTML =
-    '<div class="screen-scroll">'
+    '<div class="de-fixed">'
     + (deckEditMode === "home" ? "" : flowStepsHTML(3))
     + '<p class="select-lead">'
     + (deckEditMode === "home" ? "カードを編集してください" : "デッキを編集してください")
     + '</p>'
-    + '<div class="de-head">'
-    +   leaderArtHTML(leader, "de-portrait")
-    +   '<div><h2>'+esc(leader.name)+'</h2>'
-    +   '<div class="de-sub">'+esc(leader.title)+'／条件タイプの枚数</div></div>'
-    +   '<div class="de-count-badge" id="deCountBadge"></div>'
-    + '</div>'
-    + '<div id="dePresetLabel"></div>'
+    + '<div class="de-reqbar" id="deReqBar" aria-label="スキルの発動条件タイプ"></div>'
     + '<div class="de-board-wrap">'
-    +   '<div class="de-rail" id="deRail" aria-label="属性別の枚数"></div>'
     +   '<div class="de-board" id="deBoard" aria-label="現在のデッキ（タップで1枚外す）"></div>'
     + '</div>'
-    + '<div class="de-stats" id="deStats"></div>'
-    + '<div class="de-skills" id="deSkills"></div>'
+    + '</div>'
+    + '<div class="de-pool-scroll">'
     + '<div class="de-tabbar">'
     +   '<div class="de-kind-tabs" role="tablist" aria-label="カードの種類">'+kindTabs+'</div>'
     +   '<button class="de-tool-btn'+(deckPanelOpen === "sort" ? " active" : "")+'"'
@@ -17177,60 +17179,37 @@ function syncDeckChips(){
     if(chip.hasAttribute("aria-selected")) chip.setAttribute("aria-selected", !!active);
   });
 }
-/* header / stats / skill-requirement counts / start button */
+/* Required-suits bar + start button + board (v1.8.5). The bar
+   at the top of the screen shows each equipped skill's required
+   types and nothing else: a suit is greyed out while no card of
+   that type is in the deck and switches to its normal colours
+   as soon as one is. This runs on every add / remove, so the
+   bar tracks the deck in real time. */
 function updateDeckChrome(){
-  var badge = $("deCountBadge");
-  if(!badge) return;
-  var presetLabel = $("dePresetLabel");
-  if(presetLabel){
-    presetLabel.innerHTML = activePreset
-      ? '<div class="de-preset-label'+(activePreset.edited ? " edited" : "")+'">'
-        + '<span>登録デッキ「'+esc(activePreset.name)+'」</span>'
-        + (activePreset.edited ? '<span class="edited-tag">編集済み</span>' : "")
-        + (deckEditMode === "home" ? ""
-          : '<button class="btn" data-act="preset-open">登録デッキ一覧へ</button>')
-        + '</div>'
-      : "";
-  }
-  var total = deckTotal(), left = DECK_SIZE - total;
-  badge.className = "de-count-badge" + (total === DECK_SIZE ? " complete" : "");
-  badge.innerHTML = '<b>'+total+'<small> / '+DECK_SIZE+'</small></b><span>'
-    + (total === DECK_SIZE ? "完成！" : "あと"+left+"枚") + '</span>';
-  var nCreature = 0, nMagic = 0;
-  Object.keys(deckCounts).forEach(function(id){
-    var c = CARD_BY_ID[id], n = deckCounts[id];
-    if(c.effect) nMagic += n; else nCreature += n;
-  });
-  $("deStats").innerHTML =
-    '<div class="de-stat-nums">クリーチャー '+nCreature+'<span>枚</span>　マジック '+nMagic
-    + '<span>枚</span>　レジェンダリー '+deckLegendaries()+'<span>枚</span></div>';
+  var reqBar = $("deReqBar");
+  if(!reqBar) return;
   var leader = equippedPendingLeader();
   if(leader){
-    /* copies in deck carrying each required type (creatures only) */
-    var typeCounts = {};
+    /* whether each type appears on at least one card in the deck */
+    var inDeck = {};
     Object.keys(deckCounts).forEach(function(id){
       var c = CARD_BY_ID[id];
-      (c.types || []).forEach(function(t){
-        typeCounts[t] = (typeCounts[t] || 0) + deckCounts[id];
-      });
+      (c.types || []).forEach(function(t){ inDeck[t] = true; });
     });
-    $("deSkills").innerHTML = leader.skills.map(function(sk, i){
-      var reqs = (sk.req || []).map(function(t){
-        var n = typeCounts[t] || 0;
-        return typeMark(t) + '<span class="req-count'+(n ? "" : " zero")+'">×'+n+'</span>';
+    reqBar.innerHTML = leader.skills.map(function(sk, i){
+      if(!sk.req || !sk.req.length) return "";
+      var marks = sk.req.map(function(t){
+        return typeMark(t, inDeck[t] ? "on" : "off");
       }).join("");
-      return '<div class="de-skill"><span class="gear-tag">スキル'+(i+1)+'</span>'
-        + reqs + '<b>'+esc(sk.name)+'</b>'
-        + '<span class="req-count" style="color:var(--sub)">'
-        + (sk.passive ? "自動発動" : "MP "+sk.cost) + '</span></div>';
+      return '<span class="de-req-group" role="img"'
+        + ' aria-label="スキル'+(i+1)+'「'+esc(sk.name)+'」の発動条件">'
+        + marks + '</span>';
     }).join("");
   }
   var startBtn = $("deStartBtn");
   if(startBtn){
-    startBtn.disabled = total !== DECK_SIZE;
-    startBtn.textContent = deckEditMode === "home"
-      ? (total === DECK_SIZE ? "保存して戻る" : "あと"+left+"枚で保存可能")
-      : (total === DECK_SIZE ? "デッキ登録へ" : "あと"+left+"枚で登録へ");
+    startBtn.disabled = deckTotal() !== DECK_SIZE;
+    startBtn.textContent = deckEditMode === "home" ? "保存して戻る" : "デッキ登録へ";
   }
   renderBoard();
 }
@@ -17250,8 +17229,7 @@ function deckTileHTML(card){
 }
 /* The board on top: the deck's cards on a tray, sorted by cost;
    tapping a card takes one copy out (deck-remove) and empty
-   slots stay as dashed frames. The rail down the left edge
-   counts the deck by element, icon plus number. */
+   slots stay as dashed frames. */
 function renderBoard(){
   var board = $("deBoard");
   if(!board) return;
@@ -17266,16 +17244,6 @@ function renderBoard(){
     html += '<span class="de-slot empty" aria-hidden="true"></span>';
   board.innerHTML = html;
   observeLazyThumbs(board);
-  var rail = $("deRail");
-  if(rail){
-    var counts = {};
-    cards.forEach(function(c){ counts[c.el] = (counts[c.el] || 0) + 1; });
-    rail.innerHTML = DECK_ELS.map(function(el){
-      var n = counts[el] || 0;
-      return '<span class="de-rail-row'+(n ? "" : " zero")+'">'
-        + elMark(el) + '<b>'+n+'</b></span>';
-    }).join("");
-  }
 }
 function filteredDeckCards(){
   var f = deckFilter, q = f.q.trim();
@@ -17316,7 +17284,7 @@ function poolMoreHTML(){
 function renderPool(keepScroll){
   var pool = $("dePool");
   if(!pool) return;
-  var scroller = $("deckEditScreen").querySelector(".screen-scroll");
+  var scroller = $("deckEditScreen").querySelector(".de-pool-scroll");
   var scroll = keepScroll && scroller ? scroller.scrollTop : 0;
   deckListCards = filteredDeckCards();
   deckListShown = Math.min(DECK_LIST_CHUNK, deckListCards.length);
@@ -18965,7 +18933,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.8.4"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.8.5"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
