@@ -1708,6 +1708,44 @@
   .de-more-filters summary::after{content:" ▾"; color:var(--sub);}
   .de-more-filters[open] summary::after{content:" ▴";}
 
+  /* ---------- deck creation flow steps (v1.7.8): 1 leader /
+     2 skills / 3 deck edit / 4 register. Minimal numbered dots
+     only, shared by the four flow screens. ---------- */
+  .flow-steps{display:flex; align-items:center; justify-content:center;
+    gap:0; margin:0 0 7px; flex:none;}
+  .flow-steps .fs-dot{width:21px; height:21px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:900; line-height:1;
+    background:#241a10; color:#8a7a5c; border:1.5px solid #6b5836;}
+  .flow-steps .fs-dot.done{background:#3a2d1b; color:#f0d79a; border-color:#8a6d35;}
+  .flow-steps .fs-dot.now{background:linear-gradient(180deg,#d9a441,#a9761f);
+    color:#2a1c05; border-color:#f0d79a;}
+  .flow-steps .fs-line{width:20px; height:2px; background:#4d3d24; flex:none;}
+  .flow-steps .fs-line.done{background:#8a6d35;}
+
+  /* ---------- deck register (step 4, v1.7.8) ---------- */
+  #deckRegisterScreen{flex:1; min-height:0; display:flex; flex-direction:column; padding:2px 10px 10px;}
+  .dr-scroll{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch; padding:2px 2px 12px;}
+  .dr-name-row{display:flex; align-items:center; gap:8px; margin:10px 0 4px;}
+  .dr-name-row label{flex:none; font-size:12.5px; font-weight:800; color:#f0d79a;}
+  .dr-name{flex:1; min-width:0; background:#171208; color:var(--ink);
+    border:1.5px solid #6b5836; border-radius:99px; padding:9px 14px;
+    font-size:14px; font-family:inherit; font-weight:700; outline:none;}
+  .dr-name:focus{border-color:#e3bc62;}
+  .dr-done{margin:10px 0 2px; padding:10px 12px; border-radius:12px; text-align:center;
+    background:linear-gradient(160deg,#2e4a26,#1a2e16 70%); border:1.5px solid #7ed957;
+    color:#e6f7d8; font-size:14px; font-weight:800;}
+  .dr-actions{flex:none; display:flex; gap:10px; padding-top:8px;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+  .dr-actions .btn{flex:1; padding:13px 6px; font-size:14.5px; border-radius:99px; white-space:nowrap;
+    background:linear-gradient(180deg,#3a2d1b,#241a10); color:#f0d79a; border:1.5px solid #8a6d35;}
+  .dr-actions .btn.primary{flex:1.6; background:linear-gradient(180deg,#d9a441,#a9761f);
+    border:2px solid #f0d79a; color:#2a1c05; font-weight:800;}
+  .preset-actions .btn.danger{flex:.62; color:#ff9d94; border-color:#8a4a42;}
+  .preset-actions .btn.danger.armed{background:linear-gradient(180deg,#8a3226,#5e1f16);
+    color:#ffe9e5; border-color:#ff9d94; font-weight:800;}
+
   /* ---------- 透視 (reveal): enemy hand strip + revealed set card ---------- */
   .foe-hand-reveal{
     flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px;
@@ -4141,7 +4179,7 @@
     border:2px solid rgba(240,215,154,.85);
     box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,14,8,.35);
   }
-    .lc-portrait{width:88px; height:88px; border-radius:14px;}
+  .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
   .preset-portrait{width:60px; height:60px; border-radius:12px;}
@@ -5992,7 +6030,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.7.7</span>
+      <span class="game-version" id="gameVersion">v1.7.8</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6021,6 +6059,7 @@
   <!-- leader select -->
   <section id="selectScreen" class="hidden">
    <div class="screen-scroll">
+    <div class="flow-steps" role="img" aria-label="デッキ作成ステップ 1 / 4：能力者選択"><span class="fs-dot now">1</span><span class="fs-line"></span><span class="fs-dot">2</span><span class="fs-line"></span><span class="fs-dot">3</span><span class="fs-line"></span><span class="fs-dot">4</span></div>
     <p class="select-lead" id="selectLead">能力者を選んでください</p>
     <div class="select-topbar">
       <button class="btn" data-act="preset-open">登録デッキから選択</button>
@@ -6124,6 +6163,9 @@
 
   <!-- deck editor: build a 20-card deck from the full pool -->
   <section id="deckEditScreen" class="hidden"></section>
+
+  <!-- deck register (step 4, v1.7.8): confirm and save the deck -->
+  <section id="deckRegisterScreen" class="hidden"></section>
 
   <!-- battle -->
   <section id="battleScreen" class="hidden">
@@ -16042,6 +16084,16 @@ document.addEventListener("click", function(ev){
   }
   if(act === "preset-start"){ applyPreset(el.getAttribute("data-id"), true); return; }
   if(act === "preset-edit"){ applyPreset(el.getAttribute("data-id"), false); return; }
+  if(act === "preset-delete"){
+    /* two-tap delete for own registered decks: first tap arms
+       the button, second tap within the same render deletes */
+    var delId = el.getAttribute("data-id");
+    if(el.getAttribute("data-armed") === "1"){ deleteUserDeck(delId); return; }
+    el.setAttribute("data-armed", "1");
+    el.classList.add("armed");
+    el.textContent = "本当に削除？";
+    return;
+  }
   if(act === "leader-skin" || act === "mimi-skin"){
     setLeaderSkin(el.getAttribute("data-leader") || "mimi",
       parseInt(el.getAttribute("data-skin"), 10));
@@ -16065,13 +16117,23 @@ document.addEventListener("click", function(ev){
   if(act === "deck-random"){ randomizeDeck(); return; }
   if(act === "deck-clear"){ deckCounts = {}; markPresetEdited(); updateDeckChrome(); refreshDeckRows(); return; }
   if(act === "deck-start"){
+    /* step 3 -> step 4 (v1.7.8): the editor no longer jumps
+       straight into battle; registration comes first */
     if(deckTotal() !== 20) return;
-    savedDeckIds = deckIdList();
-    var deckLabel = activePreset ? activePreset.name + (activePreset.edited ? "（編集済み）" : "") : null;
-    if(ONLINE){ onlineSubmitConfig(pendingLeaderId, pendingPicks, savedDeckIds, deckLabel); return; }
-    newGame(pendingLeaderId, pendingPicks, savedDeckIds, deckLabel);
+    openDeckRegister();
     return;
   }
+  if(act === "register-back"){ openDeckEdit(); return; }
+  if(act === "register-save"){ saveRegisteredDeck(); return; }
+  if(act === "register-start"){
+    if(deckTotal() !== 20) return;
+    savedDeckIds = deckIdList();
+    var regLabel = activePreset ? activePreset.name + (activePreset.edited ? "（編集済み）" : "") : null;
+    if(ONLINE){ onlineSubmitConfig(pendingLeaderId, pendingPicks, savedDeckIds, regLabel); return; }
+    newGame(pendingLeaderId, pendingPicks, savedDeckIds, regLabel);
+    return;
+  }
+  if(act === "register-list"){ openPresetSelect("deck"); return; }
   if(act === "deck-add" || act === "deck-remove"){
     var dc = CARD_BY_ID[el.getAttribute("data-id")];
     if(!dc) return;
@@ -16296,6 +16358,7 @@ document.addEventListener("click", function(ev){
    menu synchronously), so the menu never blocks reconnection. */
 var ALL_SCREENS = ["menuScreen","selectScreen","onlineScreen","presetScreen",
   "deckScreen","guideScreen","matchupScreen","skillSelectScreen","deckEditScreen",
+  "deckRegisterScreen",
   "dexScreen","charaDexScreen","charaDetailScreen","battleScreen"];
 function hideAllScreens(){
   ALL_SCREENS.forEach(function(id){ $(id).classList.add("hidden"); });
@@ -16336,6 +16399,7 @@ function syncTabbar(){
   var active = "home";
   if(!$("deckScreen").classList.contains("hidden")
       || !$("deckEditScreen").classList.contains("hidden")
+      || !$("deckRegisterScreen").classList.contains("hidden")
       || !$("presetScreen").classList.contains("hidden")) active = "deck";
   else if(!$("guideScreen").classList.contains("hidden")
       || !$("dexScreen").classList.contains("hidden")
@@ -16480,6 +16544,21 @@ function updateSelectChrome(){
   else updateCpuModeUI();
 }
 
+/* Deck creation flow (v1.7.8): 1 leader select / 2 skill select /
+   3 deck edit / 4 deck register. The position indicator is just
+   numbered dots; step names stay in the aria-label. */
+var FLOW_STEP_NAMES = ["能力者選択","スキル選択","デッキ編集","デッキ登録"];
+function flowStepsHTML(step){
+  var dots = "";
+  for(var n = 1; n <= 4; n++){
+    if(n > 1) dots += '<span class="fs-line'+(n <= step ? " done" : "")+'"></span>';
+    dots += '<span class="fs-dot'+(n < step ? " done" : n === step ? " now" : "")+'">'
+      + (n < step ? "✓" : n) + '</span>';
+  }
+  return '<div class="flow-steps" role="img" aria-label="デッキ作成ステップ '
+    + step + ' / 4：' + FLOW_STEP_NAMES[step - 1] + '">' + dots + '</div>';
+}
+
 /* ================= leader select screen ================= */
 function skillMiniHTML(leader, picks){
   return leader.gears.map(function(gear, gi){
@@ -16550,6 +16629,7 @@ function renderSkillSelect(){
   }).join("");
   $("skillSelectScreen").innerHTML =
     '<div class="ss-scroll">'
+    + flowStepsHTML(2)
     + '<p class="select-lead">スキルを選んでください</p>'
     + '<div class="ss-head">'
     +   leaderArtHTML(leader, "ss-portrait", true)
@@ -16670,6 +16750,7 @@ function renderDeckEdit(){
     .map(function(p){ return deckChipHTML("pack", p[0], p[1], f.pack === p[0]); }).join("");
   $("deckEditScreen").innerHTML =
     '<div class="screen-scroll">'
+    + flowStepsHTML(3)
     + '<p class="select-lead">デッキを編集してください</p>'
     + '<div class="de-head">'
     +   leaderArtHTML(leader, "de-portrait")
@@ -16798,8 +16879,8 @@ function updateDeckChrome(){
   if(startBtn){
     startBtn.disabled = total !== DECK_SIZE;
     startBtn.textContent = total === DECK_SIZE
-      ? (ONLINE ? "この構成で確定する" : "このデッキで対戦開始")
-      : "あと"+left+"枚で開始";
+      ? "デッキ登録へ"
+      : "あと"+left+"枚で登録へ";
   }
 }
 function deckRowHTML(card){
@@ -16923,6 +17004,9 @@ document.addEventListener("input", function(ev){
     deckFilter.q = ev.target.value;
     renderDeckList();
   }
+  if(ev.target && ev.target.id === "registerName"){
+    registerName = ev.target.value;
+  }
 });
 document.addEventListener("change", function(ev){
   if(ev.target && ev.target.id === "deSort"){
@@ -16948,7 +17032,8 @@ function markPresetEdited(){
   }
 }
 function presetById(id){
-  return PRESET_DECKS.filter(function(p){ return p.id === id; })[0] || null;
+  return userDecks.filter(function(p){ return p.id === id; })[0]
+    || PRESET_DECKS.filter(function(p){ return p.id === id; })[0] || null;
 }
 function openPresetSelect(from){
   if(from) presetReturn = from;
@@ -17026,6 +17111,7 @@ function presetCardHTML(preset, idx){
   var cards = preset.cards.map(function(id){ return CARD_BY_ID[id]; }).filter(Boolean);
   var nMagic = cards.filter(function(c){ return !!c.effect; }).length;
   var tags = (preset.muse ? '<span class="muse-tag">Muse作成</span>' : '')
+    + (preset.user ? '<span class="muse-tag">自作</span>' : '')
     + (preset.tier ? '<span class="tier-tag tier'+preset.tier+'">最終環境 Tier'+preset.tier+'</span>' : '')
     + '<span class="archetype-tag">'+esc(preset.archetype)+'</span>';
   return '<article class="preset-card'+(preset.muse ? ' muse' : '')+'">'
@@ -17048,7 +17134,7 @@ function presetCardHTML(preset, idx){
     +   '</div>'
     + '</div>'
     + '<details class="preset-preview preset-more"><summary>コンセプト・スキル・カード内訳を見る</summary>'
-    +   '<p class="preset-concept">'+esc(preset.concept)+'</p>'
+    +   (preset.concept ? '<p class="preset-concept">'+esc(preset.concept)+'</p>' : '')
     +   (preset.sim ? '<div class="preset-sim">'+esc(preset.sim)+'</div>' : '')
     +   '<div class="preset-skills skill-mini">'+skillMiniHTML(leader, preset.picks)+'</div>'
     +   '<div class="preset-meta">'
@@ -17062,6 +17148,7 @@ function presetCardHTML(preset, idx){
     +   '<button class="btn" data-act="preset-edit" data-id="'+preset.id+'">内容を見て編集</button>'
     +   '<button class="btn primary" data-act="preset-start" data-id="'+preset.id+'">'
     +   (ONLINE ? "このデッキで確定する" : "このデッキで対戦開始") + '</button>'
+    +   (preset.user ? '<button class="btn danger" data-act="preset-delete" data-id="'+preset.id+'">削除</button>' : '')
     + '</div>'
     + '</article>';
 }
@@ -17084,7 +17171,7 @@ function renderPresetSelect(keepScroll){
       return '<button class="de-chip'+(active ? " active" : "")+'" data-act="preset-tier-chip"'
         + ' data-value="'+p[0]+'" aria-pressed="'+!!active+'">'+p[1]+'</button>';
     }).join("");
-  var shown = PRESET_DECKS.filter(function(p){
+  var shown = userDecks.concat(PRESET_DECKS).filter(function(p){
     if(presetFilter.tier === "none" && p.tier) return false;
     if(presetFilter.tier !== "all" && presetFilter.tier !== "none" && p.tier !== Number(presetFilter.tier)) return false;
     if(presetFilter.archetype !== "all" && p.archetype !== presetFilter.archetype) return false;
@@ -17133,7 +17220,7 @@ function applyPreset(id, start){
     if(CARD_BY_ID[cardId]) deckCounts[cardId] = (deckCounts[cardId] || 0) + 1;
   });
   deckInitialized = true;
-  activePreset = { id:preset.id, name:preset.name, edited:false };
+  activePreset = { id:preset.id, name:preset.name, edited:false, user:!!preset.user };
   if(start){
     savedDeckIds = deckIdList();
     if(ONLINE) onlineSubmitConfig(pendingLeaderId, pendingPicks, savedDeckIds, preset.name);
@@ -17141,6 +17228,155 @@ function applyPreset(id, start){
   } else {
     openDeckEdit();
   }
+}
+
+/* ---------- user-registered decks + step 4: deck register (v1.7.8) ----------
+   Decks saved from the register step live in localStorage under
+   their own key, next to the skin / sleeve picks; the built-in
+   PRESET_DECKS are never touched. Entries are validated on load
+   (known leader, in-range gear picks, exactly 20 known cards) and
+   anything invalid is dropped, so a corrupt or stale save can
+   never break the registered-deck list. */
+var USER_DECK_KEY = "ether-link-user-decks-v1";
+function validUserDeck(d){
+  if(!d || typeof d !== "object") return null;
+  var leader = LEADERS.filter(function(l){ return l.id === d.leader; })[0];
+  if(!leader || typeof d.name !== "string" || !d.name.trim()) return null;
+  if(!Array.isArray(d.picks) || d.picks.length !== 3) return null;
+  for(var gi = 0; gi < 3; gi++){
+    if(!Number.isInteger(d.picks[gi]) || d.picks[gi] < 0
+        || d.picks[gi] >= leader.gears[gi].length) return null;
+  }
+  if(!Array.isArray(d.cards) || d.cards.length !== DECK_SIZE) return null;
+  for(var ci = 0; ci < d.cards.length; ci++){
+    if(!CARD_BY_ID[d.cards[ci]]) return null;
+  }
+  return { id:String(d.id || ""), name:d.name, leader:d.leader,
+    picks:d.picks.slice(), cards:d.cards.slice(),
+    archetype:"カスタム", user:true,
+    concept:"", source:"自分で作成・登録したデッキ" };
+}
+function loadUserDecks(){
+  try{
+    var raw = window.localStorage.getItem(USER_DECK_KEY);
+    if(!raw) return [];
+    var arr = JSON.parse(raw), out = [], seen = {};
+    if(!Array.isArray(arr)) return [];
+    arr.forEach(function(d){
+      var v = validUserDeck(d);
+      if(v && v.id && v.id.indexOf("user-") === 0 && !seen[v.id]){
+        seen[v.id] = true; out.push(v);
+      }
+    });
+    return out;
+  }catch(e){ return []; }
+}
+var userDecks = loadUserDecks();
+function saveUserDecks(){
+  try{
+    window.localStorage.setItem(USER_DECK_KEY, JSON.stringify(userDecks.map(function(d){
+      return { id:d.id, name:d.name, leader:d.leader, picks:d.picks, cards:d.cards };
+    })));
+  }catch(e){ /* storage unavailable: decks stay for this session */ }
+}
+function deleteUserDeck(id){
+  userDecks = userDecks.filter(function(d){ return d.id !== id; });
+  if(activePreset && activePreset.id === id) activePreset = null;
+  saveUserDecks();
+  renderPresetSelect(true);
+}
+
+var registerName = "";
+var registerDone = false;
+function openDeckRegister(){
+  if(!pendingLeaderId || deckTotal() !== DECK_SIZE) return;
+  var leader = LEADERS.filter(function(l){ return l.id === pendingLeaderId; })[0];
+  if(!leader) return;
+  registerDone = false;
+  registerName = activePreset ? activePreset.name : leader.name + "のデッキ";
+  hideAllScreens();
+  $("deckRegisterScreen").classList.remove("hidden");
+  renderDeckRegister();
+  window.scrollTo(0,0);
+  syncTabbar();
+}
+function renderDeckRegister(){
+  var leader = equippedPendingLeader();
+  if(!leader) return;
+  var cards = deckIdList().map(function(id){ return CARD_BY_ID[id]; }).filter(Boolean);
+  var nMagic = cards.filter(function(c){ return !!c.effect; }).length;
+  var headHTML =
+      '<div class="de-head">'
+    +   leaderArtHTML(leader, "de-portrait")
+    +   '<div><h2>'+esc(leader.name)+'</h2>'
+    +   '<div class="de-sub">'+esc(leader.title)+'</div></div>'
+    +   '<div class="de-count-badge complete"><b>'+cards.length+'<small> / '+DECK_SIZE+'</small></b><span>完成！</span></div>'
+    + '</div>';
+  var restHTML =
+      '<div class="preset-skills skill-mini">'+skillMiniHTML(leader, pendingPicks)+'</div>'
+    + '<div class="preset-meta">'
+    +   '<div class="de-stat-nums">クリーチャー '+(cards.length-nMagic)+'<span>枚</span>　マジック '+nMagic+'<span>枚</span><br>レジェンダリー '+deckLegendaries()+'<span>枚</span></div>'
+    +   '<div class="de-curve" aria-label="コストカーブ">'+presetCurveHTML(cards)+'</div>'
+    + '</div>'
+    + '<div class="preset-cards-list">'+presetCardListHTML({cards:deckIdList()})+'</div>';
+  var summary = headHTML + restHTML;
+  var actions, body;
+  if(registerDone){
+    body = flowStepsHTML(4)
+      + '<p class="select-lead">デッキを登録しました</p>'
+      + '<div class="dr-done">登録デッキ「'+esc(registerName)+'」を保存しました</div>'
+      + summary;
+    actions =
+      '<button class="btn" data-act="register-list">登録デッキ一覧へ</button>'
+      + '<button class="btn primary" data-act="register-start">'
+      + (ONLINE ? "このデッキで確定する" : "このデッキで対戦開始") + '</button>';
+  } else {
+    body = flowStepsHTML(4)
+      + '<p class="select-lead">内容を確認して登録してください</p>'
+      + headHTML
+      + '<div class="dr-name-row"><label for="registerName">デッキ名</label>'
+      + '<input class="dr-name" id="registerName" type="text" maxlength="30"'
+      + ' value="'+esc(registerName)+'" aria-label="デッキ名"></div>'
+      + restHTML;
+    actions =
+      '<button class="btn" data-act="register-back">デッキ編集へ戻る</button>'
+      + '<button class="btn primary" data-act="register-save">この内容で登録する</button>';
+  }
+  $("deckRegisterScreen").innerHTML =
+    '<div class="dr-scroll">' + body + '</div>'
+    + '<div class="dr-actions">' + actions + '</div>';
+  var list = $("deckRegisterScreen").querySelector(".preset-cards-list");
+  if(list) observeLazyThumbs(list);
+}
+function saveRegisteredDeck(){
+  var leader = LEADERS.filter(function(l){ return l.id === pendingLeaderId; })[0];
+  if(!leader || deckTotal() !== DECK_SIZE) return;
+  var name = (registerName || "").trim() || (leader.name + "のデッキ");
+  registerName = name;
+  var cards = deckIdList();
+  var existing = null;
+  if(activePreset && activePreset.user){
+    existing = userDecks.filter(function(d){ return d.id === activePreset.id; })[0] || null;
+  }
+  if(existing){
+    existing.name = name;
+    existing.leader = pendingLeaderId;
+    existing.picks = pendingPicks.slice();
+    existing.cards = cards;
+    activePreset.name = name;
+    activePreset.edited = false;
+  } else {
+    var nd = { id:"user-" + Date.now().toString(36) + "-" + userDecks.length,
+      name:name, leader:pendingLeaderId, picks:pendingPicks.slice(),
+      cards:cards, archetype:"カスタム", user:true,
+      concept:"", source:"自分で作成・登録したデッキ" };
+    userDecks.unshift(nd);
+    activePreset = { id:nd.id, name:nd.name, edited:false, user:true };
+  }
+  saveUserDecks();
+  registerDone = true;
+  renderDeckRegister();
+  window.scrollTo(0,0);
 }
 
 /* ---------- matchup table (相性表) ----------
@@ -17992,7 +18228,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.7.7"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.7.8"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
