@@ -5695,8 +5695,10 @@
      Preset deck select: horizontal banner rows (v1.7.3)
      Modelled on the supplied reference banner: an index plaque at
      the left edge, the leader's supplied illustration at the left
-     (v1.7.4: an upper-body close-up window -- face to chest --
-     instead of the whole figure shrunk down, so the leader is
+     (v1.7.4: an upper-body close-up window -- face to chest --;
+     v1.7.5: zoomed further into a face-centred close-up with a
+     per-leader window, instead of the whole figure shrunk down,
+     so the leader is
      recognisable at a glance; banner-only crop, artwork data
      unchanged), the deck name large on its own (v1.7.4: no leader
      name on this banner), gear motifs worked into the dark bronze
@@ -5735,13 +5737,54 @@
     width:74px; height:92px; aspect-ratio:auto;
     border:none; border-radius:0; box-shadow:none;
     background-color:transparent;
-    /* Upper-body close-up (v1.7.4): the banner alone zooms the
-       supplied full-body illustration to its top half (face to
-       chest) so the leader reads at a glance. Only this banner's
-       background window changes -- the artwork data is untouched
-       and battle / encyclopedia keep the whole figure. */
-    background-size:auto 215%;
-    background-position:50% 6%;}
+    /* Face-centred close-up (v1.7.5; was an upper-body window in
+       v1.7.4): the banner alone zooms further in so the leader's
+       face fills the frame and reads at a glance. Each leader's
+       zoom / window position is tuned per leader in the
+       [data-leader] rules right below, measured from that leader's
+       own illustration so the face sits near the centre of the
+       frame without being cut off. Only this banner's background
+       window changes -- the artwork data is untouched and battle /
+       encyclopedia keep the whole figure. */
+    background-size:auto 290%;
+    background-position:50% 0%;}
+  /* Per-leader face windows for both banner screens (v1.7.5):
+     background-size = zoom, background-position centres that
+     leader's face in the frame. The leader-select banner box has
+     nearly the same proportions, so the same values centre the
+     face there too. */
+  .preset-banner .leader-art.preset-banner-art[data-leader="zain"],
+  .leader-card .leader-art.lc-banner-art[data-leader="zain"]{background-size:auto 275%; background-position:57% 1%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="kanade"],
+  .leader-card .leader-art.lc-banner-art[data-leader="kanade"]{background-size:auto 280%; background-position:57% 10%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="erumina"],
+  .leader-card .leader-art.lc-banner-art[data-leader="erumina"]{background-size:auto 275%; background-position:50% 17%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="raiga"],
+  .leader-card .leader-art.lc-banner-art[data-leader="raiga"]{background-size:auto 275%; background-position:43% 0%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="miruka"],
+  .leader-card .leader-art.lc-banner-art[data-leader="miruka"]{background-size:auto 310%; background-position:52% 0%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="nagi"],
+  .leader-card .leader-art.lc-banner-art[data-leader="nagi"]{background-size:auto 360%; background-position:50% 0%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="rifa"],
+  .leader-card .leader-art.lc-banner-art[data-leader="rifa"]{background-size:auto 275%; background-position:53% 0%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="yukino"],
+  .leader-card .leader-art.lc-banner-art[data-leader="yukino"]{background-size:auto 350%; background-position:62% 1%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="hotaru"],
+  .leader-card .leader-art.lc-banner-art[data-leader="hotaru"]{background-size:auto 330%; background-position:54% 5%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="reon"],
+  .leader-card .leader-art.lc-banner-art[data-leader="reon"]{background-size:auto 340%; background-position:54% 0%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="mimi"],
+  .leader-card .leader-art.lc-banner-art[data-leader="mimi"]{background-size:auto 300%; background-position:55% 0%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="sarasa"],
+  .leader-card .leader-art.lc-banner-art[data-leader="sarasa"]{background-size:auto 250%; background-position:48% 9%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="malik"],
+  .leader-card .leader-art.lc-banner-art[data-leader="malik"]{background-size:auto 360%; background-position:58% 0%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="dolf"],
+  .leader-card .leader-art.lc-banner-art[data-leader="dolf"]{background-size:auto 275%; background-position:41% 8%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="meira"],
+  .leader-card .leader-art.lc-banner-art[data-leader="meira"]{background-size:auto 255%; background-position:32% 10%;}
+  .preset-banner .leader-art.preset-banner-art[data-leader="mega"],
+  .leader-card .leader-art.lc-banner-art[data-leader="mega"]{background-size:auto 285%; background-position:51% 0%;}
   .preset-banner-main{position:relative; z-index:2; flex:1 1 auto; min-width:0;}
   .preset-banner-name{margin:0; font-family:var(--serif); font-size:16.5px;
     font-weight:900; line-height:1.3; color:#f7e7bd; overflow-wrap:break-word;}
@@ -5797,7 +5840,8 @@
      system as the preset deck select above, modelled on the
      second supplied reference): the supplied leader illustration
      stands large at the left (v1.7.4: upper-body close-up window,
-     face to chest, banner-only crop -- the artwork itself and the
+     face to chest; v1.7.5: face-centred close-up with a per-leader
+     window, banner-only crop -- the artwork itself and the
      full-body views elsewhere are unchanged), the leader
      name sits large in the centre with the title under it, and a
      framed panel at the right edge carries the same shield
@@ -5824,11 +5868,12 @@
     width:82px; height:100px; aspect-ratio:auto;
     border:none; border-radius:0; box-shadow:none;
     background-color:transparent;
-    /* Upper-body close-up (v1.7.4): same banner-only zoom as the
-       preset banner above -- face to chest of the supplied
-       full-body illustration, artwork itself unchanged. */
-    background-size:auto 215%;
-    background-position:50% 6%;}
+    /* Face-centred close-up (v1.7.5): same banner-only zoom as the
+       preset banner above, with the per-leader face windows in the
+       [data-leader] rules under that banner -- artwork itself
+       unchanged. */
+    background-size:auto 290%;
+    background-position:50% 0%;}
   .lc-banner-main{position:relative; z-index:2; flex:1 1 auto; min-width:0;
     text-align:center;}
   .lc-banner-main h2{font-size:clamp(19px, 5.6vw, 23px); line-height:1.25;}
@@ -5920,7 +5965,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.7.4</span>
+      <span class="game-version" id="gameVersion">v1.7.5</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16888,7 +16933,8 @@ var PRESET_SHIELD_SVG = '<svg viewBox="0 0 48 54" aria-hidden="true" focusable="
   + '<path d="M24 7.5 L37.5 12.5 V25 C37.5 34.5 31.5 41.5 24 45.5 Z"'
   + ' fill="rgba(255,248,230,.16)"/></svg>';
 /* Banner row (v1.7.3; v1.7.4: upper-body leader close-up and no
-   leader name on this banner): index plaque / leader art /
+   leader name on this banner; v1.7.5: face-centred close-up with
+   per-leader windows): index plaque / leader art /
    deck name only / shield=defence, green orb=initial MP,
    red orb=life. Only real leader data; the concept, skills, cost
    curve and card breakdown sit in the disclosure under the
@@ -17865,7 +17911,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.7.4"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.7.5"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
