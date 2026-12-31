@@ -1746,6 +1746,92 @@
   .preset-actions .btn.danger.armed{background:linear-gradient(180deg,#8a3226,#5e1f16);
     color:#ffe9e5; border-color:#ff9d94; font-weight:800;}
 
+  /* ---------- deck home (v1.8.0): a registered deck's hub screen.
+     Top bar (back / title / copy), the leader's full-body art large
+     in the centre with the name and the shield / MP / life status
+     panel over it, the three equipped skills as tappable rows
+     (they open the skill change screen) and the deck's card grid
+     as one tappable block (it opens the card editor). ---------- */
+  #deckHomeScreen{flex:1; min-height:0; display:flex; flex-direction:column; padding:2px 10px 10px;}
+  .dh-topbar{flex:none; display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .dh-topbar .btn{flex:none; min-height:40px; padding:8px 13px; border-radius:99px;
+    font-size:13px; white-space:nowrap;
+    background:linear-gradient(180deg,#3a2d1b,#241a10); color:#f0d79a; border:1.5px solid #8a6d35;}
+  .dh-topbar .btn:active{transform:translateY(1px);}
+  .dh-title{flex:1; min-width:0; margin:0; text-align:center;
+    font-family:var(--serif); font-size:17px; font-weight:900; color:#f7e7bd;
+    letter-spacing:.06em; white-space:nowrap;}
+  .dh-copy.armed{background:linear-gradient(180deg,#8a3226,#5e1f16);
+    color:#ffe9e5; border-color:#ff9d94; font-weight:800;}
+  .dh-scroll{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch; padding:2px 2px 12px;}
+  .dh-note{margin:2px 0 10px; padding:10px 12px; border-radius:12px; text-align:center;
+    background:linear-gradient(160deg,#2e4a26,#1a2e16 70%); border:1.5px solid #7ed957;
+    color:#e6f7d8; font-size:13.5px; font-weight:800; overflow-wrap:break-word;}
+  .dh-deck-head{display:flex; align-items:center; gap:8px; margin:0 2px 7px; min-width:0;}
+  .dh-deckname{margin:0; flex:1; min-width:0; font-family:var(--serif); font-size:18px;
+    font-weight:900; color:#f7e7bd; line-height:1.35; overflow-wrap:break-word;}
+  .dh-tags{flex:none; display:flex; gap:4px;}
+  .dh-hero{position:relative; border:2px solid #8a6d35; border-radius:16px;
+    overflow:hidden; height:min(47dvh,400px); min-height:252px;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 0%, rgba(185,138,46,.18), transparent 62%),
+      linear-gradient(180deg,#2b2114,#14100a 60%,#1a140d);
+    box-shadow:0 12px 26px rgba(0,0,0,.5), inset 0 0 0 1px rgba(240,215,154,.14);}
+  .dh-hero .preset-gear.dh-gear{right:auto; left:-46px; top:auto; bottom:-58px;
+    width:190px; height:190px; transform:none; color:rgba(240,215,154,.10);}
+  .leader-art.dh-art{position:absolute; top:0; bottom:0; left:50%; z-index:1;
+    transform:translateX(-50%); height:100%; width:auto; aspect-ratio:3/4;
+    border:none; border-radius:0; box-shadow:none; background-color:transparent;}
+  .dh-hero-name{position:absolute; top:12px; right:12px; z-index:2; text-align:right;
+    max-width:62%; pointer-events:none;}
+  .dh-hero-name h2{margin:0; font-family:var(--serif); font-size:22px; font-weight:900;
+    line-height:1.3; color:#fff8e6; letter-spacing:.04em;
+    text-shadow:0 2px 6px rgba(0,0,0,.85), 0 0 18px rgba(0,0,0,.55);
+    overflow-wrap:break-word;}
+  .dh-hero-name .title{margin-top:2px; font-size:12px; font-weight:700; color:#e8dcc0;
+    text-shadow:0 1px 4px rgba(0,0,0,.85);}
+  .preset-stats.dh-stats{position:absolute; right:8px; bottom:8px; z-index:2;}
+  .dh-sec{margin:13px 2px 6px; font-size:12px; font-weight:800; color:var(--sub);
+    letter-spacing:.05em;}
+  .dh-skills{display:grid; gap:6px;}
+  .dh-skill{display:flex; align-items:center; gap:6px; width:100%; min-width:0;
+    text-align:left; padding:10px 12px; border-radius:12px; cursor:pointer;
+    background:linear-gradient(160deg,#32261a,#1e1710 70%);
+    border:1.5px solid #4d3d24; color:var(--ink); font-family:inherit;
+    box-shadow:0 5px 13px rgba(0,0,0,.4);}
+  .dh-skill:active{transform:translateY(1px);}
+  .dh-skill .gear-tag{flex:none; font-size:9.5px; font-weight:800; color:#2a1c05;
+    background:linear-gradient(180deg,#f0d79a,#c9a24a); border-radius:99px;
+    padding:2px 7px; line-height:1.5;}
+  .dh-skill .type-mark{width:16px; height:16px; font-size:9.5px; margin-right:0; flex:none;}
+  .dh-skill b{flex:1; min-width:0; font-size:13.5px; font-weight:800; color:#f7e7bd;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .dh-skill .dh-cost{flex:none; font-size:11px; font-weight:800; color:#bfe6a8;
+    white-space:nowrap;}
+  .dh-skill .dh-cost.passive{color:#f0d79a;}
+  .dh-chev{flex:none; font-size:17px; font-weight:900; color:var(--sub); line-height:1;}
+  .dh-deck{display:block; width:100%; min-width:0; text-align:left; cursor:pointer;
+    padding:10px 12px 13px; border-radius:12px;
+    background:linear-gradient(160deg,#32261a,#1e1710 70%);
+    border:1.5px solid #4d3d24; color:var(--ink); font-family:inherit;
+    box-shadow:0 5px 13px rgba(0,0,0,.4);}
+  .dh-deck:active{transform:translateY(1px);}
+  .dh-deck-top{display:flex; align-items:center; gap:8px;}
+  .dh-deck-top b{font-size:14px; font-weight:900; color:#f7e7bd;}
+  .dh-deck-edit-label{margin-left:auto; font-size:12.5px; font-weight:800; color:#f0d79a;
+    white-space:nowrap;}
+  .dh-grid{display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:8px 4px; margin-top:10px; justify-items:center;}
+  .dh-cell{position:relative; display:block; width:44px;}
+  .dh-cell .card-thumb{display:block;}
+  .dh-cnt{position:absolute; right:-5px; bottom:-5px; z-index:4;
+    min-width:19px; height:19px; padding:0 4px; border-radius:99px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#d9a441,#a9761f); color:#2a1c05;
+    border:1.5px solid #f0d79a; font-size:11px; font-weight:900; line-height:1;
+    box-shadow:0 3px 7px rgba(0,0,0,.5);}
+
   /* ---------- 透視 (reveal): enemy hand strip + revealed set card ---------- */
   .foe-hand-reveal{
     flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px;
@@ -6054,7 +6140,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.7.9</span>
+      <span class="game-version" id="gameVersion">v1.8.0</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6191,6 +6277,10 @@
 
   <!-- deck register (step 4, v1.7.8): confirm and save the deck -->
   <section id="deckRegisterScreen" class="hidden"></section>
+
+  <!-- deck home (v1.8.0): a registered deck's hub screen -- full-body
+       leader art, status panel, tappable skills and deck grid -->
+  <section id="deckHomeScreen" class="hidden" aria-label="デッキ編集"></section>
 
   <!-- battle -->
   <section id="battleScreen" class="hidden">
@@ -16100,7 +16190,7 @@ document.addEventListener("click", function(ev){
     }
     else if(presetReturn === "deck-hub") showDeck();
     else if(presetReturn === "menu") showMenu();
-    else if(presetReturn === "deck") openDeckEdit();
+    else if(presetReturn === "deck"){ deckEditMode = "flow"; openDeckEdit(); }
     else { $("selectScreen").classList.remove("hidden"); window.scrollTo(0,0); }
     return;
   }
@@ -16127,7 +16217,7 @@ document.addEventListener("click", function(ev){
     renderPresetSelect(true);
     return;
   }
-  if(act === "preset-edit"){ applyPreset(el.getAttribute("data-id"), false); return; }
+  if(act === "preset-edit"){ openDeckHome(el.getAttribute("data-id")); return; }
   if(act === "leader-skin" || act === "mimi-skin"){
     setLeaderSkin(el.getAttribute("data-leader") || "mimi",
       parseInt(el.getAttribute("data-skin"), 10));
@@ -16141,7 +16231,18 @@ document.addEventListener("click", function(ev){
     renderSkillSelect();
     return;
   }
-  if(act === "skill-confirm"){ openDeckEdit(); return; }
+  if(act === "skill-confirm"){
+    if(skillEditMode === "home"){
+      commitHomeSkills();
+      skillEditMode = "flow";
+      skillEditBackup = null;
+      openDeckHome(homeDeckId);
+      return;
+    }
+    deckEditMode = "flow";
+    openDeckEdit();
+    return;
+  }
   if(act === "deck-back"){
     $("deckEditScreen").classList.add("hidden");
     $("skillSelectScreen").classList.remove("hidden");
@@ -16157,8 +16258,25 @@ document.addEventListener("click", function(ev){
     openDeckRegister();
     return;
   }
-  if(act === "register-back"){ openDeckEdit(); return; }
+  if(act === "register-back"){ deckEditMode = "flow"; openDeckEdit(); return; }
   if(act === "register-save"){ saveRegisteredDeck(); return; }
+  /* deck home (v1.8.0): back to the registered-deck list, the
+     two-step copy, and the skill / card edit entries */
+  if(act === "deck-home-list"){ openPresetSelect("deck-hub"); return; }
+  if(act === "deck-home-copy"){
+    if(!deckCopyArmed){ deckCopyArmed = true; renderDeckHome(); return; }
+    copyHomeDeck();
+    return;
+  }
+  if(act === "deck-home-skill"){ openSkillChangeFromHome(); return; }
+  if(act === "deck-home-cards"){ openCardEditFromHome(); return; }
+  if(act === "deck-home-save"){
+    if(deckTotal() !== DECK_SIZE) return;
+    commitHomeCards();
+    openDeckHome(homeDeckId);
+    return;
+  }
+  if(act === "deck-home-discard"){ openDeckHome(homeDeckId); return; }
   if(act === "register-start"){
     if(deckTotal() !== 20) return;
     savedDeckIds = deckIdList();
@@ -16194,6 +16312,13 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(act === "skill-back"){
+    if(skillEditMode === "home"){
+      if(skillEditBackup) pendingPicks = skillEditBackup.slice();
+      skillEditMode = "flow";
+      skillEditBackup = null;
+      openDeckHome(homeDeckId);
+      return;
+    }
     $("skillSelectScreen").classList.add("hidden");
     $("selectScreen").classList.remove("hidden");
     return;
@@ -16392,7 +16517,7 @@ document.addEventListener("click", function(ev){
    menu synchronously), so the menu never blocks reconnection. */
 var ALL_SCREENS = ["menuScreen","selectScreen","onlineScreen","presetScreen",
   "deckScreen","guideScreen","matchupScreen","skillSelectScreen","deckEditScreen",
-  "deckRegisterScreen",
+  "deckRegisterScreen","deckHomeScreen",
   "dexScreen","charaDexScreen","charaDetailScreen","battleScreen"];
 function hideAllScreens(){
   ALL_SCREENS.forEach(function(id){ $(id).classList.add("hidden"); });
@@ -16434,6 +16559,7 @@ function syncTabbar(){
   if(!$("deckScreen").classList.contains("hidden")
       || !$("deckEditScreen").classList.contains("hidden")
       || !$("deckRegisterScreen").classList.contains("hidden")
+      || !$("deckHomeScreen").classList.contains("hidden")
       || !$("presetScreen").classList.contains("hidden")) active = "deck";
   else if(!$("guideScreen").classList.contains("hidden")
       || !$("dexScreen").classList.contains("hidden")
@@ -16523,7 +16649,7 @@ function navigateTab(dest){
   else if(dest === "deck") showDeck();
   else if(dest === "guide") showGuide();
   else if(dest === "deck-edit"){
-    if(pendingLeaderId){ deckEditIntent = false; openDeckEdit(); }
+    if(pendingLeaderId){ deckEditIntent = false; deckEditMode = "flow"; openDeckEdit(); }
     else { deckEditIntent = true; updateCpuModeUI(); showSelect(); }
   }
   else if(dest === "preset") openPresetSelect("deck-hub");
@@ -16628,9 +16754,18 @@ function renderLeaderSelect(){
 /* ---------- skill select: 9 skills, pick 1 per gear ---------- */
 var pendingLeaderId = null;
 var pendingPicks = [0,0,0];
+/* The skill select and card editor screens are shared between the
+   creation flow (mode "flow": leader -> skills -> cards -> register)
+   and the deck home screen (mode "home": change one registered
+   deck's skills / cards, then return to that deck's home). */
+var skillEditMode = "flow";
+var deckEditMode = "flow";
+var skillEditBackup = null; /* picks snapshot while editing from home */
 function openSkillSelect(leaderId){
   var leader = LEADERS.filter(function(l){ return l.id === leaderId; })[0];
   if(!leader) return;
+  skillEditMode = "flow";
+  skillEditBackup = null;
   activePreset = null; /* free build from the leader list */
   pendingLeaderId = leaderId;
   pendingPicks = leader.def.slice();
@@ -16665,8 +16800,10 @@ function renderSkillSelect(){
   }).join("");
   $("skillSelectScreen").innerHTML =
     '<div class="ss-scroll">'
-    + flowStepsHTML(2)
-    + '<p class="select-lead">スキルを選んでください</p>'
+    + (skillEditMode === "home" ? "" : flowStepsHTML(2))
+    + '<p class="select-lead">'
+    + (skillEditMode === "home" ? "スキルを変更してください" : "スキルを選んでください")
+    + '</p>'
     + '<div class="ss-head">'
     +   leaderArtHTML(leader, "ss-portrait", true)
     +   '<div><h2>'+esc(leader.name)+'</h2><div class="title">'+esc(leader.title)+'</div></div>'
@@ -16678,8 +16815,10 @@ function renderSkillSelect(){
     + '</div>'
     + groups+'</div>'
     + '<div class="ss-actions">'
-    +   '<button class="btn" data-act="skill-back">能力者選択へ戻る</button>'
-    +   '<button class="btn primary" data-act="skill-confirm">デッキ編集へ</button>'
+    +   '<button class="btn" data-act="skill-back">'
+    +   (skillEditMode === "home" ? "デッキ編集へ戻る" : "能力者選択へ戻る") + '</button>'
+    +   '<button class="btn primary" data-act="skill-confirm">'
+    +   (skillEditMode === "home" ? "変更を保存する" : "デッキ編集へ") + '</button>'
     + '</div>';
 }
 /* ---------- deck editor: 20 cards from the full 1040-card pool ----------
@@ -16786,8 +16925,10 @@ function renderDeckEdit(){
     .map(function(p){ return deckChipHTML("pack", p[0], p[1], f.pack === p[0]); }).join("");
   $("deckEditScreen").innerHTML =
     '<div class="screen-scroll">'
-    + flowStepsHTML(3)
-    + '<p class="select-lead">デッキを編集してください</p>'
+    + (deckEditMode === "home" ? "" : flowStepsHTML(3))
+    + '<p class="select-lead">'
+    + (deckEditMode === "home" ? "カードを編集してください" : "デッキを編集してください")
+    + '</p>'
     + '<div class="de-head">'
     +   leaderArtHTML(leader, "de-portrait")
     +   '<div><h2>'+esc(leader.name)+'</h2>'
@@ -16821,10 +16962,13 @@ function renderDeckEdit(){
     + '<div class="de-list" id="deList"></div>'
     + '</div>'
     + '<div class="de-actions">'
-    +   '<button class="btn" data-act="deck-back" aria-label="スキル選択へ戻る">スキルへ</button>'
+    +   (deckEditMode === "home"
+        ? '<button class="btn" data-act="deck-home-discard" aria-label="変更を破棄してデッキ編集画面へ戻る">破棄して戻る</button>'
+        : '<button class="btn" data-act="deck-back" aria-label="スキル選択へ戻る">スキルへ</button>')
     +   '<button class="btn" data-act="deck-random" aria-label="おまかせ構成にする">おまかせ</button>'
     +   '<button class="btn" data-act="deck-clear">全て外す</button>'
-    +   '<button class="btn primary" id="deStartBtn" data-act="deck-start"></button>'
+    +   '<button class="btn primary" id="deStartBtn" data-act="'
+    +   (deckEditMode === "home" ? "deck-home-save" : "deck-start") + '"></button>'
     + '</div>';
   if(f.el !== "all" || f.type !== "all" || f.rarity !== "all" || f.pack !== "all"){
     $("deMoreFilters").setAttribute("open", "");
@@ -16867,7 +17011,9 @@ function updateDeckChrome(){
       ? '<div class="de-preset-label'+(activePreset.edited ? " edited" : "")+'">'
         + '<span>登録デッキ「'+esc(activePreset.name)+'」</span>'
         + (activePreset.edited ? '<span class="edited-tag">編集済み</span>' : "")
-        + '<button class="btn" data-act="preset-open">登録デッキ一覧へ</button></div>'
+        + (deckEditMode === "home" ? ""
+          : '<button class="btn" data-act="preset-open">登録デッキ一覧へ</button>')
+        + '</div>'
       : "";
   }
   var total = deckTotal(), left = DECK_SIZE - total;
@@ -16914,9 +17060,9 @@ function updateDeckChrome(){
   var startBtn = $("deStartBtn");
   if(startBtn){
     startBtn.disabled = total !== DECK_SIZE;
-    startBtn.textContent = total === DECK_SIZE
-      ? "デッキ登録へ"
-      : "あと"+left+"枚で登録へ";
+    startBtn.textContent = deckEditMode === "home"
+      ? (total === DECK_SIZE ? "保存して戻る" : "あと"+left+"枚で保存可能")
+      : (total === DECK_SIZE ? "デッキ登録へ" : "あと"+left+"枚で登録へ");
   }
 }
 function deckRowHTML(card){
@@ -17297,6 +17443,7 @@ function applyPreset(id, start){
     if(ONLINE) onlineSubmitConfig(pendingLeaderId, pendingPicks, savedDeckIds, preset.name);
     else newGame(pendingLeaderId, pendingPicks, savedDeckIds, preset.name);
   } else {
+    deckEditMode = "flow";
     openDeckEdit();
   }
 }
@@ -17450,9 +17597,232 @@ function saveRegisteredDeck(){
     activePreset = { id:nd.id, name:nd.name, edited:false, user:true };
   }
   saveUserDecks();
-  registerDone = true;
-  renderDeckRegister();
+  /* v1.8.0: registration lands on the new deck's home screen.
+     While an online room waits for this deck as its config, the
+     register screen keeps its done state instead, so the config
+     can still be submitted from there. */
+  if(ONLINE && !ONLINE.started && (ONLINE.connected || ONLINE.sessionId)){
+    registerDone = true;
+    renderDeckRegister();
+    window.scrollTo(0,0);
+  } else {
+    deckHomeNote = "デッキ「"+name+"」を登録しました";
+    openDeckHome(activePreset.id);
+  }
+}
+
+/* ---------- deck home (v1.8.0) ----------
+   A registered deck's hub screen, modelled on the reference:
+   top bar (back / デッキ編集 / コピー), the leader's full-body
+   art with name and the shield / MP / life status panel, the
+   deck's card grid below. It is reached from exactly two places:
+   finishing deck registration, and the デッキ編集 button on the
+   registered-deck screen. Tapping a skill opens the skill select
+   screen in "home" mode (save returns here, back discards);
+   tapping the deck opens the card editor in "home" mode (save
+   writes the cards back, 破棄して戻る discards). Saved changes
+   go straight into the deck's stored contents: user decks via
+   saveUserDecks, built-in presets via the preset-edit store
+   below, which is applied over PRESET_DECKS at load. */
+var homeDeckId = null;
+var deckHomeNote = "";
+var deckCopyArmed = false;
+var PRESET_EDIT_KEY = "ether-link-preset-edits-v1";
+function validPresetEdit(preset, o){
+  if(!preset || !o || typeof o !== "object") return false;
+  var leader = LEADERS.filter(function(l){ return l.id === preset.leader; })[0];
+  if(!leader) return false;
+  if(!Array.isArray(o.picks) || o.picks.length !== 3) return false;
+  for(var gi = 0; gi < 3; gi++){
+    if(!Number.isInteger(o.picks[gi]) || o.picks[gi] < 0
+        || o.picks[gi] >= leader.gears[gi].length) return false;
+  }
+  if(!Array.isArray(o.cards) || o.cards.length !== DECK_SIZE) return false;
+  for(var ci = 0; ci < o.cards.length; ci++){
+    if(!CARD_BY_ID[o.cards[ci]]) return false;
+  }
+  return true;
+}
+function loadPresetEdits(){
+  try{
+    var raw = window.localStorage.getItem(PRESET_EDIT_KEY);
+    if(!raw) return {};
+    var obj = JSON.parse(raw), out = {};
+    if(!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+    Object.keys(obj).forEach(function(id){
+      var preset = PRESET_DECKS.filter(function(p){ return p.id === id; })[0];
+      if(preset && validPresetEdit(preset, obj[id])){
+        out[id] = { picks:obj[id].picks.slice(), cards:obj[id].cards.slice() };
+      }
+    });
+    return out;
+  }catch(e){ return {}; }
+}
+function applyPresetEdits(){
+  var edits = loadPresetEdits();
+  PRESET_DECKS.forEach(function(p){
+    var o = edits[p.id];
+    if(o){ p.picks = o.picks.slice(); p.cards = o.cards.slice(); }
+  });
+}
+applyPresetEdits();
+function persistDeck(deck){
+  if(!deck) return;
+  if(deck.user){ saveUserDecks(); return; }
+  var edits = loadPresetEdits();
+  edits[deck.id] = { picks:deck.picks.slice(), cards:deck.cards.slice() };
+  try{ window.localStorage.setItem(PRESET_EDIT_KEY, JSON.stringify(edits)); }
+  catch(e){ /* storage unavailable: the edit lasts this session */ }
+}
+function loadDeckIntoPending(deck){
+  pendingLeaderId = deck.leader;
+  pendingPicks = deck.picks.slice();
+  deckCounts = {};
+  deck.cards.forEach(function(cid){
+    if(CARD_BY_ID[cid]) deckCounts[cid] = (deckCounts[cid] || 0) + 1;
+  });
+  deckInitialized = true;
+  activePreset = { id:deck.id, name:deck.name, edited:false, user:!!deck.user };
+}
+function openDeckHome(id){
+  var d = presetById(id);
+  if(!d){ openPresetSelect("deck-hub"); return; }
+  homeDeckId = d.id;
+  loadDeckIntoPending(d);
+  deckCopyArmed = false;
+  hideAllScreens();
+  $("deckHomeScreen").classList.remove("hidden");
+  renderDeckHome();
   window.scrollTo(0,0);
+  syncTabbar();
+}
+function deckHomeGridHTML(deck){
+  var counts = {};
+  deck.cards.forEach(function(cid){ counts[cid] = (counts[cid] || 0) + 1; });
+  var cards = Object.keys(counts).map(function(cid){ return CARD_BY_ID[cid]; })
+    .filter(Boolean)
+    .sort(function(a, b){ return a.cost - b.cost || (a.name < b.name ? -1 : 1); });
+  return cards.map(function(c){
+    return '<span class="dh-cell">' + cardThumbHTML(c)
+      + (counts[c.id] > 1 ? '<span class="dh-cnt">×'+counts[c.id]+'</span>' : '')
+      + '</span>';
+  }).join("");
+}
+function renderDeckHome(){
+  var d = presetById(homeDeckId);
+  if(!d) return;
+  var leader = LEADERS.filter(function(l){ return l.id === d.leader; })[0];
+  if(!leader) return;
+  var selDeck = selectedDeck();
+  var tags = (d.user ? '<span class="muse-tag">自作</span>' : '')
+    + (d.muse ? '<span class="muse-tag">Muse作成</span>' : '')
+    + (selDeck && selDeck.id === d.id ? '<span class="selected-tag">選択中</span>' : '');
+  var skills = leader.gears.map(function(gear, gi){
+    var sk = gear[d.picks[gi]];
+    return '<button class="dh-skill" data-act="deck-home-skill"'
+      + ' aria-label="ギア'+(gi+1)+'のスキル「'+esc(sk.name)+'」を変更する">'
+      + '<span class="gear-tag">ギア'+(gi+1)+'</span>'
+      + sk.req.map(typeMark).join("")
+      + '<b>'+esc(sk.name)+'</b>'
+      + '<span class="dh-cost'+(sk.passive ? " passive" : "")+'">'
+      + (sk.passive ? "自動発動" : "MP "+sk.cost) + '</span>'
+      + '<span class="dh-chev" aria-hidden="true">›</span></button>';
+  }).join("");
+  $("deckHomeScreen").innerHTML =
+    '<div class="dh-topbar">'
+    + '<button class="btn" data-act="deck-home-list" aria-label="登録デッキ一覧へ戻る">‹ 登録デッキ</button>'
+    + '<h2 class="dh-title">デッキ編集</h2>'
+    + '<button class="btn dh-copy'+(deckCopyArmed ? " armed" : "")+'" data-act="deck-home-copy"'
+    + ' aria-label="このデッキをコピーして新しい登録デッキとして保存する">'
+    + (deckCopyArmed ? "コピーする？" : "コピー") + '</button>'
+    + '</div>'
+    + '<div class="dh-scroll">'
+    + (deckHomeNote ? '<div class="dh-note">'+esc(deckHomeNote)+'</div>' : '')
+    + '<div class="dh-deck-head"><h3 class="dh-deckname">'+esc(d.name)+'</h3>'
+    + (tags ? '<div class="dh-tags">'+tags+'</div>' : '') + '</div>'
+    + '<div class="dh-hero">'
+    +   '<span class="preset-gear dh-gear" aria-hidden="true">'+presetGearSVG()+'</span>'
+    +   leaderArtHTML(leader, "dh-art", true)
+    +   '<div class="dh-hero-name"><h2>'+esc(leader.name)+'</h2>'
+    +     '<div class="title">'+esc(leader.title)+'</div></div>'
+    +   '<div class="preset-stats dh-stats" role="img" aria-label="防御力'+leader.defense
+    +     '、初期MP'+leader.initialMp+'（毎ターン+'+leader.mpGain+'）、ライフ'+leader.life+'">'
+    +     '<span class="pstat-shield">'+PRESET_SHIELD_SVG+'<b>'+leader.defense+'</b><small>防御</small></span>'
+    +     '<span class="pstat-orbs">'
+    +       '<span class="pstat-orb orb-mp"><small>MP</small><b>'+leader.initialMp+'/'+leader.mpGain+'</b></span>'
+    +       '<span class="pstat-orb orb-life"><small>ライフ</small><b>'+leader.life+'</b></span>'
+    +     '</span>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="dh-sec">スキル</div>'
+    + '<div class="dh-skills">'+skills+'</div>'
+    + '<div class="dh-sec">デッキ</div>'
+    + '<button class="dh-deck" data-act="deck-home-cards" aria-label="デッキのカードを編集する">'
+    +   '<span class="dh-deck-top"><b>'+d.cards.length+'枚</b>'
+    +   '<span class="dh-deck-edit-label">カードを編集 ›</span></span>'
+    +   '<span class="dh-grid">'+deckHomeGridHTML(d)+'</span>'
+    + '</button>'
+    + '</div>';
+  deckHomeNote = "";
+  var grid = $("deckHomeScreen").querySelector(".dh-grid");
+  if(grid) observeLazyThumbs(grid);
+}
+/* Skill change from the deck home: the shared skill select screen
+   in "home" mode. Back restores the snapshot; save writes the
+   picks into the deck and persists them. */
+function openSkillChangeFromHome(){
+  var d = presetById(homeDeckId);
+  if(!d) return;
+  skillEditMode = "home";
+  skillEditBackup = d.picks.slice();
+  pendingLeaderId = d.leader;
+  pendingPicks = d.picks.slice();
+  hideAllScreens();
+  $("skillSelectScreen").classList.remove("hidden");
+  renderSkillSelect();
+  window.scrollTo(0,0);
+  syncTabbar();
+}
+function commitHomeSkills(){
+  var d = presetById(homeDeckId);
+  if(!d) return;
+  d.picks = pendingPicks.slice();
+  persistDeck(d);
+}
+/* Card edit from the deck home: the shared card editor in "home"
+   mode. Save writes the 20 cards back into the deck and persists
+   them; discarding just reloads the home screen from the deck. */
+function openCardEditFromHome(){
+  var d = presetById(homeDeckId);
+  if(!d) return;
+  loadDeckIntoPending(d);
+  deckEditMode = "home";
+  openDeckEdit();
+}
+function commitHomeCards(){
+  var d = presetById(homeDeckId);
+  if(!d || deckTotal() !== DECK_SIZE) return;
+  d.cards = deckIdList();
+  persistDeck(d);
+}
+/* Copy (top bar): duplicates the deck as a new registered user
+   deck and opens the copy's home. The button arms on the first
+   tap and only copies on the second, so a stray tap cannot
+   create a deck. */
+function copyHomeDeck(){
+  var d = presetById(homeDeckId);
+  if(!d) return;
+  var name = d.name + "のコピー";
+  if(name.length > 30) name = name.slice(0, 30);
+  var nd = { id:"user-" + Date.now().toString(36) + "-"
+      + Math.floor(Math.random() * 1679616).toString(36),
+    name:name, leader:d.leader, picks:d.picks.slice(), cards:d.cards.slice(),
+    archetype:"カスタム", user:true,
+    concept:"", source:"「"+d.name+"」のコピー" };
+  userDecks.unshift(nd);
+  saveUserDecks();
+  deckHomeNote = "デッキ「"+name+"」を作成しました";
+  openDeckHome(nd.id);
 }
 
 /* ---------- matchup table (相性表) ----------
@@ -18304,7 +18674,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.7.9"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.8.0"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
