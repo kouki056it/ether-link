@@ -4173,22 +4173,6 @@
     .cpu-gears{bottom:4px;}
     .skill-gear{min-height:44px; padding-bottom:4px;}
   }
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
   .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
@@ -4214,9 +4198,7 @@
   .result-portrait{width:76px; height:76px; border-radius:50%;}
   .result-portrait.is-winner{
     border-color:#ffd23e;
-    box-shadow:0 0 0 3px rgba(255,210,62,.45), 0 8px 20px rgba(0,0,0,.5);
   }
-  .result-portrait.is-loser{filter:grayscale(.55) brightness(.72);}
   .result-vs-mark{
     font-family:var(--serif); font-weight:900; font-size:15px; color:#f0d79a;
     letter-spacing:.08em;
@@ -4246,26 +4228,22 @@
     .ss-portrait{width:52px; height:52px;}
   }
 
-  /* ---------- leader portraits: still image, event acting only ----------
-     The portrait is a still image (v1.4.6): no idle sway, breathing
-     or hair motion. The same illustration is stacked in five
-     feather-masked layers (markup from leaderArtHTML) purely so
-     battle events can act them out for a moment (fx-* classes from
-     flushFx: skill = thrust forward, hurt = stagger, heal = float
-     up, turn = nod); between events every layer rests at the same
-     base scale(1.05), so they align exactly into one still picture
-     and the feathered masks hide the seams while an event moves
-     them a percent or two apart. Layer roles:
-       .ll-bg    backdrop, stays put behind the acting layers
+  /* ---------- leader portraits: still image only ----------
+     The portrait is a still image: no idle sway, breathing or
+     hair motion, and (v1.6.4) no battle acting either. The same
+     illustration is stacked in five feather-masked layers
+     (markup from leaderArtHTML) purely as static composition:
+     every layer rests at the same base scale(1.05), so they
+     align exactly into one still picture and the feathered
+     masks hide the seams. Layer roles:
+       .ll-bg    backdrop layer
        .ll-body  shoulders/torso (mask fades in below the neck)
        .ll-hair  side hair / costume edges (left+right strips)
-       .ll-head  head (mask fades out at the neck), pivoting on the
-                 neck point (--neckx/--necky, set per leader from
-                 the face focal point)
+       .ll-head  head (mask fades out at the neck)
        .ll-front lower costume front
      Every layer shares the same background window
-     (--bgsx/--bgsy/--bgp). --dir (set by leaderArtHTML) mirrors
-     the event acting per leader. Transform/opacity only. */
+     (--bgsx/--bgsy/--bgp). No filter, tint or glow is applied
+     to any layer. Transform/opacity only. */
   .leader-art{--aura:#f0d79a; --dir:1;
     overflow:hidden; isolation:isolate;
     background-size:var(--bgsx,400%) var(--bgsy,400%);
@@ -4278,7 +4256,7 @@
     background-position:var(--bgp,50% 50%);
     transform:scale(1.05);
   }
-  .ll-bg{z-index:1; filter:brightness(.97) saturate(.98);}
+  .ll-bg{z-index:1;}
   .ll-body{z-index:2; transform-origin:50% 102%;
     -webkit-mask-image:linear-gradient(to bottom, transparent var(--bm1,34%), #000 var(--bm2,54%));
             mask-image:linear-gradient(to bottom, transparent var(--bm1,34%), #000 var(--bm2,54%));}
@@ -4376,149 +4354,16 @@
       linear-gradient(to right, transparent 20%, #000 32% 68%, transparent 80%),
       linear-gradient(to bottom, #000 0 var(--hm1,31%), transparent var(--hm2,48%));
             mask-composite:intersect;}
-  .leader-portrait .ll{will-change:transform;}
+  /* No presentation effects on leader illustrations (v1.6.4):
+     the rim light, the result-screen winner pop and the loser
+     dimming are gone -- every leader portrait is shown exactly
+     as its artwork, still and untinted, on every screen. */
 
-  /* faint inner rim light in the leader's colour (static frame
-     accent; it does not pulse) */
-  .leader-anim::before{
-    content:""; position:absolute; inset:0; z-index:6;
-    pointer-events:none; border-radius:inherit;
-    box-shadow:inset 0 0 18px color-mix(in srgb, var(--aura) 34%, transparent);
-    opacity:.55;
-  }
-  /* result screen: winner pops in once and keeps a strong rim
-     light; loser stays still and dimmed */
-  .result-portrait.is-winner{
-    animation:leader-win-pop .55s ease-out;
-  }
-  @keyframes leader-win-pop{
-    0%{transform:scale(.72);}
-    60%{transform:scale(1.14);}
-    100%{transform:scale(1);}
-  }
-  .result-portrait.is-winner::before{opacity:.9;}
-  .result-portrait.is-loser{animation:none;}
-  .result-portrait.is-loser::before{animation:none; opacity:.15;}
-  .result-portrait.is-loser .ll{animation:none;}
-
-  /* battle events: the frame steps/staggers a little and the
-     body layers act it out (thrust / whip / float / nod) */
-  .leader-art.fx-skill{animation:leader-fx-skill .75s ease-out; z-index:3;}
-  @keyframes leader-fx-skill{
-    0%{transform:translate(50%,-50%) scale(1);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(255,255,255,0);}
-    30%{transform:translate(50%,-56%) scale(1.14) rotate(-1.2deg);
-      box-shadow:0 0 26px 8px color-mix(in srgb, var(--aura) 75%, transparent),
-        inset 0 0 0 999px rgba(255,255,255,.28);}
-    100%{transform:translate(50%,-50%) scale(1);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(255,255,255,0);}
-  }
-  .leader-art.fx-hurt{animation:leader-fx-hurt .55s ease-out;}
-  @keyframes leader-fx-hurt{
-    0%,100%{transform:translate(50%,-50%) scale(1) rotate(0deg);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(255,45,32,0);}
-    18%{transform:translate(calc(50% - 6px),-49%) scale(.96) rotate(-2.4deg);
-      box-shadow:0 0 18px 5px rgba(255,60,45,.65),
-        inset 0 0 0 999px rgba(255,45,32,.38);}
-    42%{transform:translate(calc(50% + 5px),-50%) scale(.97) rotate(1.8deg);}
-    65%{transform:translate(calc(50% - 3px),-50%) rotate(-1deg);}
-    82%{transform:translate(calc(50% + 2px),-50%) rotate(.5deg);}
-  }
-  .leader-art.fx-heal{animation:leader-fx-heal .8s ease-out;}
-  @keyframes leader-fx-heal{
-    0%,100%{transform:translate(50%,-50%) scale(1);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(90,255,160,0);}
-    38%{transform:translate(50%,-59%) scale(1.07);
-      box-shadow:0 0 22px 7px rgba(90,230,150,.6),
-        inset 0 0 0 999px rgba(90,255,160,.26);}
-  }
-  .leader-art.fx-turn{animation:leader-fx-turn .9s ease-out;}
-  @keyframes leader-fx-turn{
-    0%,100%{transform:translate(50%,-50%) scale(1);
-      box-shadow:0 0 0 0 transparent;}
-    40%{transform:translate(50%,-54%) scale(1.06);
-      box-shadow:0 0 18px 5px color-mix(in srgb, var(--aura) 60%, transparent);}
-  }
-  /* layer acting during events (the only leader motion) */
-  .leader-art.fx-skill .ll-body{animation:ll-act-thrust .75s ease-out;}
-  .leader-art.fx-skill .ll-head{animation:ll-act-thrust-head .75s ease-out;}
-  .leader-art.fx-skill .ll-hair,
-  .leader-art.fx-skill .ll-front{animation:ll-act-swing .75s ease-out;}
-  @keyframes ll-act-thrust{
-    0%{transform:scale(1.05);}
-    32%{transform:scale(1.1) translateY(-3.2%)
-      rotate(calc(var(--dir) * -2.2deg));}
-    58%{transform:scale(1.07) translateY(-1.2%)
-      rotate(calc(var(--dir) * 1deg));}
-    100%{transform:scale(1.05);}
-  }
-  @keyframes ll-act-thrust-head{
-    0%{transform:scale(1.05);}
-    32%{transform:scale(1.09)
-      translate(calc(var(--dir) * 1.6%), -3.4%)
-      rotate(calc(var(--dir) * 3.4deg));}
-    58%{transform:scale(1.06) translateY(-1.4%)
-      rotate(calc(var(--dir) * -1.2deg));}
-    100%{transform:scale(1.05);}
-  }
-  @keyframes ll-act-swing{
-    0%{transform:scale(1.05);}
-    40%{transform:scale(1.05)
-      translateX(calc(var(--dir) * -3.4%))
-      skewX(calc(var(--dir) * -3deg));}
-    72%{transform:scale(1.05)
-      translateX(calc(var(--dir) * 1.8%))
-      skewX(calc(var(--dir) * 1.6deg));}
-    100%{transform:scale(1.05);}
-  }
-  .leader-art.fx-hurt .ll-body{animation:ll-act-stagger .55s ease-out;}
-  .leader-art.fx-hurt .ll-head{animation:ll-act-whip .55s ease-out;}
-  .leader-art.fx-hurt .ll-hair,
-  .leader-art.fx-hurt .ll-front{animation:ll-act-swing .55s ease-out;}
-  @keyframes ll-act-stagger{
-    0%,100%{transform:scale(1.05);}
-    20%{transform:scale(1.05) translate(-3.4%, 1.2%) rotate(-3.2deg);}
-    45%{transform:scale(1.05) translate(2.4%, .4%) rotate(2.2deg);}
-    70%{transform:scale(1.05) translate(-1.4%, 0) rotate(-1.1deg);}
-  }
-  @keyframes ll-act-whip{
-    0%,100%{transform:scale(1.05);}
-    16%{transform:scale(1.05) translate(-2.2%, 1.6%) rotate(-4.6deg);}
-    42%{transform:scale(1.05) translate(1.8%, .2%) rotate(3.4deg);}
-    68%{transform:scale(1.05) translate(-.8%, 0) rotate(-1.6deg);}
-  }
-  .leader-art.fx-heal .ll-body{animation:ll-act-float .8s ease-out;}
-  .leader-art.fx-heal .ll-head{animation:ll-act-float-head .8s ease-out;}
-  .leader-art.fx-heal .ll-hair,
-  .leader-art.fx-heal .ll-front{animation:ll-act-float-soft .8s ease-out;}
-  @keyframes ll-act-float{
-    0%,100%{transform:scale(1.05);}
-    40%{transform:scale(1.06) translateY(-3.6%);}
-  }
-  @keyframes ll-act-float-head{
-    0%,100%{transform:scale(1.05);}
-    40%{transform:scale(1.06) translateY(-4.6%)
-      rotate(calc(var(--dir) * -2deg));}
-  }
-  @keyframes ll-act-float-soft{
-    0%,100%{transform:scale(1.05);}
-    48%{transform:scale(1.05) translateY(-2.4%)
-      skewX(calc(var(--dir) * 1.4deg));}
-  }
-  .leader-art.fx-turn .ll-head{animation:ll-act-nod .9s ease-out;}
-  .leader-art.fx-turn .ll-body{animation:ll-act-float-soft .9s ease-out;}
-  @keyframes ll-act-nod{
-    0%,100%{transform:scale(1.05);}
-    30%{transform:scale(1.06) translateY(1.8%) rotate(1.6deg);}
-    58%{transform:scale(1.07) translateY(-2.2%)
-      rotate(calc(var(--dir) * -1.8deg));}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .result-portrait.is-winner,
-    .leader-art.fx-skill,.leader-art.fx-hurt,
-    .leader-art.fx-heal,.leader-art.fx-turn,
-    .leader-art[class*="fx-"] .ll{animation:none !important;}
-  }
+  /* Battle events (v1.6.4): leader illustrations never move,
+     flash or change colour in battle -- the fx-* acting
+     classes and keyframes are gone, and flushFx drops
+     leader-* events. Card, number and log fx keep their
+     own animations elsewhere. */
 
   /* ================================================================
      Reference-photo battle layout (2026-12-17): the opponent's big
@@ -4619,41 +4464,6 @@
     border:2.5px solid rgba(240,215,154,.92);
     border-radius:46% 46% 14px 14px / 38% 38% 14px 14px;
     box-shadow:0 12px 26px rgba(0,0,0,.6), inset 0 0 0 2px rgba(20,14,8,.35);
-  }
-  .leader-art.leader-portrait.fx-skill{animation:leader-fx-skill-p .75s ease-out; z-index:3;}
-  @keyframes leader-fx-skill-p{
-    0%{transform:translateX(-50%) scale(1);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(255,255,255,0);}
-    30%{transform:translateX(-50%) translateY(-7px) scale(1.1) rotate(-1.2deg);
-      box-shadow:0 0 30px 9px color-mix(in srgb, var(--aura) 75%, transparent),
-        inset 0 0 0 999px rgba(255,255,255,.28);}
-    100%{transform:translateX(-50%) scale(1);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(255,255,255,0);}
-  }
-  .leader-art.leader-portrait.fx-hurt{animation:leader-fx-hurt-p .55s ease-out;}
-  @keyframes leader-fx-hurt-p{
-    0%,100%{transform:translateX(-50%) scale(1);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(255,45,32,0);}
-    18%{transform:translateX(calc(-50% - 7px)) translateY(2px) scale(.96) rotate(-2.4deg);
-      box-shadow:0 0 20px 6px rgba(255,60,45,.65),
-        inset 0 0 0 999px rgba(255,45,32,.38);}
-    42%{transform:translateX(calc(-50% + 6px)) scale(.97) rotate(1.8deg);}
-    65%{transform:translateX(calc(-50% - 3px)) rotate(-1deg);}
-    82%{transform:translateX(calc(-50% + 2px)) rotate(.5deg);}
-  }
-  .leader-art.leader-portrait.fx-heal{animation:leader-fx-heal-p .8s ease-out;}
-  @keyframes leader-fx-heal-p{
-    0%,100%{transform:translateX(-50%) scale(1);
-      box-shadow:0 0 0 0 transparent, inset 0 0 0 999px rgba(90,255,160,0);}
-    38%{transform:translateX(-50%) translateY(-9px) scale(1.06);
-      box-shadow:0 0 24px 8px rgba(90,230,150,.6),
-        inset 0 0 0 999px rgba(90,255,160,.26);}
-  }
-  .leader-art.leader-portrait.fx-turn{animation:leader-fx-turn-p .9s ease-out;}
-  @keyframes leader-fx-turn-p{
-    0%,100%{transform:translateX(-50%) scale(1); box-shadow:0 0 0 0 transparent;}
-    40%{transform:translateX(-50%) translateY(-5px) scale(1.05);
-      box-shadow:0 0 20px 6px color-mix(in srgb, var(--aura) 60%, transparent);}
   }
   /* name plate along the bottom centre of the portrait */
   .leader-panel .leader-info{
@@ -5666,7 +5476,6 @@
       linear-gradient(to bottom, transparent 0, #000 3%, #000 97%, transparent 100%);
             mask-composite:intersect;
   }
-  .leader-portrait.leader-anim::before{display:none;}
   /* player leader reaches further down, behind the hand row */
   .player-side .leader-art.leader-portrait{
     bottom:-60px; height:calc(100% + 60px);
@@ -5679,55 +5488,14 @@
     pointer-events:none;
   }
   .hand-wrap button{pointer-events:auto;}
-  /* targeting: silhouette glow, not a rectangular pulse frame */
-  .leader-panel.targetable{animation:none; box-shadow:none;}
-  .leader-panel.targetable .leader-portrait{
-    animation:leader-target-glow 1s ease-in-out infinite;
-  }
-  @keyframes leader-target-glow{
-    0%,100%{filter:brightness(1.08) drop-shadow(0 10px 12px rgba(8,2,24,.55))
-      drop-shadow(0 0 10px rgba(255,210,62,.85));}
-    50%{filter:brightness(1.18) drop-shadow(0 10px 12px rgba(8,2,24,.55))
-      drop-shadow(0 0 24px rgba(255,210,62,1));}
-  }
-  .leader-panel.drop-hover{box-shadow:none !important; filter:none;}
-  .leader-panel.drop-hover .leader-portrait{
-    filter:brightness(1.16) drop-shadow(0 0 18px rgba(255,210,62,1));
-  }
-  /* battle event flashes follow the silhouette too (the old
-     inset box-shadow fill would paint the whole square) */
-  @keyframes leader-fx-skill-p{
-    0%{transform:translateX(-50%) scale(1);
-      filter:drop-shadow(0 10px 12px rgba(8,2,24,.55));}
-    30%{transform:translateX(-50%) translateY(-7px) scale(1.1) rotate(-1.2deg);
-      filter:brightness(1.3) drop-shadow(0 0 22px
-        color-mix(in srgb, var(--aura) 80%, transparent));}
-    100%{transform:translateX(-50%) scale(1);
-      filter:drop-shadow(0 10px 12px rgba(8,2,24,.55));}
-  }
-  @keyframes leader-fx-hurt-p{
-    0%,100%{transform:translateX(-50%) scale(1);
-      filter:drop-shadow(0 10px 12px rgba(8,2,24,.55));}
-    18%{transform:translateX(calc(-50% - 7px)) translateY(2px) scale(.96) rotate(-2.4deg);
-      filter:brightness(1.25) sepia(.6) hue-rotate(-32deg) saturate(2.4)
-        drop-shadow(0 0 16px rgba(255,60,45,.8));}
-    42%{transform:translateX(calc(-50% + 6px)) scale(.97) rotate(1.8deg);}
-    65%{transform:translateX(calc(-50% - 3px)) rotate(-1deg);}
-    82%{transform:translateX(calc(-50% + 2px)) rotate(.5deg);}
-  }
-  @keyframes leader-fx-heal-p{
-    0%,100%{transform:translateX(-50%) scale(1);
-      filter:drop-shadow(0 10px 12px rgba(8,2,24,.55));}
-    38%{transform:translateX(-50%) translateY(-9px) scale(1.06);
-      filter:brightness(1.22) drop-shadow(0 0 20px rgba(90,230,150,.85));}
-  }
-  @keyframes leader-fx-turn-p{
-    0%,100%{transform:translateX(-50%) scale(1);
-      filter:drop-shadow(0 10px 12px rgba(8,2,24,.55));}
-    40%{transform:translateX(-50%) translateY(-5px) scale(1.05);
-      filter:brightness(1.14) drop-shadow(0 0 16px
-        color-mix(in srgb, var(--aura) 70%, transparent));}
-  }
+  /* targeting feedback (v1.6.4): a pulse ring on the leader
+     PANEL zone only -- the leader illustration itself never
+     glows, brightens or flashes */
+  .leader-panel.targetable{animation:pulse 1s ease-in-out infinite;}
+  .leader-panel.drop-hover{
+    box-shadow:0 0 0 3.5px var(--target), 0 6px 14px rgba(0,0,0,.38) !important;
+    filter:none;}
+  /* battle event flashes are gone (v1.6.4): leaders stay still */
   /* landscape split: leaders sit beside the boards, so the
      downward reach stays short of the centre bar / hand column */
   @media(orientation:landscape) and (max-height:540px){
@@ -5815,6 +5583,44 @@
   }
 
   /* ================================================================
+     Full-body supplied leaders (v1.6.4): the fourteen supplied
+     illustrations are shown exactly as provided -- full body,
+     original 3:4 shape, never cropped or deformed, and with no
+     presentation effect on the artwork (no mask fade, filter,
+     glow or tint). leaderArtHTML emits .leader-full for them:
+     background-size:contain keeps the whole figure inside its
+     box on every screen, and the round portraits (deck editor /
+     matchup / result) shrink the figure one step further so it
+     also fits inside the circular mask. In battle the figure
+     stands inside its leader zone at the zone's full height --
+     it no longer reaches behind the board tray or the hand, so
+     the whole body stays visible -- and it never moves.
+     ================================================================ */
+  .leader-art.leader-full{
+    aspect-ratio:3/4;
+    background-size:contain;
+    background-position:50% 50%;
+  }
+  .leader-art.leader-full.de-portrait,
+  .leader-art.leader-full.mu-portrait,
+  .leader-art.leader-full.result-portrait{
+    background-size:auto 88%;
+  }
+  .leader-art.leader-portrait.leader-full,
+  .player-side .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden]))
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .player-side
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden])) .player-side
+    .leader-art.leader-portrait.leader-full{
+    top:auto; bottom:0; height:100%;
+    -webkit-mask-image:none; mask-image:none;
+    filter:none;
+  }
+
+  /* ================================================================
      Battle menu (v1.4.8): the ☰ button sits at the left end of
      the centre bar, opposite the turn-end button; the log icon
      and turn-end stay grouped at the right. The menu opens over
@@ -5873,8 +5679,7 @@
   .battle-menu-card .bm-plain{
     background:rgba(255,248,230,.08); color:#f7efdb;
     border:1.5px solid rgba(240,215,154,.55);
-  }
-</style>
+  }</style>
 <link rel="stylesheet" href="leader-art.css" />
 </head>
 <body class="in-menu">
@@ -5952,7 +5757,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.6.3</span>
+      <span class="game-version" id="gameVersion">v1.6.5</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6334,31 +6139,65 @@ Object.keys(ALT_SKINS).forEach(function(id){
    her skins 1-7 stay on the 3x3 mimi-skin sheet. Still portraits
    only (v1.4.6): no idle animation is added. Names, titles,
    skills and decks are unchanged. */
+/* v1.6.4: the fourteen supplied illustrations (the skin 0 entries
+   flagged full:true below) are no longer cropped at all: each
+   dedicated sheet now holds the supplied transparent PNG itself
+   (full body, original 3:4 shape, WebP-compressed only), and
+   leaderArtHTML renders it as one plain layer with
+   background-size:contain so no part of the figure is ever cut
+   off. All leader presentation effects are gone too: no rim
+   light, glow, flash, tint or colour shift on any leader
+   illustration, and no battle motion (fx-* acting removed;
+   flushFx drops leader-* events). Card / number / log effects
+   are unchanged. */
 LEADER_SKINS.zain = {cls:"zain-art", cols:1, rows:1,
   key:"ether-link-zain-skin-v1",
-  skins:[{label:"既定", cell:0, fx:.50, fy:.25, neck:.39}]};
+  skins:[{label:"既定", cell:0, full:true, fx:.50, fy:.25, neck:.39}]};
 LEADER_SKINS.kanade = {cls:"kanade-art", cols:1, rows:1,
   key:"ether-link-kanade-skin-v1",
-  skins:[{label:"既定", cell:0, fx:.52, fy:.25, neck:.36}]};
+  skins:[{label:"既定", cell:0, full:true, fx:.52, fy:.25, neck:.36}]};
 LEADER_SKINS.erumina.skins[0] = {label:"既定", cls:"erumina-art",
-  cols:1, rows:1, cell:0, fx:.50, fy:.25, neck:.35};
+  cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.35};
 LEADER_SKINS.raiga.skins[0] = {label:"既定", cls:"raiga-art",
-  cols:1, rows:1, cell:0, fx:.50, fy:.25, neck:.40};
+  cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.40};
 LEADER_SKINS.miruka.skins[0] = {label:"既定", cls:"miruka-art",
-  cols:1, rows:1, cell:0, fx:.50, fy:.25, neck:.37};
+  cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.37};
 LEADER_SKINS.nagi.skins[0] = {label:"既定", cls:"nagi-art",
-  cols:1, rows:1, cell:0, fx:.50, fy:.25, neck:.39};
+  cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.39};
 LEADER_SKINS.rifa.skins[0] = {label:"既定", cls:"rifa-art",
-  cols:1, rows:1, cell:0, fx:.50, fy:.25, neck:.42};
+  cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.42};
 LEADER_SKINS.hotaru.skins[0] = {label:"既定", cls:"hotaru-art",
-  cols:1, rows:1, cell:0, fx:.50, fy:.25, neck:.38};
+  cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.38};
 LEADER_SKINS.yukino = {cls:"yukino-art", cols:1, rows:1,
   key:"ether-link-yukino-skin-v1",
-  skins:[{label:"既定", cell:0, fx:.50, fy:.25, neck:.37}]};
+  skins:[{label:"既定", cell:0, full:true, fx:.50, fy:.25, neck:.37}]};
 LEADER_SKINS.reon.skins[0] = {label:"既定", cls:"reon-art",
-  cols:1, rows:1, cell:0, fx:.50, fy:.25, neck:.39};
+  cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.39};
 LEADER_SKINS.mimi.skins[0] = {label:"既定", cls:"mimi-art",
-  cols:1, rows:1, cell:0, fx:.51, fy:.25, neck:.39};
+  cols:1, rows:1, cell:0, full:true, fx:.51, fy:.25, neck:.39};
+/* v1.6.5: Sarasa's default art is replaced by the newly supplied
+   illustration (white background removed, full body, shown whole
+   like the other supplied leaders). Her dancer (skin 1) and time
+   witch (skin 2) stay on the 2x1 sarasa-skin sheet; her name,
+   title, skills and deck are unchanged. */
+LEADER_SKINS.sarasa.skins[0] = {label:"既定", cls:"sarasa-art",
+  cols:1, rows:1, cell:0, full:true, fx:.46, fy:.13, neck:.20};
+/* v1.6.5: Malik's default art is replaced by the supplied
+   transparent illustration, held on a dedicated 1x1 sheet and
+   shown whole like the other supplied leaders (one-skin set, so
+   the skin picker stays hidden). His name, title, skills and
+   deck are unchanged. */
+LEADER_SKINS.malik = {cls:"malik-art", cols:1, rows:1,
+  key:"ether-link-malik-skin-v1",
+  skins:[{label:"既定", cell:0, full:true, fx:.47, fy:.12, neck:.21}]};
+/* v1.6.5: Dolf's default art is replaced by the supplied
+   transparent illustration, held on a dedicated 1x1 sheet and
+   shown whole like the other supplied leaders (one-skin set, so
+   the skin picker stays hidden). His name, title, skills and
+   deck are unchanged. */
+LEADER_SKINS.dolf = {cls:"dolf-art", cols:1, rows:1,
+  key:"ether-link-dolf-skin-v1",
+  skins:[{label:"既定", cell:0, full:true, fx:.50, fy:.15, neck:.23}]};
 function skinSetOf(leaderId){ return LEADER_SKINS[leaderId] || null; }
 function validSkinFor(leaderId, v){
   var set = skinSetOf(leaderId);
@@ -6438,6 +6277,18 @@ function leaderArtHTML(leader, cls, full, skinOverride){
     : leaderSkinPick(leader.id)) : 0;
   var skinArt = set ? set.skins[skin] : null;
   var onLeaderSheet = !set || skinArt.sheet === "leader";
+  /* Full-body supplied art (v1.6.4): the dedicated sheet IS the
+     supplied transparent illustration itself, shown whole via
+     .leader-full (background-size:contain in CSS) -- no square
+     window crop, no stacked acting layers, no rim light or any
+     other presentation effect on the illustration. */
+  if(skinArt && skinArt.full){
+    return '<span class="leader-art leader-full '
+      + (skinArt.cls || set.cls)
+      + ' '+(cls || "")+'" aria-hidden="true"'
+      + ' data-leader="'+leader.id+'"'
+      + ' data-skin="'+skin+'"></span>';
+  }
   var art = onLeaderSheet ? a : skinArt;
   var cols = onLeaderSheet ? 4 : (skinArt.cols || set.cols);
   var rows = onLeaderSheet ? 4 : (skinArt.rows || set.rows);
@@ -6471,18 +6322,11 @@ function leaderArtHTML(leader, cls, full, skinOverride){
     var v = ((idx + f) / count * size - 50) / (size - 100) * 100;
     return Math.max(0, Math.min(100, v)).toFixed(2);
   }
-  /* Still portrait (v1.4.6): no idle animation. The same cell is
-     stacked five times (backdrop / torso / side hair+costume /
-     head / costume front) only so battle events (fx-* classes)
-     can act the layers out for a moment; at rest they align into
-     one still picture. --aura = the leader's own colour for the
-     rim light; --dir mirrors the event acting per leader;
-     --neckx/--necky = head pivot below the face focal point
-     (face-zoomed small portraits pivot near the centre). The
-     matchup table's many small portraits and the skin picker
-     thumbnails skip the rim light too. */
-  var animCls = (cls && (cls.indexOf("mu-portrait") >= 0
-    || cls.indexOf("skin-thumb") >= 0)) ? "" : " leader-anim";
+  /* Still portrait (v1.4.6, effects removed v1.6.4): no idle
+     animation, no rim light, no battle acting -- the stacked
+     layers simply rest aligned into one still picture. --dir /
+     --neckx / --necky and the layer-mask stops remain only as
+     static composition data for the sheet portraits. */
   var dir = (a.cell % 2) ? -1 : 1;
   /* Neck pivot and layer-mask stops follow the face position in
      the new crops (chin just below fy, shoulders a little lower),
@@ -6493,7 +6337,7 @@ function leaderArtHTML(leader, cls, full, skinOverride){
   var hm = art.hm || [art.fy + 0.07, art.fy + 0.24];
   var bm = art.bm || [art.fy + 0.09, art.fy + 0.27];
   var fm = art.fm || [art.fy + 0.34, art.fy + 0.58];
-  return '<span class="leader-art'+animCls
+  return '<span class="leader-art'
     +(set && !onLeaderSheet ? " " + (skinArt.cls || set.cls) : "")
     + ' '+(cls || "")+'" aria-hidden="true"'
     + ' data-leader="'+leader.id+'"'
@@ -8360,29 +8204,11 @@ function flushFx(){
   fxQueue.forEach(function(f){
     var host = document.querySelector('[data-fx="'+f.key+'"]');
     if(!host) return;
-    /* leader portrait event flash (skill / hurt / heal / turn):
-       one fx-* class at a time on the banner portrait, the
-       latest queued event wins */
+    /* Leader portraits stay perfectly still (v1.6.4): skill /
+       hurt / heal / turn events no longer move, flash or tint the
+       leader illustration in any way, so leader-* fx are dropped
+       here. Card, number and log fx below are unaffected. */
     if(f.cls.indexOf("leader-") === 0){
-      var art = host.querySelector(".leader-art");
-      if(art){
-        art.classList.remove("fx-skill","fx-hurt","fx-heal","fx-turn");
-        void art.offsetWidth; /* restart even if same class */
-        art.classList.add("fx-" + f.cls.slice(7));
-        /* remove the one-shot class when it ends so the portrait
-           returns to its still pose (timeout covers
-           reduced-motion, where no animationend fires); seq
-           guards against a newer event on the same portrait */
-        var seq = (parseInt(art.dataset.fxSeq || "0", 10) + 1);
-        art.dataset.fxSeq = seq;
-        var clearFx = function(ev){
-          if(ev && ev.target !== art) return;
-          if(parseInt(art.dataset.fxSeq || "0", 10) !== seq) return;
-          art.classList.remove("fx-skill","fx-hurt","fx-heal","fx-turn");
-        };
-        art.addEventListener("animationend", clearFx, {once:true});
-        setTimeout(clearFx, 1000);
-      }
       return;
     }
     if(f.cls === "summon"){ host.classList.add("summon-anim"); return; }
@@ -17825,7 +17651,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.6.3"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.6.5"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
