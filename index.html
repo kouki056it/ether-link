@@ -5758,7 +5758,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.6.6</span>
+      <span class="game-version" id="gameVersion">v1.6.7</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6176,14 +6176,14 @@ LEADER_SKINS.reon.skins[0] = {label:"既定", cls:"reon-art",
   cols:1, rows:1, cell:0, full:true, fx:.50, fy:.25, neck:.39};
 LEADER_SKINS.mimi.skins[0] = {label:"既定", cls:"mimi-art",
   cols:1, rows:1, cell:0, full:true, fx:.51, fy:.25, neck:.39};
-/* v1.6.5: Sarasa's default art is replaced by the newly supplied
-   illustration (white background removed, full body, shown whole
+/* v1.6.7: Sarasa's default art is re-replaced by the newly supplied
+   transparent illustration itself (full body, shown whole
    like the other supplied leaders). Her dancer (skin 1) and time
    witch (skin 2) stay on the 2x1 sarasa-skin sheet; her name,
    title, skills and deck are unchanged. */
 LEADER_SKINS.sarasa.skins[0] = {label:"既定", cls:"sarasa-art",
   cols:1, rows:1, cell:0, full:true, fx:.46, fy:.13, neck:.20};
-/* v1.6.5: Malik's default art is replaced by the supplied
+/* v1.6.7: Malik's default art is re-replaced by the newly supplied
    transparent illustration, held on a dedicated 1x1 sheet and
    shown whole like the other supplied leaders (one-skin set, so
    the skin picker stays hidden). His name, title, skills and
@@ -6191,7 +6191,7 @@ LEADER_SKINS.sarasa.skins[0] = {label:"既定", cls:"sarasa-art",
 LEADER_SKINS.malik = {cls:"malik-art", cols:1, rows:1,
   key:"ether-link-malik-skin-v1",
   skins:[{label:"既定", cell:0, full:true, fx:.47, fy:.12, neck:.21}]};
-/* v1.6.5: Dolf's default art is replaced by the supplied
+/* v1.6.7: Dolf's default art is re-replaced by the newly supplied
    transparent illustration, held on a dedicated 1x1 sheet and
    shown whole like the other supplied leaders (one-skin set, so
    the skin picker stays hidden). His name, title, skills and
@@ -17663,7 +17663,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.6.6"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.6.7"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
