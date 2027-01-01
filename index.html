@@ -1782,11 +1782,13 @@
      their own -- the ‹ › buttons float over the left and
      right edges of their area, centred vertically, small and
      semi-transparent so the cards beneath stay visible and
-     tappable, and the page number shrinks to a small pill in
-     the bottom-right corner that never takes pointer events.
-     The freed width and height go to the card grids: the
-     pool is 4 columns and the tray 10 (see poolCols /
-     boardCols). */
+     tappable. The freed width and height go to the card
+     grids: the pool is 4 columns and the tray 10 (see
+     poolCols / boardCols).
+     v1.10.3: the pool's page-number pill is removed entirely
+     and its corner of the frame goes back to the pool; only
+     the deck tray still shows one (the .de-pager-info below
+     is kept for it). */
   .de-pool-pager{flex:1; min-height:0; display:flex; flex-direction:column; position:relative;}
   .de-nav-btn{position:absolute; top:50%; transform:translateY(-50%); z-index:20;
     width:28px; height:54px; padding:0; cursor:pointer; font-family:inherit;
@@ -4354,23 +4356,17 @@
     #deckEditScreen .de-kind-tab{padding:5px 0; font-size:11px;}
     #deckEditScreen .de-tool-btn{padding:5px 10px; font-size:12px;}
     #deckEditScreen .de-pool{gap:4px 5px; padding:0 2px 2px;}
-    /* v1.10.0: a pool page now holds 4 rows on a 375x667 phone
-       (5 cols x 4 rows = 20 cards). The pool thumb keeps its
-       width but is cropped to a 44/37 frame: the art layer
-       inside keeps its full 44/61 height, so the picture is
-       cut at the bottom edge instead of being squashed, and
-       the cost / rarity / type / stat overlays re-anchor
-       inside the shorter frame at their usual sizes, so they
-       stay exactly as readable as before. The deck tray, the
-       filter row and the top bar keep their sizes; only the
-       pool tiles and the row gap shrink. poolPageSize mirrors
-       this geometry, and the pad tiles follow it so the last
-       page keeps the same fixed layout. */
-    #deckEditScreen .de-tile .card-thumb{aspect-ratio:44/37; overflow:hidden;}
-    #deckEditScreen .de-tile .card-thumb .card-art{height:calc(100% * 61 / 37);}
-    #deckEditScreen .de-tile .card-thumb .card-types{top:22px;}
-    #deckEditScreen .de-tile .card-thumb .stats{bottom:0;}
-    #deckEditScreen .de-tile-pad .de-pad-thumb{aspect-ratio:44/37;}
+    /* v1.10.3: the v1.10.0 crop is gone. Cropping the pool
+       thumbs to a 44/37 frame made the cards read as squashed
+       and cut off on phones, so the tiles now keep the cards'
+       true 44/61 ratio at phone widths too -- the base
+       .de-tile .card-thumb rule above already gives them that
+       ratio, so no phone override is needed here at all. A
+       375x667 phone fits 3 full rows instead of 4 cropped
+       ones; poolPageSize mirrors this geometry (it measures
+       the real tile height), and the pad tiles follow the
+       base 44/61 rule so the last page keeps the same fixed
+       layout. */
     /* the sort / filter panels opened upward over the board
        (v1.8.6) because the board side had the room; with the
        tray thinned there is no longer enough space above the
@@ -6654,7 +6650,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.2</span>
+      <span class="game-version" id="gameVersion">v1.10.3</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -17621,7 +17617,10 @@ function renderDeckEdit(){
     + '<div class="de-pool" id="dePool"></div>'
     +   '<button class="de-nav-btn prev" id="dePagePrev" data-act="deck-page-prev" aria-label="前のページ">‹</button>'
     +   '<button class="de-nav-btn next" id="dePageNext" data-act="deck-page-next" aria-label="次のページ">›</button>'
-    +   '<span class="de-pager-info" id="dePagerInfo" aria-live="polite"></span>'
+    /* v1.10.3: no page-number pill under the pool -- the space
+       it sat in belongs to the pool frame (poolPageSize now
+       measures the pager's full height). Pages still turn
+       with the ‹ › buttons and a horizontal swipe. */
     + '</div>';
   boardPage = 0; /* v1.10.1: the tray restarts at its first page */
   syncDeckChips();
@@ -17821,7 +17820,12 @@ function poolPageSize(){
   var cols = poolCols(), rows = 2;
   var pager = $("dePoolPager"), pool = $("dePool");
   if(pager && pool){
-    var w = pool.clientWidth, avail = pager.clientHeight - 8; /* v1.10.2: no pager bar; the pool fills the pager */
+    var w = pool.clientWidth, avail = pager.clientHeight;
+    /* v1.10.3: the pool's page-number pill is gone, so the
+       pool frame gets the pager's full height -- the only
+       reserve left is the pool grid's own vertical padding */
+    var cs = window.getComputedStyle ? getComputedStyle(pool) : null;
+    if(cs) avail -= (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
     if(w > 0 && avail > 0){
       var mq = window.matchMedia;
       var phone = !!(mq && mq("(max-width:600px)").matches);
@@ -17831,10 +17835,11 @@ function poolPageSize(){
          is just its thumb */
       var nameH = (mq && mq("(max-height:700px)").matches) ? 0 : 15;
       var tileW = (w - (cols - 1) * 5) / cols;
-      /* v1.10.0: on phones the pool thumb is cropped to a
-         44/37 frame (see the CSS by the pool rules), so a
-         page fits 4 rows in a 375x667 viewport */
-      var tileH = tileW * (phone ? 37 : 61) / 44 + nameH;
+      /* v1.10.3: a tile is the card's true 44/61 height at
+         every width -- phones are no longer cropped to 44/37,
+         so a short screen fits fewer rows (3 on a 375x667
+         phone) instead of squashing the cards */
+      var tileH = tileW * 61 / 44 + nameH;
       rows = Math.floor((avail + gap) / (tileH + gap));
       if(rows < 1) rows = 1;
       if(rows > 4) rows = 4;
@@ -17868,9 +17873,7 @@ function renderPool(){
         + '<span class="de-tile-name">&nbsp;</span></span>';
     pool.innerHTML = html;
   }
-  var info = $("dePagerInfo");
-  if(info) info.textContent = deckListCards.length
-    ? (deckPage + 1) + " / " + pages : "";
+  /* v1.10.3: the pool no longer shows a page number */
   var prev = $("dePagePrev"), next = $("dePageNext");
   if(prev) prev.disabled = deckPage <= 0;
   if(next) next.disabled = deckPage >= pages - 1;
@@ -19835,7 +19838,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.2"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.3"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
