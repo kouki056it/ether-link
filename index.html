@@ -1869,12 +1869,14 @@
     box-shadow:0 -12px 32px rgba(0,0,0,.6);}
   .de-panel[hidden]{display:none;}
   .de-panel .de-search-row{margin-bottom:7px;}
-  /* v1.10.4: the pool is fixed at 4 columns x 3 rows (12 per
-     page) at every width; when the pager is too short for
-     full-width tiles, fitPoolToPager narrows the grid (the
-     margin below centres it) so all 3 rows stay on screen at
-     the cards' true 44/61 ratio */
-  .de-pool{display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  /* v1.10.6: the pool is fixed at 5 columns x 3 rows (15 per
+     page) at every width -- phones included, where the edge
+     columns run partly under the floating pager buttons (the
+     buttons stay on top, z-index 20, and tappable). When the
+     pager is too short for full-width tiles, fitPoolToPager
+     narrows the grid (the margin below centres it) so all 3
+     rows stay on screen at the cards' true 44/61 ratio */
+  .de-pool{display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
     gap:10px 5px; padding:2px 2px 6px; align-content:start; margin:0 auto; width:100%;}
   .de-tile{position:relative; display:block; width:100%; padding:0; margin:0;
     background:none; border:none; font-family:inherit; cursor:pointer; text-align:center;}
@@ -6586,8 +6588,10 @@
   /* ================================================================
      Responsive tiers (v1.10.5): every screen is organised into
      three width tiers --
-       phone   up to 600px: the layout tuned through v1.10.4,
-               unchanged (deck tray 6 x 2, pool 4 x 3).
+       phone   up to 600px: the layout tuned through v1.10.4
+               (deck tray 6 x 2), with the pool widened to
+               5 x 3 in v1.10.6 -- the edge columns run under
+               the floating pager buttons, which stay on top.
        tablet  601px - 1100px: its own intermediate layout, not a
                stretched phone -- wider frame (940px), two-column
                leader / skill / guide lists, registered-deck
@@ -6885,7 +6889,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.5</span>
+      <span class="game-version" id="gameVersion">v1.10.6</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -18056,8 +18060,8 @@ function filteredDeckCards(){
 }
 /* The pool is 1040 cards. v1.9.6: instead of a scrolling
    list that rendered tiles in chunks, the pool is shown one
-   fixed page at a time. A page is a full grid -- 4 columns
-   x 3 rows (v1.10.4; the tile size, not the row count,
+   fixed page at a time. A page is a full grid -- 5 columns
+   x 3 rows (v1.10.6; the tile size, not the row count,
    adapts to the height the pager gets) --
    and the last page is padded with invisible tiles, so every
    page has the same fixed layout and a card's position inside
@@ -18067,16 +18071,16 @@ function filteredDeckCards(){
 var deckListCards = [];
 var deckPage = 0;
 function poolCols(){
-  /* v1.10.5: 4 columns on phones (v1.10.2), 5 on tablet and PC,
+  /* v1.10.6: 5 columns at every width, phones included (the
+     edge columns sit partly under the floating pager buttons),
      matching the .de-pool CSS grid in each tier */
-  var w = window.innerWidth || 375;
-  return w >= 601 ? 5 : 4;
+  return 5;
 }
 function poolRows(){
   return 3; /* v1.10.4: 3 rows at every width */
 }
 function poolPageSize(){
-  /* v1.10.4: fixed at 4 x 3 = 12 per page, whatever height
+  /* v1.10.6: fixed at 5 x 3 = 15 per page, whatever height
      the pager gets -- fitPoolToPager below shrinks the tiles
      (never crops or squashes them) when 3 full-width rows
      would not fit */
@@ -20106,7 +20110,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.5"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.6"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
