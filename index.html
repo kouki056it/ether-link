@@ -6403,7 +6403,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.8.7</span>
+      <span class="game-version" id="gameVersion">v1.8.8</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16933,6 +16933,43 @@ function leaveOnlineAndBattleForTab(){
   closeDexDetail();
   onlineUpdateBanner();
 }
+/* Deck creation flow draft (v1.8.8): the in-progress picks of the
+   creation flow (能力者選択 -> スキル選択 -> カード選択) live only
+   while the flow is on screen. Leaving the flow for another screen
+   discards the draft, and entering the flow again always starts
+   fresh at step 1 (leader select) instead of resuming where the
+   previous visit stopped. Registered / saved decks are never
+   touched: the deck-home edit path reloads its deck from the store
+   every time it opens, and savedDeckIds (the deck taken into
+   battle) is a separate record that is kept as-is. */
+function deckFlowActive(){
+  if(skillEditMode === "home" || deckEditMode === "home") return false;
+  if(!$("selectScreen").classList.contains("hidden")) return true;
+  if(!$("skillSelectScreen").classList.contains("hidden")) return true;
+  if(!$("deckEditScreen").classList.contains("hidden")) return true;
+  if(!$("deckRegisterScreen").classList.contains("hidden")) return true;
+  /* the registered-deck list opened from inside the flow (step 1's
+     登録デッキから選択, or step 4's 登録デッキ一覧へ) is a detour
+     out of the flow screens, so it counts as inside the flow too */
+  if(!$("presetScreen").classList.contains("hidden")
+      && (presetReturn === "deck" || presetReturn === "select")) return true;
+  return false;
+}
+function discardDeckFlowDraft(){
+  pendingLeaderId = null;
+  pendingPicks = [0,0,0];
+  deckCounts = {};
+  deckInitialized = false;
+  activePreset = null;
+  skillEditMode = "flow";
+  deckEditMode = "flow";
+  skillEditBackup = null;
+  deckPanelOpen = "";
+  deckFilter = { kind:"all", el:"all", type:"all", rarity:"all", pack:"all",
+                 q:"", onlyDeck:false, sort:"cost" };
+  registerName = "";
+  registerDone = false;
+}
 function navigateTab(dest){
   /* the bar is hidden in these states; guard keyboard focus too */
   if(!$("mulliganOverlay").classList.contains("hidden")) return;
@@ -16970,13 +17007,21 @@ function navigateTab(dest){
   if(dest === "preset" && !$("presetScreen").classList.contains("hidden")){
     syncTabbar(); return;
   }
+  /* v1.8.8: moving away from the deck creation flow (to home, the
+     deck hub, the guide, ...) discards its in-progress draft, so
+     the next visit starts over instead of resuming mid-flow */
+  if(deckFlowActive()) discardDeckFlowDraft();
   leaveOnlineAndBattleForTab();
   if(dest === "home") showMenu();
   else if(dest === "deck") showDeck();
   else if(dest === "guide") showGuide();
   else if(dest === "deck-edit"){
-    if(pendingLeaderId){ deckEditIntent = false; deckEditMode = "flow"; openDeckEdit(); }
-    else { deckEditIntent = true; updateCpuModeUI(); showSelect(); }
+    /* v1.8.8: entering the flow always starts fresh at step 1
+       (能力者選択); any earlier draft was discarded on leaving */
+    discardDeckFlowDraft();
+    deckEditIntent = true;
+    updateCpuModeUI();
+    showSelect();
   }
   else if(dest === "preset") openPresetSelect("deck-hub");
   syncTabbar();
@@ -19109,7 +19154,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.8.7"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.8.8"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
