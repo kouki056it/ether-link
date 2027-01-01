@@ -5580,6 +5580,83 @@
     color:#dff2ff; text-shadow:0 1px 3px rgba(3,48,92,.85);}
   .menu-deck b{color:#ffe98a; overflow-wrap:break-word;}
 
+  /* --- selected deck's leader banner + full-screen leader
+     background (v1.10.7): the banner follows the reference
+     layout -- a number plaque and a small full-body figure on
+     the left, the leader's name in the middle, and the shared
+     stat panel (shield = defence, green orb = initial MP, red
+     orb = life) on the right. Only stats the leader really has
+     are shown (no Rank / BP). Behind everything, the selected
+     leader's full-body art fills the whole menu screen under a
+     scrim so the title, banner and buttons stay readable.
+     Banner and background are re-rendered with the selected
+     deck (see renderMenuBanner). */
+  .menu-bg{
+    position:absolute; inset:0; z-index:0; pointer-events:none;
+    overflow:hidden;
+  }
+  .menu-bg .leader-art.leader-full.menu-bg-art{
+    position:absolute; inset:0; width:100%; height:100%;
+    aspect-ratio:auto; background-size:contain;
+    background-position:50% 50%;
+  }
+  .menu-bg::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg,
+      rgba(4,26,54,.45) 0%, rgba(4,26,54,.12) 30%,
+      rgba(4,26,54,.18) 62%, rgba(3,22,48,.58) 100%);
+  }
+  .menu-banner{
+    position:relative; display:flex; align-items:center; gap:9px;
+    min-height:104px; padding:6px 10px 6px 14px; overflow:hidden;
+    border-radius:14px; border:2px solid rgba(240,215,154,.5);
+    background:linear-gradient(180deg,#3a2c17,#241a0e);
+    box-shadow:0 6px 0 rgba(3,32,66,.55), 0 12px 22px rgba(3,32,66,.4),
+      inset 0 1px 0 rgba(240,215,154,.35),
+      inset 0 -16px 26px rgba(0,0,0,.38);
+    color:#f7efdb; text-align:left;
+  }
+  .menu-banner-index{
+    position:absolute; top:0; left:0; z-index:4;
+    min-width:34px; height:28px; padding:0 11px 0 5px;
+    display:flex; align-items:center; justify-content:center;
+    background:#d9a441; color:#2a1c05;
+    font-family:var(--serif); font-size:15px; font-weight:900; line-height:1;
+    clip-path:polygon(0 0, 74% 0, 100% 50%, 74% 100%, 0 100%);
+  }
+  .menu-banner .preset-gear{right:66px; color:rgba(240,215,154,.12);}
+  .menu-banner .leader-art.menu-banner-art{
+    position:relative; z-index:2; flex:none; align-self:center;
+    width:64px; height:96px; aspect-ratio:auto;
+    border:none; border-radius:0; box-shadow:none;
+    background-color:transparent; background-size:contain;
+  }
+  .menu-banner-main{position:relative; z-index:2; flex:1 1 auto; min-width:0;}
+  .menu-banner-name{
+    margin:0; font-family:var(--serif); font-size:21px; font-weight:900;
+    line-height:1.2; letter-spacing:.03em; color:#fff8e6;
+    text-shadow:0 2px 4px rgba(0,0,0,.6);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .menu-banner-deck{
+    margin:3px 0 0; font-size:11.5px; font-weight:700; line-height:1.35;
+    color:#e8dcc0; overflow-wrap:break-word;
+  }
+  .menu-banner-deck b{color:#ffe98a;}
+  .menu-banner .preset-stats{width:90px; height:98px;}
+  @media(max-width:380px){
+    .menu-banner{gap:7px; padding-left:12px;}
+    .menu-banner .leader-art.menu-banner-art{width:56px; height:88px;}
+    .menu-banner .preset-stats{width:82px; height:92px;}
+    .menu-banner-name{font-size:19px;}
+  }
+  @media(max-height:560px){
+    .menu-banner{min-height:92px;}
+    .menu-banner .leader-art.menu-banner-art{width:54px; height:82px;}
+    .menu-banner .preset-stats{height:92px;}
+    .menu-banner-name{font-size:18px;}
+  }
+
   /* --- bottom tab bar: raised centre battle tab --- */
   .menu-tabbar{
     flex:none; display:grid; grid-template-columns:1fr 1.12fr 1fr; gap:3px;
@@ -6883,29 +6960,24 @@
     </details>
   </header>
 
-  <!-- menu (home) screen (v1.0.8): title, arena art and three
-       battle buttons only; deck / dex / matchup / rules live in
-       the shared bottom tab bar below every screen -->
+  <!-- menu (home) screen (v1.0.8; v1.10.7): title, the selected
+       deck leader's banner and three battle buttons only; deck /
+       dex / matchup / rules live in the shared bottom tab bar
+       below every screen. The selected leader's full-body art
+       fills the screen behind the UI (.menu-bg, filled by
+       renderMenuBanner) and the banner above the battle buttons
+       shows that leader in the reference layout. -->
   <section id="menuScreen" aria-label="メニュー">
+    <div class="menu-bg" id="menuBg" aria-hidden="true"></div>
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.6</span>
+      <span class="game-version" id="gameVersion">v1.10.7</span>
     </div>
 
-    <div class="menu-arena" aria-hidden="true">
-      <div class="menu-gear-ring"></div>
-      <div class="menu-stage"></div>
-      <div class="menu-pillar">
-        <span class="pillar-beam"></span>
-        <span class="pillar-crystal"></span>
-        <span class="pillar-gear"></span>
-      </div>
-      <span class="menu-hero left" data-menu-leader="erumina"></span>
-      <span class="menu-hero right" data-menu-leader="yukino"></span>
-    </div>
+    <div class="menu-arena" aria-hidden="true"></div>
 
     <nav class="menu-battles" aria-label="対戦">
-      <p class="menu-deck">使用デッキ：<b id="menuDeckName"></b></p>
+      <div class="menu-banner" id="menuBanner"></div>
       <button class="menu-battle mb-random" data-act="menu-random"
         aria-label="バトル開始（ランダムマッチ）"><b>バトル開始</b></button>
       <div class="menu-sub-battles">
@@ -18588,10 +18660,47 @@ function setSelectedDeck(id){
   updateMenuDeckLabel();
 }
 function updateMenuDeckLabel(){
-  var el = $("menuDeckName");
-  if(!el) return;
-  var d = selectedDeck();
-  el.textContent = d ? d.name : "―";
+  renderMenuBanner(selectedDeck());
+}
+/* Battle menu leader banner + background (v1.10.7): the banner
+   shows the selected deck's leader in the reference layout --
+   deck number plaque, a small full-body figure, the leader's
+   name (with the deck name under it) and the shared stat panel
+   (shield = defence, green orb = initial MP, red orb = life;
+   real leader stats only, no Rank / BP). The same leader's
+   full-body art fills the whole menu screen behind the UI.
+   Called wherever the selected deck can change (deck select,
+   menu open, startup), so both always follow the deck in use. */
+function renderMenuBanner(d){
+  var banner = $("menuBanner");
+  var bg = $("menuBg");
+  if(!banner && !bg) return;
+  var leader = d ? LEADERS.filter(function(l){ return l.id === d.leader; })[0] : null;
+  if(banner){
+    if(!leader){
+      banner.innerHTML = "";
+      banner.style.display = "none";
+    } else {
+      banner.style.display = "";
+      var all = userDecks.concat(visiblePresetDecks());
+      var idx = -1;
+      for(var i = 0; i < all.length; i++){
+        if(all[i].id === d.id){ idx = i; break; }
+      }
+      banner.innerHTML =
+        (idx >= 0 ? '<span class="menu-banner-index" aria-hidden="true">'+(idx + 1)+'</span>' : '')
+        + '<span class="preset-gear" aria-hidden="true">'+presetGearSVG()+'</span>'
+        + leaderArtHTML(leader, "menu-banner-art", true)
+        + '<div class="menu-banner-main">'
+        +   '<p class="menu-banner-name">'+esc(leader.name)+'</p>'
+        +   '<p class="menu-banner-deck">使用デッキ：<b>'+esc(d.name)+'</b></p>'
+        + '</div>'
+        + presetStatsHTML(leader);
+    }
+  }
+  if(bg){
+    bg.innerHTML = leader ? leaderArtHTML(leader, "menu-bg-art", true) : "";
+  }
 }
 /* Take the selected deck into battle: offline this starts a CPU
    game; with an online session open it submits the deck as the
@@ -20110,7 +20219,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.6"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.7"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
@@ -22665,13 +22774,6 @@ function onlineHandleAct(act, el){
 }
 onlineInitResume();
 (function(){
-  /* arena heroes on the home screen: original leader art */
-  document.querySelectorAll("[data-menu-leader]").forEach(function(slot){
-    var leader = LEADERS.filter(function(l){
-      return l.id === slot.getAttribute("data-menu-leader");
-    })[0];
-    if(leader) slot.innerHTML = leaderArtHTML(leader, "menu-portrait", true);
-  });
   var el = $("gameVersion");
   if(el) el.textContent = "v" + GAME_VERSION;
   updateMenuDeckLabel();
