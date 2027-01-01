@@ -7631,6 +7631,76 @@
       height:min(calc(100% + 56px), 225px, 168%);
     }
   }
+
+  /* ================================================================
+     Limit-size battle leaders, fitted to their own side
+     (v1.10.20): the size the user picked in the leader-size
+     mock -- the "limit" at 375x667 is a 500px-tall figure
+     (75% of the screen height, at which point the 3:4 box is
+     exactly as wide as the 375px screen). That is the CSS
+     base below: height min(75dvh, 500px), with the v1.10.19
+     per-leader face shifts tracking the same expression, so
+     the static page already renders at the limit size.
+     On top of that, fitBattleLeaders() in the script measures
+     the real stage at every render and fits each figure into
+     its OWN side of the stage -- the opponent between the
+     stage top and the centre bar, the player between the
+     centre bar and the stage bottom, width never wider than
+     the stage -- because at 500px the opponent's box would
+     run down past the centre bar into the player's side and
+     be cut. The fitted size is the largest the side admits
+     under the face rule (eye centre 45px below the zone top,
+     chin always inside the zone); at 375x667 that is ~212px
+     for the opponent and ~250-275px for the player, not
+     500px -- the side, not the screen, is the binding limit.
+     Everything else is as before: whole illustration,
+     contain, centred, still image (no animation / filter /
+     glow / mask), pointer-events:none, and the v1.10.17
+     layer split (background < leaders < boards < centre bar
+     < hand), so the lower body still tucks behind the board
+     and hand rows of its own side and no control is covered.
+     Landscape keeps the v1.10.19 cap and is not JS-fitted.
+     ================================================================ */
+  .leader-art.leader-portrait.leader-full,
+  .player-side .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden]))
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .player-side
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden])) .player-side
+    .leader-art.leader-portrait.leader-full{
+    top:0; bottom:auto;
+    height:min(75dvh, 500px);
+    -webkit-mask-image:none; mask-image:none;
+    filter:none;
+    background-size:contain;
+    background-position:50% 0%;
+  }
+  .leader-art.leader-portrait.leader-full[data-leader="zain"]{top:calc(45px - .205 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="kanade"]{top:calc(45px - .257 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="erumina"]{top:calc(45px - .256 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="raiga"]{top:calc(45px - .140 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="miruka"]{top:calc(45px - .177 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="nagi"]{top:calc(45px - .126 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="rifa"]{top:calc(45px - .138 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="yukino"]{top:calc(45px - .158 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="hotaru"]{top:calc(45px - .189 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="reon"]{top:calc(45px - .138 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="mimi"]{top:calc(45px - .185 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="sarasa"]{top:calc(45px - .145 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="malik"]{top:calc(45px - .108 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="dolf"]{top:calc(45px - .150 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="meira"]{top:calc(45px - .185 * min(75dvh, 500px));}
+  .leader-art.leader-portrait.leader-full[data-leader="mega"]{top:calc(45px - .140 * min(75dvh, 500px));}
+  @media(orientation:landscape) and (max-height:540px){
+    .leader-art.leader-portrait.leader-full,
+    .player-side .leader-art.leader-portrait.leader-full,
+    .leader-art.leader-portrait.leader-full[data-leader]{
+      top:0;
+      height:min(calc(100% + 56px), 225px, 168%);
+    }
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -7760,7 +7830,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.19</span>
+      <span class="game-version" id="gameVersion">v1.10.20</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -17454,6 +17524,72 @@ function renderMulligan(){
     + '</div></div>';
   ov.classList.remove("hidden");
 }
+/* Battle leader side fit (v1.10.20): see the CSS block of the
+   same version. The CSS base is the mock's limit size
+   (min(75dvh, 500px)); this measures the real stage on every
+   render and fits each leader into its own side -- opponent:
+   stage top .. centre bar; player: centre bar .. stage
+   bottom; box width (height x 3/4) never wider than the
+   stage -- at the largest size the face rule admits: eye
+   centre 45px below the leader zone's top edge (fy = the
+   eye-centre fraction of each leader's own illustration,
+   the same values as the CSS face shifts), the box never
+   crossing its region, and when the box is pinned to the
+   region top the chin (eyes + 7% of the box height) still
+   inside the leader zone, clear of the board / hand rows in
+   front of it. Inline styles only; render() rebuilds the
+   panels and re-runs this, so the fit tracks hand size,
+   revealed foe hands and viewport changes. Landscape split
+   layout is left to its CSS cap. */
+var LEADER_FACE_Y = {
+  zain:.205, kanade:.257, erumina:.256, raiga:.140,
+  miruka:.177, nagi:.126, rifa:.138, yukino:.158,
+  hotaru:.189, reon:.138, mimi:.185, sarasa:.145,
+  malik:.108, dolf:.150, meira:.185, mega:.140
+};
+function fitBattleLeaders(){
+  var stage = document.getElementById("stage");
+  if(!stage || !G) return;
+  if(window.matchMedia("(orientation: landscape) and (max-height: 540px)").matches) return;
+  var bar = stage.querySelector(".center-bar");
+  if(!bar) return;
+  var sr = stage.getBoundingClientRect();
+  var br = bar.getBoundingClientRect();
+  if(sr.height < 200 || sr.width < 100) return; /* battle not on screen */
+  var maxByWidth = sr.width * 4 / 3;
+  fitLeaderSide("cpu", sr.top, br.top, maxByWidth);
+  fitLeaderSide("player", br.bottom, sr.bottom, maxByWidth);
+}
+function fitLeaderSide(side, regionTop, regionBottom, maxByWidth){
+  var host = document.getElementById(side === "cpu" ? "cpuLeader" : "playerLeader");
+  if(!host) return;
+  var art = host.querySelector(".leader-art.leader-portrait.leader-full");
+  if(!art) return;
+  var panel = art.parentNode;
+  var pr = panel.getBoundingClientRect();
+  var fy = LEADER_FACE_Y[art.getAttribute("data-leader")] || .16;
+  var avail = regionBottom - regionTop;
+  if(avail < 60) return;
+  /* largest box whose bottom stays in the region while the
+     eyes sit 45px below the zone top */
+  var h = Math.min(avail, maxByWidth,
+    (regionBottom - pr.top - 45) / (1 - fy));
+  var top = pr.top + 45 - fy * h;
+  if(top < regionTop){
+    /* pinned to the region top: eyes drift lower, but the
+       chin must stay inside the leader zone */
+    top = regionTop;
+    var chinMax = pr.bottom - 6;
+    if(top + (fy + .07) * h > chinMax)
+      h = Math.max(60, (chinMax - top) / (fy + .07));
+  }
+  var op = art.offsetParent || panel;
+  var opTop = op.getBoundingClientRect().top;
+  art.style.height = h.toFixed(1) + "px";
+  art.style.top = (top - opTop).toFixed(1) + "px";
+}
+window.addEventListener("resize", fitBattleLeaders);
+
 function render(){
   if(!G || AI_SIM) return;
   renderMulligan();
@@ -17487,6 +17623,7 @@ function render(){
     return '<div class="'+e.cls+'">'+esc(e.msg)+'</div>';
   }).join("");
   var logEl = $("log"); logEl.scrollTop = logEl.scrollHeight;
+  fitBattleLeaders();
   flushFx();
 }
 
@@ -21227,7 +21364,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.19"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.20"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
