@@ -7438,6 +7438,47 @@
     .summon-bg .summon-runes,.summon-bg .summon-core,
     .summon-bg .summon-floor-glow,.summon-bg .summon-mote{animation:none;}
   }
+
+  /* ================================================================
+     Battle layer split (v1.10.17): the leaders tuck IN behind the
+     boards and the hand, as in the supplied reference layout --
+     the opponent's lower body runs down behind the enemy field,
+     the player's lower body runs down behind the hand zone, and
+     only the head / upper body stands clear in its own zone.
+     Until now the layer order was an accident: the v1.10.15 rule
+     ".stage > *:not(.battle-bg){z-index:1}" has higher
+     specificity than the .board (z2) / .hand-wrap (z3) rules from
+     v1.3.1, so every stage child sat at z-index 1 and only DOM
+     order kept the cards in front. The stack is now explicit,
+     back to front:
+       battle background (z0) < leader zones (z1) < boards and
+       the revealed foe hand (z2) < centre bar (z3) < hand (z4).
+     The selectors below match or beat the blanket rule's
+     specificity and come after it, so the intended order holds
+     regardless of DOM order. The v1.10.16 figures are untouched
+     (whole body, contain, same tall boxes, still image, no
+     animation / filter / glow): their boxes keep reaching past
+     their zones, the zone boxes and panels stay overflow:visible
+     so the spill can leave the zone, and the boards / hand --
+     now formally in front -- hide the lower body where they
+     cover it, while the spill stays visible in the hand row's
+     gaps. The portrait itself takes no taps (pointer-events:
+     none): inside its zone the panel underneath still receives
+     the tap-for-detail / attack-target tap exactly as before,
+     and in the spill region the board and hand cards receive
+     their taps and drags with nothing of the leader in the way.
+     The leader orbs / gears / deck-grave pill live inside the
+     leader layer and are untouched.
+     ================================================================ */
+  .stage > .battle-bg{z-index:0;}
+  #cpuLeader{position:relative; z-index:1; overflow:visible;}
+  .stage > .player-leader-wrap{position:relative; z-index:1; overflow:visible;}
+  .stage > .board{position:relative; z-index:2;}
+  .stage > .foe-hand-reveal{position:relative; z-index:2;}
+  .stage > .center-bar{position:relative; z-index:3;}
+  .stage > .hand-wrap{position:relative; z-index:4;}
+  .leader-panel{overflow:visible;}
+  .leader-art.leader-portrait{pointer-events:none;}
 </style>
 </head>
 <body class="in-menu">
@@ -7567,7 +7608,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.16</span>
+      <span class="game-version" id="gameVersion">v1.10.17</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -21034,7 +21075,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.16"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.17"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
