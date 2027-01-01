@@ -6262,23 +6262,29 @@
   }
 
   /* ================================================================
-     Face-centred upper-body battle leaders (v1.10.14): battle
-     only, both sides. The portrait is no longer the full-body
-     contain view above: it uses the SAME face-centred crop
-     values solved for the deck-select banners (v1.7.7, reused
-     verbatim for the menu banner in v1.10.8), so each leader's
-     eye centre lands on the frame centre and the frame shows
-     the face and upper body. The frame itself is the leader
-     zone's full height (the same proportions as the banner
-     frames the values were solved for), so the face sits at
-     the centre of the visible zone and the deck / grave pill
-     rides on the chest below the chin. The illustration itself
-     stays a still image: no animation, no filter, no glow, no
-     mask fade. Gear display, defence / MP / life orbs, the
-     deck / grave pill, tap-for-detail and attack-target taps
-     are untouched. Every other screen (deck banners, menu
-     banner, encyclopedia, detail, result) keeps the views it
-     already had.
+     Full-body battle leaders, large (v1.10.16): battle only,
+     both sides. This replaces the v1.10.14 face-centred crop:
+     the supplied illustration is shown WHOLE again --
+     background-size:contain on the 3:4 box, no crop window, no
+     per-leader face offsets -- so the body is never cut by the
+     image itself. The box is much taller than the leader zone
+     and anchored to the zone's top edge, so each leader stands
+     large over the board like the reference layout: head and
+     torso in the zone, hips and legs running on behind the
+     board tray (opponent) and behind the board / hand rows
+     (player). Layer order is unchanged (leader zone z1, boards
+     z2, hand z3), so board and hand cards stay in front, their
+     taps keep priority, and the figure never blocks play. At
+     375x667 the opponent's box is ~168px tall with the zone
+     showing head to mid-thigh, and the player's is ~200px with
+     the zone showing head to below the knees; the legs then
+     continue behind the hand row. The illustration stays a
+     still image: no animation, no filter, no glow, no mask
+     fade. Gear display, defence / MP / life orbs, the deck /
+     grave pill, tap-for-detail and attack-target taps are
+     untouched. Every other screen (deck banners, menu banner,
+     encyclopedia, detail, result) keeps the views it already
+     had.
      ================================================================ */
   .leader-art.leader-portrait.leader-full,
   .player-side .leader-art.leader-portrait.leader-full,
@@ -6289,33 +6295,41 @@
     .leader-art.leader-portrait.leader-full,
   .stage:has(.foe-hand-reveal:not([hidden])) .player-side
     .leader-art.leader-portrait.leader-full{
-    top:auto; bottom:0; height:100%;
+    top:0; bottom:auto;
+    height:min(calc(100% + 76px), 198px, 195%);
     -webkit-mask-image:none; mask-image:none;
     filter:none;
-    background-size:auto 290%;
+    background-size:contain;
     background-position:50% 0%;
   }
-  /* Per-leader face windows for battle (v1.10.14): the deck
-     banner's solved values, shared verbatim (see the preset
-     banner rules) -- background-size is the image height as a
-     percentage of the frame height, background-position puts
-     the measured eye centre at the frame centre. */
-  .leader-art.leader-portrait.leader-full[data-leader="zain"]{background-size:auto 275%; background-position:54.9% 3.6%;}
-  .leader-art.leader-portrait.leader-full[data-leader="kanade"]{background-size:auto 280%; background-position:59.3% 12.2%;}
-  .leader-art.leader-portrait.leader-full[data-leader="erumina"]{background-size:auto 275%; background-position:55% 11.7%;}
-  .leader-art.leader-portrait.leader-full[data-leader="raiga"]{background-size:auto 375%; background-position:55.5% 0.9%;}
-  .leader-art.leader-portrait.leader-full[data-leader="miruka"]{background-size:auto 310%; background-position:51.8% 2.3%;}
-  .leader-art.leader-portrait.leader-full[data-leader="nagi"]{background-size:auto 417%; background-position:49.7% 0.8%;}
-  .leader-art.leader-portrait.leader-full[data-leader="rifa"]{background-size:auto 380%; background-position:56.2% 0.9%;}
-  .leader-art.leader-portrait.leader-full[data-leader="yukino"]{background-size:auto 350%; background-position:60.4% 2.1%;}
-  .leader-art.leader-portrait.leader-full[data-leader="hotaru"]{background-size:auto 330%; background-position:46.7% 5.4%;}
-  .leader-art.leader-portrait.leader-full[data-leader="reon"]{background-size:auto 380%; background-position:51.4% 0.9%;}
-  .leader-art.leader-portrait.leader-full[data-leader="mimi"]{background-size:auto 300%; background-position:60.8% 2.7%;}
-  .leader-art.leader-portrait.leader-full[data-leader="sarasa"]{background-size:auto 362%; background-position:46.1% 1%;}
-  .leader-art.leader-portrait.leader-full[data-leader="malik"]{background-size:auto 486%; background-position:51.8% 0.6%;}
-  .leader-art.leader-portrait.leader-full[data-leader="dolf"]{background-size:auto 350%; background-position:54.1% 1%;}
-  .leader-art.leader-portrait.leader-full[data-leader="meira"]{background-size:auto 284%; background-position:51.9% 1.4%;}
-  .leader-art.leader-portrait.leader-full[data-leader="mega"]{background-size:auto 375%; background-position:51.8% 0.9%;}
+  /* the player's figure stands taller still, reaching down
+     behind the hand row */
+  .player-side .leader-art.leader-portrait.leader-full{
+    height:min(calc(100% + 82px), 218px, 185%);
+  }
+  /* Full-hand / revealed-foe-hand shrink (v1.10.16): when the
+     zones shrink, the figures shrink with them -- still whole
+     (contain), just smaller, so the lower body stays in view
+     and the deck / grave pill stays clear of the face. */
+  .stage:has(.hand.many) .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden]))
+    .leader-art.leader-portrait.leader-full{
+    height:min(calc(100% + 46px), 168px, 168%);
+  }
+  .stage:has(.hand.many) .player-side
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden])) .player-side
+    .leader-art.leader-portrait.leader-full{
+    height:min(calc(100% + 52px), 188px, 160%);
+  }
+  /* landscape split: leaders sit beside the boards, so the
+     downward reach stays short of the centre bar / hand column */
+  @media(orientation:landscape) and (max-height:540px){
+    .leader-art.leader-portrait.leader-full,
+    .player-side .leader-art.leader-portrait.leader-full{
+      height:min(calc(100% + 40px), 190px, 150%);
+    }
+  }
 
   /* ================================================================
      Battle menu (v1.4.8): the ☰ button sits at the left end of
@@ -7553,7 +7567,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.15</span>
+      <span class="game-version" id="gameVersion">v1.10.16</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -21020,7 +21034,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.15"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.16"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
