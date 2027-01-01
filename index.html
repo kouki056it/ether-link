@@ -356,7 +356,7 @@
     font-size:9.5px; font-weight:700; opacity:.88;
   }
   /* targeting / selection */
-  .targetable{animation:pulse 1s ease-in-out infinite; cursor:pointer;}
+  .targetable{box-shadow:0 0 0 4px var(--target), 0 6px 14px rgba(0,0,0,.38); cursor:pointer;}
   @keyframes pulse{
     0%,100%{box-shadow:0 0 0 2.5px var(--target), 0 6px 14px rgba(0,0,0,.38);}
     50%{box-shadow:0 0 0 5.5px var(--target), 0 6px 14px rgba(0,0,0,.38);}
@@ -1054,7 +1054,7 @@
     content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
     background:linear-gradient(180deg, rgba(0,0,0,.28), transparent 34%, transparent 62%, rgba(0,0,0,.5));
   }
-  .leader-panel.targetable{animation:pulse 1s ease-in-out infinite;}
+  .leader-panel.targetable{box-shadow:0 0 0 4px var(--target), 0 6px 14px rgba(0,0,0,.38);}
   .leader-mark{
     z-index:2; top:50%; left:auto; right:31%;
     transform:translate(50%,-50%);
@@ -1116,7 +1116,7 @@
   }
   .mp-badge{background:radial-gradient(circle at 32% 26%, #a8e063, #3f9e2c 72%);}
   .life-badge{background:radial-gradient(circle at 32% 26%, #ff9a7a, #c22f2f 72%);}
-  .life-badge.low{animation:pulse 1s ease-in-out infinite;}
+  .life-badge.low{box-shadow:0 0 0 3.5px rgba(255,90,78,.9), 0 5px 12px rgba(0,0,0,.55), inset 0 -7px 12px rgba(0,0,0,.3);}
   .mp-badge b,.life-badge b{font-size:19px; text-shadow:0 1px 3px rgba(0,0,0,.5);}
   .mp-badge small{font-size:7.5px; font-weight:800; letter-spacing:.14em;}
   .life-badge small svg{width:10px; height:10px; display:block;}
@@ -2645,7 +2645,7 @@
       rgba(255,140,190,.15) 42%, rgba(255,236,170,.24) 50%,
       rgba(140,225,255,.15) 58%, transparent 68%);
     background-size:260% 260%;
-    animation:rarFoil 4.2s ease-in-out infinite alternate;}
+    background-position:50% 0;}
   .card-art.rar-T::before{
     background:linear-gradient(115deg, transparent 42%,
       rgba(160,240,225,.1) 50%, transparent 58%);}
@@ -2771,14 +2771,11 @@
   .card-art.is-evolved:not(.rar-L) .art-emblem{width:64%; opacity:1;}
   .card-art.rar-R .art-sparkles{opacity:.55;}
   .card-art.rar-SR .art-sparkles{opacity:.9;
-    filter:drop-shadow(0 0 3px rgba(255,214,110,.8));
-    animation:artTwinkle 3.8s ease-in-out infinite alternate;}
+    filter:drop-shadow(0 0 3px rgba(255,214,110,.8));}
   .card-art.rar-L .art-sparkles{opacity:1;
-    filter:drop-shadow(0 0 4px rgba(255,236,170,.9));
-    animation:artTwinkle 3.2s ease-in-out infinite alternate;}
+    filter:drop-shadow(0 0 4px rgba(255,236,170,.9));}
   .card-art.is-evolved:not(.rar-L) .art-sparkles{opacity:.95;
-    filter:drop-shadow(0 0 3px rgba(255,233,168,.85));
-    animation:artTwinkle 3.5s ease-in-out infinite alternate;}
+    filter:drop-shadow(0 0 3px rgba(255,233,168,.85));}
   @keyframes artTwinkle{
     from{opacity:.6;}
     to{opacity:1;}}
@@ -4711,7 +4708,6 @@
     border:15px dashed rgba(240,215,154,.2);
     box-shadow:inset 0 0 0 2px rgba(240,215,154,.16), 0 0 0 2px rgba(240,215,154,.1);
     transform:translate(-50%,-50%);
-    animation:gear-turn-c 46s linear infinite;
   }
   @keyframes gear-turn-c{
     from{transform:translate(-50%,-50%) rotate(0deg);}
@@ -4735,7 +4731,6 @@
     background:radial-gradient(circle, rgba(46,34,20,.88) 0 58%, rgba(24,17,10,.55) 72%, transparent 74%);
     box-shadow:inset 0 0 0 2px rgba(240,215,154,.28), 0 8px 20px rgba(0,0,0,.5);
     transform:translateY(-50%);
-    animation:gear-turn-l 38s linear infinite;
   }
   @keyframes gear-turn-l{
     from{transform:translateY(-50%) rotate(0deg);}
@@ -4844,7 +4839,6 @@
     background:radial-gradient(circle, rgba(227,188,98,.13) 0 34%, transparent 36%);
     box-shadow:inset 0 0 0 2px rgba(227,188,98,.3);
     transform:translate(-50%,-50%);
-    animation:gear-turn-c 52s linear infinite;
   }
   .center-bar::after{display:none;}
   .center-bar .turn-badge,.center-bar .hint,.center-bar #cancelBtn,
@@ -5436,7 +5430,6 @@
     border:15px dashed rgba(255,224,102,.26);
     box-shadow:inset 0 0 0 2px rgba(255,240,180,.3),
       0 0 0 2px rgba(255,240,180,.22);
-    animation:menu-gear-spin 70s linear infinite;
   }
   @keyframes menu-gear-spin{to{transform:rotate(360deg);}}
   /* ether pillar between the two leaders */
@@ -5465,7 +5458,6 @@
     border:9px dashed rgba(255,210,62,.95);
     background:radial-gradient(circle,#fff3cf 0 26%,#f5b301 27% 52%,#9a6202 100%);
     box-shadow:0 5px 0 rgba(3,48,92,.6), inset 0 2px 0 rgba(255,255,255,.6);
-    animation:menu-gear-spin 26s linear infinite;
   }
   .menu-hero{
     position:absolute; bottom:38px; z-index:3; display:block;
@@ -5913,7 +5905,7 @@
   /* targeting feedback (v1.6.4): a pulse ring on the leader
      PANEL zone only -- the leader illustration itself never
      glows, brightens or flashes */
-  .leader-panel.targetable{animation:pulse 1s ease-in-out infinite;}
+  .leader-panel.targetable{box-shadow:0 0 0 4px var(--target), 0 6px 14px rgba(0,0,0,.38);}
   .leader-panel.drop-hover{
     box-shadow:0 0 0 3.5px var(--target), 0 6px 14px rgba(0,0,0,.38) !important;
     filter:none;}
@@ -6604,7 +6596,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.6</span>
+      <span class="game-version" id="gameVersion">v1.9.7</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6635,7 +6627,6 @@
   <section id="selectScreen" class="hidden">
    <div class="screen-scroll">
     <div class="flow-steps" role="img" aria-label="デッキ作成ステップ 1 / 4：能力者選択"><span class="fs-dot now">1</span><span class="fs-line"></span><span class="fs-dot">2</span><span class="fs-line"></span><span class="fs-dot">3</span><span class="fs-line"></span><span class="fs-dot">4</span></div>
-    <p class="select-lead" id="selectLead">能力者を選んでください</p>
     <div class="select-topbar">
       <button class="btn" data-act="preset-open">登録デッキから選択</button>
       <button class="btn muse-mode compact" id="selectMuseBtn" data-act="muse-mode-toggle" aria-pressed="false">Muse最強と対戦</button>
@@ -6693,7 +6684,7 @@
         aria-label="ガイドへ戻る">‹ ガイド</button>
       <div>
         <h2>カード図鑑</h2>
-        <p id="dexHeadCount"></p>
+
       </div>
     </div>
     <div class="dex-tools">
@@ -8881,12 +8872,6 @@ function updateCpuModeUI(){
       ? (cpuDeckMode === "muse" ? "Muse最強と対戦中" : "Muse最強と対戦")
       : museModeButtonHTML();
   });
-  var lead = $("selectLead");
-  if(lead) lead.textContent = deckEditIntent
-    ? "能力者を選んでください"
-    : cpuDeckMode === "muse"
-    ? "Muse最強と対戦中：能力者を選んでください"
-    : "能力者を選んでください";
 }
 var lastPlayerPicks = null;
 var lastPlayerDeckIds = null;
@@ -15831,8 +15816,7 @@ function detailHTML(){
       if(!myTurn) instruct("あなたのターンに使えます");
       else if(G.player.mp < effCost("player", card)) instruct("MPが足りません（必要MP " + effCost("player", card) + "／現在 " + G.player.mp + "）");
       else if(effectTargetKind(card.effect) && !magicHasTarget("player", card)) instruct("対象がいません");
-      else if(effectTargetKind(card.effect)) instruct("光っている対象をタップ、または対象へドラッグ＆ドロップ");
-      else fireBtn("confirm");
+      else if(!effectTargetKind(card.effect)) fireBtn("confirm");
     } else {
       statChip(card.atk, card.life, null);
       desc = card.desc;
@@ -15846,9 +15830,6 @@ function detailHTML(){
       else if(hasEmpty && G.player.mp < effCost("player", card)) instruct("MPが足りません（必要MP " + effCost("player", card) + "／現在 " + G.player.mp + "）");
       else if(!hasEmpty && G.player.mp < minLevelUpCost)
         instruct("レベルアップにはMP " + minLevelUpCost + " が必要です（現在 " + G.player.mp + "）");
-      else if(hasEmpty && hasLevelUp && G.player.mp < minLevelUpCost)
-        instruct("光っている空き枠へセットできます（レベルアップはMP " + minLevelUpCost + " 必要で今は不足）");
-      else instruct("光っている枠をタップ、または枠へドラッグ＆ドロップでセット／レベルアップ");
     }
   } else if(d.kind === "board"){
     var c = G[d.side].board[d.slot];
@@ -15883,14 +15864,9 @@ function detailHTML(){
       if(statusText(c)) chip(statusText(c));
       statChip(effAtk(d.side, d.slot), c.life, c.maxLife);
       desc = c.card.desc;
-      if(d.side === "player"){
-        if(G.selection && G.selection.kind === "attacker" && G.selection.slot === d.slot)
-          instruct("攻撃先をタップ、または攻撃先へドラッグ＆ドロップ");
-        else if(!canAct(c) && G.turn === "player") instruct(c.status.paralysis ? "麻痺で行動できません" : c.status.petrify ? "石化で行動できません" : "このターンは攻撃済みです");
-        else if(myTurn) instruct("タップで攻撃先選択、ドラッグで直接攻撃できます");
-      } else if(myTurn){
-        instruct("攻撃するには味方のサモン済みクリーチャーを選んでください");
-      }
+      if(d.side === "player" && !canAct(c) && G.turn === "player"
+        && !(G.selection && G.selection.kind === "attacker" && G.selection.slot === d.slot))
+        instruct(c.status.paralysis ? "麻痺で行動できません" : c.status.petrify ? "石化で行動できません" : "このターンは攻撃済みです");
     }
   } else if(d.kind === "foeHand"){
     /* only reachable while the hand reveal is active (render
@@ -15992,8 +15968,6 @@ function detailHTML(){
         ? '<p class="leader-grave-list">' + graveList.join("、") + '</p>'
         : '<p class="leader-grave-list">まだありません</p>')
       + '</div>';
-    if(d.side === "player")
-      instruct("自分のスキルは能力者の横のスキルカードをタップしても確認・発動できます");
   } else if(d.kind === "skill"){
     var sk = G.player.leader.skills[d.index];
     if(!sk) return "";
@@ -16007,8 +15981,7 @@ function detailHTML(){
     if(sk.passive) instruct("対戦開始時に自動で発動しています");
     else if(!myTurn) instruct("あなたのターンに使えます");
     else if(!st.ok) instruct("今は使えません（" + st.reason + "）");
-    else if(effectTargetKind(sk.effect)) instruct("光っている対象をタップしてください");
-    else fireBtn("confirm-skill");
+    else if(!effectTargetKind(sk.effect)) fireBtn("confirm-skill");
   } else {
     return "";
   }
@@ -16158,7 +16131,7 @@ function renderMulligan(){
     + '<h2>初期手札</h2>'
     + '<p>'+(G.first==="player" ? "あなたが先攻です。" : foeName()+"が先攻です。")
     + (ONLINE && G.onlineFoeMulliganDone ? "相手は確定済みです。" : "")
-    + '交換するカードを選んでください。</p>'
+    + '</p>'
     + '<div class="mulligan-hand">'+cards+'</div>'
     + '<div class="mulligan-actions">'
     + '<button class="btn" data-act="mulligan-confirm"'+(picked ? "" : " disabled")+'>選んだ'+picked+'枚を交換して開始</button>'
@@ -17307,10 +17280,7 @@ function updateSelectChrome(){
     && (ONLINE.connected || ONLINE.sessionId));
   var museBtn = $("selectMuseBtn");
   if(museBtn) museBtn.style.display = onlineConfig ? "none" : "";
-  var lead = $("selectLead");
-  if(lead && onlineConfig)
-    lead.textContent = "能力者を選んでください";
-  else updateCpuModeUI();
+  if(!onlineConfig) updateCpuModeUI();
 }
 
 /* Deck creation flow (v1.7.8): 1 leader select / 2 skill select /
@@ -17401,9 +17371,6 @@ function renderSkillSelect(){
   $("skillSelectScreen").innerHTML =
     '<div class="ss-scroll">'
     + (skillEditMode === "home" ? "" : flowStepsHTML(2))
-    + '<p class="select-lead">'
-    + (skillEditMode === "home" ? "スキルを変更してください" : "スキルを選んでください")
-    + '</p>'
     + '<div class="ss-head">'
     +   leaderArtHTML(leader, "ss-portrait", true)
     +   '<div><h2>'+esc(leader.name)+'</h2><div class="title">'+esc(leader.title)+'</div></div>'
@@ -17553,9 +17520,6 @@ function renderDeckEdit(){
     +   '<button class="de-top-btn primary" id="deStartBtn" data-act="'
     +   (deckEditMode === "home" ? "deck-home-save" : "deck-start") + '"></button>'
     + '</div>'
-    + '<p class="select-lead">'
-    + (deckEditMode === "home" ? "カードを編集してください" : "デッキを編集してください")
-    + '</p>'
     + '<div class="de-reqbar" id="deReqBar" aria-label="スキルの発動条件タイプ"></div>'
     + '<div class="de-board-wrap">'
     +   '<div class="de-board" id="deBoard" aria-label="現在のデッキ"></div>'
@@ -17785,7 +17749,7 @@ function renderPool(){
   if(deckPage > pages - 1) deckPage = pages - 1;
   if(deckPage < 0) deckPage = 0;
   if(!deckListCards.length){
-    pool.innerHTML = '<p class="de-empty">条件に合うカードがありません。絞り込みを変えてみてください。</p>';
+    pool.innerHTML = '<p class="de-empty">条件に合うカードがありません</p>';
   } else {
     var slice = deckListCards.slice(deckPage * size, deckPage * size + size);
     var html = slice.map(deckTileHTML).join("");
@@ -17796,7 +17760,7 @@ function renderPool(){
   }
   var info = $("dePagerInfo");
   if(info) info.textContent = deckListCards.length
-    ? (deckPage + 1) + " / " + pages + " ページ（全" + deckListCards.length + "種）" : "";
+    ? (deckPage + 1) + " / " + pages : "";
   var prev = $("dePagePrev"), next = $("dePageNext");
   if(prev) prev.disabled = deckPage <= 0;
   if(next) next.disabled = deckPage >= pages - 1;
@@ -18402,8 +18366,6 @@ function renderPresetSelect(keepScroll){
   });
   $("presetScreen").innerHTML =
     '<div class="screen-scroll">'
-    + '<p class="select-lead">登録デッキを選んでください'
-    + (cpuDeckMode === "muse" ? '（Muse最強と対戦中）' : '') + '</p>'
     + '<div class="mode-bar"><button class="btn muse-mode" data-act="muse-mode-toggle" aria-pressed="'
     +   (cpuDeckMode === "muse" ? "true" : "false") + '">' + museModeButtonHTML() + '</button>'
     +   '<button class="btn matchup-open" data-act="matchup-open" data-from="preset">デッキ相性表'
@@ -18415,7 +18377,7 @@ function renderPresetSelect(keepScroll){
     + '</div>'
     + '<div class="preset-list" id="presetList">'
     +   (shown.length ? shown.map(presetCardHTML).join("")
-        : '<p class="preset-empty">条件に合う登録デッキがありません。絞り込みを変えてみてください。</p>')
+        : '<p class="preset-empty">条件に合う登録デッキがありません</p>')
     + '</div></div>'
     + (presetReturn === "menu" ? ""
         : '<div class="preset-back"><button class="btn" data-act="preset-back">'
@@ -18636,7 +18598,6 @@ function renderDeckRegister(){
   var actions, body;
   if(registerDone){
     body = flowStepsHTML(4)
-      + '<p class="select-lead">デッキを登録しました</p>'
       + '<div class="dr-done">登録デッキ「'+esc(registerName)+'」を保存しました</div>'
       + summary;
     actions =
@@ -18645,7 +18606,6 @@ function renderDeckRegister(){
       + (ONLINE ? "このデッキで確定する" : "このデッキで対戦開始") + '</button>';
   } else {
     body = flowStepsHTML(4)
-      + '<p class="select-lead">内容を確認して登録してください</p>'
       + headHTML
       + '<div class="dr-name-row"><label for="registerName">デッキ名</label>'
       + '<input class="dr-name" id="registerName" type="text" maxlength="30"'
@@ -19022,7 +18982,7 @@ function renderMatchup(){
   var rankOf = {};
   order.forEach(function(idx, r){ rankOf[idx] = r + 1; });
   var presets = MATCHUP.ids.map(function(id){ return presetById(id); });
-  var head = '<tr><th class="mu-corner">行＝自分のデッキ<br>列＝相手デッキ<br>セル＝勝率（%）</th>'
+  var head = '<tr><th class="mu-corner">勝率（%）</th>'
     + order.map(function(j){
         var p = presets[j];
         return '<th class="mu-col"><span class="mu-col-name">'
@@ -19064,7 +19024,6 @@ function renderMatchup(){
   $("matchupScreen").innerHTML =
     '<div class="screen-scroll">'
     + '<h2 class="mu-title">デッキ相性表</h2>'
-    + '<p class="mu-note">全15デッキ総当たり・各'+MATCHUP.games+'戦（'+MATCHUP.date+'測定）。勝率は目安です。</p>'
     + '<div class="mu-legend"><span>不利 10%</span><span class="bar"></span><span>五分 50%</span>'
     + '<span class="bar"></span><span>有利 90%</span></div>'
     + '<div class="mu-readout" id="muReadout"></div>'
@@ -19084,8 +19043,7 @@ function matchupCellDetail(i, j){
   var el = $("muReadout");
   if(el) el.textContent = (a ? a.name : MATCHUP.ids[i]) + " 対 " + (b ? b.name : MATCHUP.ids[j])
     + "：勝率" + matchupPct(i, j).toFixed(1) + "%（" + w + "勝" + l + "敗"
-    + (d ? d + "分" : "") + "／" + MATCHUP.games + "戦）"
-    + (i === j ? " ※ミラーマッチ（先攻・後攻" + (MATCHUP.games/2) + "戦ずつ）" : "");
+    + (d ? d + "分" : "") + "／" + MATCHUP.games + "戦）";
   var cells = document.querySelectorAll(".mu-cell.picked");
   cells.forEach(function(c){ c.classList.remove("picked"); });
   var cell = document.querySelector('.mu-cell[data-i="'+i+'"][data-j="'+j+'"]');
@@ -19256,10 +19214,6 @@ function renderDexChips(){
     + costs.map(function(c){
         return dexChipHTML("cost", String(c), "MP " + c);
       }).join("");
-  $("dexHeadCount").textContent =
-    "構築可能" + dexScopeCount("buildable") + "・進化"
-    + dexScopeCount("evolved") + "・専用"
-    + dexScopeCount("token") + "（全" + dexEntries.length + "種）";
 }
 function syncDexChips(){
   var f = dexFilter;
@@ -19357,20 +19311,15 @@ function dexTileHTML(entry, index){
     + '</span></button>';
 }
 function updateDexCounts(){
-  var scopeTotal = dexScopeCount(dexFilter.scope);
-  $("dexResultCount").innerHTML =
-    "条件に合う " + dexCards.length + "種"
-    + "<small>" + esc(dexScopeLabel(dexFilter.scope)) + " " + scopeTotal
-    + "種中／" + dexShown + "種を読み込み済み</small>";
+  $("dexResultCount").textContent = dexCards.length + "種";
   var more = $("dexMore");
   if(!dexCards.length){
     more.innerHTML = "";
   } else if(dexShown < dexCards.length){
-    more.innerHTML = "全" + dexCards.length + "種中 " + dexShown
-      + "種を表示中（スクロールで続きを表示）"
+    more.innerHTML = dexShown + " / " + dexCards.length + "種"
       + '<button class="btn" data-act="dex-more">もっと表示</button>';
   } else {
-    more.innerHTML = "全" + dexCards.length + "種を表示中";
+    more.innerHTML = "";
   }
 }
 function renderDexList(resetScroll){
@@ -19378,7 +19327,7 @@ function renderDexList(resetScroll){
   dexShown = Math.min(DEX_CHUNK, dexCards.length);
   $("dexGrid").innerHTML = dexCards.length
     ? dexCards.slice(0, dexShown).map(dexTileHTML).join("")
-    : '<p class="dex-empty">条件に合うカードがありません。<br>検索や絞り込みを変えてみてください。</p>';
+    : '<p class="dex-empty">条件に合うカードがありません</p>';
   if(resetScroll) $("dexScroll").scrollTop = 0;
   updateDexCounts();
   observeDexArt();
@@ -19571,8 +19520,7 @@ function renderCharaDex(){
     '<div class="dex-head chara-head">'
     + '<button class="btn" data-act="guide-back"'
     + ' aria-label="ガイドへ戻る">‹ ガイド</button>'
-    + '<div><h2>キャラ図鑑</h2>'
-    + '<p>能力者 全' + LEADERS.length + '人</p></div>'
+    + '<div><h2>キャラ図鑑</h2></div>'
     + '</div>'
     + '<div class="chara-scroll"><div class="chara-grid">'
     + LEADERS.map(function(l){
@@ -19768,7 +19716,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.6"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.7"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
