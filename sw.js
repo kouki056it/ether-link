@@ -1,5 +1,5 @@
-const CACHE = 'ether-link-v88';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'leader-art.css', 'leader-art2.css', 'leader-art3.css', 'leader-art4.css', 'leader-art5.css', 'leader-art6.css', 'leader-art7.css', 'leader-art8.css'];
+const CACHE = 'ether-link-v89';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'leader-art.css', 'leader-art2.css'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
