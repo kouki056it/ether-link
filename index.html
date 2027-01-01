@@ -1783,7 +1783,7 @@
      right edges of their area, centred vertically, small and
      semi-transparent so the cards beneath stay visible and
      tappable. The freed width and height go to the card
-     grids: the pool is 4 columns and the tray 10 (see
+     grids: the pool is 4 columns and the tray 6 (see
      poolCols / boardCols).
      v1.10.3: the pool's page-number pill is removed entirely
      and its corner of the frame goes back to the pool; only
@@ -1800,9 +1800,9 @@
   .de-nav-btn:active{background:rgba(58,45,27,.75);}
   /* a direction that cannot turn the page is not shown at
      all: a disabled overlay button would only sit on top of
-     the edge card and swallow its taps (the tray, at 10
-     columns, holds the whole deck on one page, so its
-     buttons stay hidden until paging is ever possible) */
+     the edge card and swallow its taps (v1.10.4: the tray
+     holds 12 of the 20 cards per page, so its buttons show
+     exactly while a second page exists) */
   .de-nav-btn:disabled{display:none;}
   .de-pager-info{position:absolute; right:5px; bottom:3px; z-index:20; pointer-events:none;
     font-size:10.5px; font-weight:800; line-height:1.5; color:rgba(240,215,154,.9);
@@ -1813,7 +1813,7 @@
   .de-tile-pad{display:block; visibility:hidden;}
   /* short viewports (a 667px-tall phone): the name line under
      each pool tile gives up its height so the page fits a
-     second row of cards; poolPageSize mirrors this rule */
+     second row of cards; fitPoolToPager mirrors this rule */
   @media(max-height:700px){
     #deckEditScreen .de-tile-name{display:none;}
   }
@@ -1826,7 +1826,7 @@
     border:1.5px solid #6b5836;
     box-shadow:inset 0 0 0 1px rgba(240,215,154,.10), 0 6px 16px rgba(0,0,0,.4);}
   .de-board{flex:1; min-width:0; display:grid;
-    grid-template-columns:repeat(10,minmax(0,1fr)); gap:5px; align-content:start;}
+    grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; align-content:start;}
   .de-slot{position:relative; display:block; width:100%; padding:0; margin:0;
     background:none; border:none; border-radius:7px; font-family:inherit; cursor:pointer;}
   .de-slot .card-thumb{width:100%; height:auto; aspect-ratio:44/61; display:block;}
@@ -1864,11 +1864,13 @@
     box-shadow:0 -12px 32px rgba(0,0,0,.6);}
   .de-panel[hidden]{display:none;}
   .de-panel .de-search-row{margin-bottom:7px;}
-  /* v1.10.2: the pool is 4 columns at every width; the rows
-     per page still follow the height the pager gets (see
-     poolPageSize) */
+  /* v1.10.4: the pool is fixed at 4 columns x 3 rows (12 per
+     page) at every width; when the pager is too short for
+     full-width tiles, fitPoolToPager narrows the grid (the
+     margin below centres it) so all 3 rows stay on screen at
+     the cards' true 44/61 ratio */
   .de-pool{display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:10px 5px; padding:2px 2px 6px; align-content:start;}
+    gap:10px 5px; padding:2px 2px 6px; align-content:start; margin:0 auto;}
   .de-tile{position:relative; display:block; width:100%; padding:0; margin:0;
     background:none; border:none; font-family:inherit; cursor:pointer; text-align:center;}
   .de-tile .card-thumb{width:100%; height:auto; aspect-ratio:44/61; display:block;}
@@ -4325,32 +4327,33 @@
       border-width:1.5px;}
     #deckEditScreen .de-board-wrap{margin-bottom:5px; padding:6px;
       border-radius:12px;}
-    /* v1.9.1: the deck tray grows one size on phones -- 8
-       columns x 3 rows instead of 10 x 2 -- so each mini thumb
-       is about a quarter wider and its cost / rarity / type /
-       stat badges scale up with it. The tray costs one extra
-       row of height; the pool below keeps several tappable
-       rows on a 375x667 screen. */
+    /* v1.10.4: the deck tray drops to 6 columns x 2 rows on
+       phones too (12 cards per page, the rest on the next
+       page), so each card is about 1.75x wider than the old
+       10-column mini thumbs and its cost / rarity / type /
+       stat badges scale back up to readable sizes with it.
+       The pool below keeps its fixed 3 rows: fitPoolToPager
+       narrows the pool grid to fit the height that is left. */
     #deckEditScreen .de-board{
-      grid-template-columns:repeat(10,minmax(0,1fr)); gap:5px;}
-    #deckEditScreen .de-slot{border-radius:5px;}
-    #deckEditScreen .de-board .card-thumb{border-radius:5px;}
+      grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px;}
+    #deckEditScreen .de-slot{border-radius:6px;}
+    #deckEditScreen .de-board .card-thumb{border-radius:6px;}
     #deckEditScreen .de-board .card-thumb .thumb-cost{
-      width:18px; height:18px; font-size:11.5px; border-width:1px;
-      top:1px; left:1px;}
+      width:21px; height:21px; font-size:13px; border-width:1.5px;
+      top:2px; left:2px;}
     #deckEditScreen .de-board .card-thumb .card-rarity{
-      min-width:16px; height:12px; padding:0 2px; font-size:7.5px;
-      border-radius:3px; top:1px; right:1px;}
+      min-width:19px; height:15px; padding:0 3px; font-size:8.5px;
+      border-radius:4px; top:2px; right:2px;}
     #deckEditScreen .de-board .card-thumb .card-types{
-      left:0; padding:1px; gap:1px;}
+      left:0; padding:2px; gap:2px;}
     #deckEditScreen .de-board .card-thumb .card-types .type-mark{
-      width:11px; height:11px; font-size:7px;}
+      width:14px; height:14px; font-size:8.5px;}
     #deckEditScreen .de-board .card-thumb .stats{
       bottom:-3px; left:-2px; right:-2px;}
     #deckEditScreen .de-board .card-thumb .atk-badge,
     #deckEditScreen .de-board .card-thumb .hp-badge{
-      width:17px; height:17px; min-width:17px; font-size:10px;
-      border-width:1px;}
+      width:21px; height:21px; min-width:21px; font-size:12px;
+      border-width:1.5px;}
     #deckEditScreen .de-filterzone{margin-bottom:5px;}
     #deckEditScreen .de-kind-tabs{padding:2px;}
     #deckEditScreen .de-kind-tab{padding:5px 0; font-size:11px;}
@@ -4363,8 +4366,9 @@
        .de-tile .card-thumb rule above already gives them that
        ratio, so no phone override is needed here at all. A
        375x667 phone fits 3 full rows instead of 4 cropped
-       ones; poolPageSize mirrors this geometry (it measures
-       the real tile height), and the pad tiles follow the
+       ones; the page is fixed at 3 rows (v1.10.4) and
+       fitPoolToPager narrows the grid when the taller deck
+       tray leaves less height, and the pad tiles follow the
        base 44/61 rule so the last page keeps the same fixed
        layout. */
     /* the sort / filter panels opened upward over the board
@@ -6650,7 +6654,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.3</span>
+      <span class="game-version" id="gameVersion">v1.10.4</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -17618,8 +17622,8 @@ function renderDeckEdit(){
     +   '<button class="de-nav-btn prev" id="dePagePrev" data-act="deck-page-prev" aria-label="前のページ">‹</button>'
     +   '<button class="de-nav-btn next" id="dePageNext" data-act="deck-page-next" aria-label="次のページ">›</button>'
     /* v1.10.3: no page-number pill under the pool -- the space
-       it sat in belongs to the pool frame (poolPageSize now
-       measures the pager's full height). Pages still turn
+       it sat in belongs to the pool frame (v1.10.4:
+       fitPoolToPager uses the pager's full height). Pages still turn
        with the ‹ › buttons and a horizontal swipe. */
     + '</div>';
   boardPage = 0; /* v1.10.1: the tray restarts at its first page */
@@ -17726,13 +17730,14 @@ function deckTileHTML(card){
    and the empty dashed frames only ever trail the deck's
    last card.
    v1.10.2: the pager buttons float over the tray's left and
-   right edges instead of sitting in a row under it, and the
-   tray is 10 columns (matching the .de-board CSS) at every
-   width, so a full 20-card deck fits on a single page and
-   the pager only matters for shorter decks' empty slots. */
+   right edges instead of sitting in a row under it.
+   v1.10.4: the tray is 6 columns (matching the .de-board
+   CSS) at every width -- 12 larger cards per page instead of
+   20 mini thumbs on one page, so a full deck spans 2 pages
+   and the ‹ › pager does the rest. */
 var boardPage = 0;
 function boardCols(){
-  return 10; /* v1.10.2: 10 columns at every width */
+  return 6; /* v1.10.4: 6 columns at every width */
 }
 function boardPageSize(){
   return boardCols() * 2;
@@ -17774,6 +17779,9 @@ function renderBoard(){
   var prev = $("deBoardPrev"), next = $("deBoardNext");
   if(prev) prev.disabled = boardPage <= 0;
   if(next) next.disabled = boardPage >= pages - 1;
+  /* v1.10.4: the tray's height follows its page, and the pool
+     below it re-fits its 3 rows to whatever height is left */
+  fitPoolToPager();
 }
 function filteredDeckCards(){
   var f = deckFilter, q = f.q.trim();
@@ -17804,8 +17812,8 @@ function filteredDeckCards(){
 /* The pool is 1040 cards. v1.9.6: instead of a scrolling
    list that rendered tiles in chunks, the pool is shown one
    fixed page at a time. A page is a full grid -- 4 columns
-   (v1.10.2) and the rows are fitted to the height the pager
-   actually gets (1-4) --
+   x 3 rows (v1.10.4; the tile size, not the row count,
+   adapts to the height the pager gets) --
    and the last page is padded with invisible tiles, so every
    page has the same fixed layout and a card's position inside
    its page never moves. Turning a page just re-renders: no
@@ -17816,36 +17824,47 @@ var deckPage = 0;
 function poolCols(){
   return 4; /* v1.10.2: 4 columns at every width */
 }
+function poolRows(){
+  return 3; /* v1.10.4: 3 rows at every width */
+}
 function poolPageSize(){
-  var cols = poolCols(), rows = 2;
+  /* v1.10.4: fixed at 4 x 3 = 12 per page, whatever height
+     the pager gets -- fitPoolToPager below shrinks the tiles
+     (never crops or squashes them) when 3 full-width rows
+     would not fit */
+  return poolCols() * poolRows();
+}
+/* v1.10.4: keep all 3 pool rows on screen at the cards' true
+   44/61 ratio. The grid normally fills the pager's width; if
+   3 rows at that width would run taller than the pager (the
+   deck tray grew in v1.10.4 and took the height), the grid
+   is narrowed -- and centred by its CSS margin -- just
+   enough for the 3 rows to fit exactly. */
+function fitPoolToPager(){
   var pager = $("dePoolPager"), pool = $("dePool");
-  if(pager && pool){
-    var w = pool.clientWidth, avail = pager.clientHeight;
-    /* v1.10.3: the pool's page-number pill is gone, so the
-       pool frame gets the pager's full height -- the only
-       reserve left is the pool grid's own vertical padding */
-    var cs = window.getComputedStyle ? getComputedStyle(pool) : null;
-    if(cs) avail -= (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-    if(w > 0 && avail > 0){
-      var mq = window.matchMedia;
-      var phone = !!(mq && mq("(max-width:600px)").matches);
-      var gap = phone ? 4 : 10;
-      /* on short viewports the tile name line is hidden (see
-         the max-height rule by the pager CSS), so there a tile
-         is just its thumb */
-      var nameH = (mq && mq("(max-height:700px)").matches) ? 0 : 15;
-      var tileW = (w - (cols - 1) * 5) / cols;
-      /* v1.10.3: a tile is the card's true 44/61 height at
-         every width -- phones are no longer cropped to 44/37,
-         so a short screen fits fewer rows (3 on a 375x667
-         phone) instead of squashing the cards */
-      var tileH = tileW * 61 / 44 + nameH;
-      rows = Math.floor((avail + gap) / (tileH + gap));
-      if(rows < 1) rows = 1;
-      if(rows > 4) rows = 4;
-    }
-  }
-  return cols * rows;
+  if(!pager || !pool) return;
+  pool.style.width = "";
+  var avail = pager.clientHeight, fullW = pool.clientWidth;
+  if(!(avail > 0) || !(fullW > 0)) return;
+  var cs = window.getComputedStyle ? getComputedStyle(pool) : null;
+  var padT = cs ? (parseFloat(cs.paddingTop) || 0) : 0;
+  var padB = cs ? (parseFloat(cs.paddingBottom) || 0) : 0;
+  var padL = cs ? (parseFloat(cs.paddingLeft) || 0) : 0;
+  var padR = cs ? (parseFloat(cs.paddingRight) || 0) : 0;
+  var rowGap = cs ? (parseFloat(cs.rowGap) || 0) : 0;
+  var colGap = cs ? (parseFloat(cs.columnGap) || 0) : 0;
+  var cols = poolCols(), rows = poolRows();
+  /* on short viewports the tile name line is hidden (see the
+     max-height rule by the pager CSS), so there a tile is
+     just its thumb */
+  var mq = window.matchMedia;
+  var nameH = (mq && mq("(max-height:700px)").matches) ? 0 : 15;
+  var tileH = (avail - padT - padB - (rows - 1) * rowGap) / rows;
+  var thumbH = tileH - nameH;
+  if(!(thumbH > 0)) return;
+  var tileW = Math.floor(thumbH * 44 / 61);
+  var fitW = tileW * cols + (cols - 1) * colGap + padL + padR;
+  if(fitW > 0 && fitW < fullW) pool.style.width = fitW + "px";
 }
 function deckPageCount(){
   return Math.max(1, Math.ceil(deckListCards.length / poolPageSize()));
@@ -17878,6 +17897,7 @@ function renderPool(){
   if(prev) prev.disabled = deckPage <= 0;
   if(next) next.disabled = deckPage >= pages - 1;
   observeLazyThumbs(pool);
+  fitPoolToPager();
 }
 /* update tile states in place so the current page stays put */
 function refreshDeckTiles(){
@@ -19838,7 +19858,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.3"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.4"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
