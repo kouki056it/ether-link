@@ -1717,13 +1717,15 @@
      equipped skills' required suits in a bar up top (greyed
      out until a card of that type is in the deck, lit in
      normal colours once one is), the current deck on a board
-     tray below it (tap a card to take it out) and the filter
-     row (kind tabs + 並び順 / フィルタ buttons; their panels
-     drop down over the pool). Only the lower block scrolls:
-     the card pool as a tile grid (tap to add; the badge on a
-     tile shows how many copies are already in the deck). No
-     leader portrait, deck name, deck count or per-type
-     breakdown is shown here. --- */
+     tray below it and the filter row (kind tabs + 並び順 /
+     フィルタ buttons; their panels drop down over the pool).
+     Only the lower block scrolls: the card pool as a tile grid
+     (the badge on a tile shows how many copies are already in
+     the deck). No leader portrait, deck name, deck count or
+     per-type breakdown is shown here.
+     v1.9.1: moving cards is drag & drop (pool tile onto the
+     tray to add, tray card onto the pool to remove); a tap on
+     either opens the card detail instead of moving it. --- */
   .de-fixed{flex:none;}
   .de-topbar{flex:none; display:flex; align-items:center; justify-content:space-between;
     gap:8px; margin-bottom:7px;}
@@ -1824,6 +1826,35 @@
     text-overflow:ellipsis;}
   #dePoolMore .de-more{text-align:center; color:var(--sub);
     font-size:12px; font-weight:700; padding:10px 0 4px;}
+
+  /* ---------- card editor drag & drop + tap detail (v1.9.1):
+     moving cards is drag & drop first -- a pool tile dragged
+     onto the tray joins the deck, a tray card dragged onto the
+     pool leaves it -- and a plain tap opens the card detail
+     instead of moving anything. While a drag is in flight the
+     one valid drop zone is lit, and it brightens under the
+     finger / cursor. Long-press callouts and text selection
+     stay out of the way of both gestures. ---------- */
+  #deckEditScreen .de-tile, #deckEditScreen .de-slot{
+    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+  .de-board-wrap.de-drop-zone{border-color:#7ed957;
+    box-shadow:0 0 0 3px rgba(126,217,87,.45),
+      inset 0 0 0 1px rgba(240,215,154,.10), 0 6px 16px rgba(0,0,0,.4);}
+  .de-board-wrap.de-drop-hover{border-color:#c9f5ae;
+    box-shadow:0 0 0 5px rgba(126,217,87,.85), 0 6px 16px rgba(0,0,0,.4);}
+  .de-pool-scroll.de-drop-zone{box-shadow:inset 0 0 0 3px rgba(126,217,87,.4);}
+  .de-pool-scroll.de-drop-hover{box-shadow:inset 0 0 0 4px rgba(126,217,87,.9);
+    background:rgba(126,217,87,.07);}
+  /* add / remove buttons inside the editor's card detail
+     (the panel itself reuses the dex detail styles) */
+  .de-detail-actions{display:flex; gap:8px; margin-top:12px;}
+  .de-detail-actions .btn{flex:1; min-height:46px; padding:10px 6px;
+    border-radius:99px; font-size:13.5px; white-space:nowrap;
+    background:linear-gradient(180deg,#3a2d1b,#241a10); color:#f0d79a;
+    border:1.5px solid #8a6d35;}
+  .de-detail-actions .btn.primary{background:linear-gradient(180deg,#d9a441,#a9761f);
+    border:2px solid #f0d79a; color:#2a1c05; font-weight:800;}
+  .de-detail-actions .btn:disabled{opacity:.4;}
 
   /* ---------- deck creation flow steps (v1.7.8): 1 leader /
      2 skills / 3 deck edit / 4 register. Minimal numbered dots
@@ -4222,25 +4253,31 @@
       border-width:1.5px;}
     #deckEditScreen .de-board-wrap{margin-bottom:5px; padding:6px;
       border-radius:12px;}
+    /* v1.9.1: the deck tray grows one size on phones -- 8
+       columns x 3 rows instead of 10 x 2 -- so each mini thumb
+       is about a quarter wider and its cost / rarity / type /
+       stat badges scale up with it. The tray costs one extra
+       row of height; the pool below keeps several tappable
+       rows on a 375x667 screen. */
     #deckEditScreen .de-board{
-      grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px;}
+      grid-template-columns:repeat(8,minmax(0,1fr)); gap:5px;}
     #deckEditScreen .de-slot{border-radius:5px;}
     #deckEditScreen .de-board .card-thumb{border-radius:5px;}
     #deckEditScreen .de-board .card-thumb .thumb-cost{
-      width:15px; height:15px; font-size:10px; border-width:1px;
+      width:18px; height:18px; font-size:11.5px; border-width:1px;
       top:1px; left:1px;}
     #deckEditScreen .de-board .card-thumb .card-rarity{
-      min-width:13px; height:10px; padding:0 2px; font-size:6.5px;
+      min-width:16px; height:12px; padding:0 2px; font-size:7.5px;
       border-radius:3px; top:1px; right:1px;}
     #deckEditScreen .de-board .card-thumb .card-types{
       left:0; padding:1px; gap:1px;}
     #deckEditScreen .de-board .card-thumb .card-types .type-mark{
-      width:8.5px; height:8.5px; font-size:5.5px;}
+      width:11px; height:11px; font-size:7px;}
     #deckEditScreen .de-board .card-thumb .stats{
       bottom:-3px; left:-2px; right:-2px;}
     #deckEditScreen .de-board .card-thumb .atk-badge,
     #deckEditScreen .de-board .card-thumb .hp-badge{
-      width:14px; height:14px; min-width:14px; font-size:8.5px;
+      width:17px; height:17px; min-width:17px; font-size:10px;
       border-width:1px;}
     #deckEditScreen .de-filterzone{margin-bottom:5px;}
     #deckEditScreen .de-kind-tabs{padding:2px;}
@@ -4458,7 +4495,7 @@
     border:2px solid rgba(240,215,154,.85);
     box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,14,8,.35);
   }
-  .lc-portrait{width:88px; height:88px; border-radius:14px;}
+    .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
   .preset-portrait{width:60px; height:60px; border-radius:12px;}
@@ -6520,7 +6557,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.0</span>
+      <span class="game-version" id="gameVersion">v1.9.1</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16395,15 +16432,16 @@ window.addEventListener("blur", function(){
 window.addEventListener("resize", function(){
   if(dragState) dragState.targetCache = null;
 });
-/* keep the page from scrolling while a card is being dragged */
+/* keep the page from scrolling while a card is being dragged
+   (battle drag, or the deck editor's drag since v1.9.1) */
 document.addEventListener("touchmove", function(ev){
-  if(dragState) ev.preventDefault();
+  if(dragState || deDrag) ev.preventDefault();
 }, {passive:false});
 document.addEventListener("dragstart", function(ev){
-  if(dragPending || dragState) ev.preventDefault();
+  if(dragPending || dragState || deDragPending || deDrag) ev.preventDefault();
 });
 document.addEventListener("contextmenu", function(ev){
-  if(dragPending || dragState) ev.preventDefault();
+  if(dragPending || dragState || deDragPending || deDrag) ev.preventDefault();
 });
 
 /* ================= battle menu (v1.4.8) =================
@@ -16505,7 +16543,7 @@ document.addEventListener("keydown", function(ev){
 });
 document.addEventListener("click", function(ev){
   if(suppressClick){ suppressClick = false; return; } /* click trailing a drag */
-  if(dragState) return; /* no taps while a card is mid-drag */
+  if(dragState || deDrag) return; /* no taps while a card is mid-drag */
   if(ev.target && ev.target.id === "dexDetailOverlay"){
     closeDexDetail(); return;
   }
@@ -16740,23 +16778,17 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(act === "register-list"){ openPresetSelect("deck"); return; }
-  if(act === "deck-add" || act === "deck-remove"){
-    var dc = CARD_BY_ID[el.getAttribute("data-id")];
-    if(!dc) return;
-    if(act === "deck-add"){
-      if(!canDeckAdd(dc)) return;
-      deckCounts[dc.id] = (deckCounts[dc.id] || 0) + 1;
-    } else {
-      if(!deckCounts[dc.id]) return;
-      deckCounts[dc.id]--;
-      if(!deckCounts[dc.id]) delete deckCounts[dc.id];
-    }
-    markPresetEdited();
-    updateDeckChrome();
-    if(deckFilter.onlyDeck && !deckCounts[dc.id]) renderPool(true);
-    else refreshDeckTiles();
+  /* v1.9.1: a tap on a pool tile or a tray card no longer moves
+     the card -- moving is drag & drop (see the editor drag
+     section) -- it opens the card detail, whose buttons are the
+     deliberate way to add / remove one copy. */
+  if(act === "deck-detail"){
+    openEditorCardDetail(el.getAttribute("data-id"));
     return;
   }
+  if(act === "de-detail-close"){ closeEditorCardDetail(); return; }
+  if(act === "de-detail-add"){ editorDetailChange(1); return; }
+  if(act === "de-detail-remove"){ editorDetailChange(-1); return; }
   if(act === "deck-panel"){
     var panel = el.getAttribute("data-panel");
     deckPanelOpen = deckPanelOpen === panel ? "" : panel;
@@ -17465,7 +17497,7 @@ function renderDeckEdit(){
     + '</p>'
     + '<div class="de-reqbar" id="deReqBar" aria-label="スキルの発動条件タイプ"></div>'
     + '<div class="de-board-wrap">'
-    +   '<div class="de-board" id="deBoard" aria-label="現在のデッキ（タップで1枚外す）"></div>'
+    +   '<div class="de-board" id="deBoard" aria-label="現在のデッキ"></div>'
     + '</div>'
     + '<div class="de-filterzone">'
     + '<div class="de-tabbar">'
@@ -17576,30 +17608,32 @@ function updateDeckChrome(){
   renderBoard();
 }
 /* Pool tile: the card face, a badge with the copies already in
-   the deck, and the name underneath. Tapping adds one copy
-   (deck-add); a tile that cannot take another copy (2 in, or
-   the deck is full) is dimmed. */
+   the deck, and the name underneath. Dragging a tile onto the
+   deck tray adds one copy; tapping it opens the card detail
+   (v1.9.1). A tile that cannot take another copy (2 in, or the
+   deck is full) is dimmed. */
 function deckTileHTML(card){
   var n = deckCounts[card.id] || 0;
   return '<button class="de-tile'+(n ? " in-deck" : "")+(canDeckAdd(card) ? "" : " cant")+'"'
-    + ' data-tile="'+card.id+'" data-act="deck-add" data-id="'+card.id+'"'
-    + ' aria-label="'+esc(card.name)+'をデッキに入れる（現在'+n+'枚）">'
+    + ' data-tile="'+card.id+'" data-act="deck-detail" data-id="'+card.id+'"'
+    + ' aria-label="'+esc(card.name)+'の詳細（現在'+n+'枚）">'
     + cardThumbHTML(card)
     + '<span class="de-tile-cnt" aria-hidden="true">×'+n+'</span>'
     + '<span class="de-tile-name">'+esc(card.name)+'</span>'
     + '</button>';
 }
 /* The board on top: the deck's cards on a tray, sorted by cost;
-   tapping a card takes one copy out (deck-remove) and empty
-   slots stay as dashed frames. */
+   dragging a card onto the pool takes one copy out, tapping it
+   opens the card detail (v1.9.1), and empty slots stay as
+   dashed frames. */
 function renderBoard(){
   var board = $("deBoard");
   if(!board) return;
   var cards = deckIdList().map(function(id){ return CARD_BY_ID[id]; }).filter(Boolean)
     .sort(function(a, b){ return a.cost - b.cost || (a.name < b.name ? -1 : 1); });
   var html = cards.map(function(c){
-    return '<button class="de-slot" data-act="deck-remove" data-id="'+c.id+'"'
-      + ' aria-label="'+esc(c.name)+'を1枚外す" title="'+esc(c.name)+'">'
+    return '<button class="de-slot" data-act="deck-detail" data-id="'+c.id+'"'
+      + ' aria-label="'+esc(c.name)+'の詳細" title="'+esc(c.name)+'">'
       + cardThumbHTML(c) + '</button>';
   }).join("");
   for(var i = cards.length; i < DECK_SIZE; i++)
@@ -17697,9 +17731,297 @@ function refreshDeckTiles(){
     tile.classList.toggle("cant", !canDeckAdd(card));
     var cnt = tile.querySelector(".de-tile-cnt");
     if(cnt) cnt.textContent = "×"+n;
-    tile.setAttribute("aria-label", card.name+"をデッキに入れる（現在"+n+"枚）");
+    tile.setAttribute("aria-label", card.name+"の詳細（現在"+n+"枚）");
   });
 }
+
+/* ---------- card editor: tap detail (v1.9.1) ----------
+   Tapping a pool tile or a tray card opens this detail panel
+   (rendered into the dex detail overlay, reusing its styles)
+   instead of moving the card. The two buttons at the bottom
+   are the deliberate add / remove path; the everyday way to
+   move cards is the drag & drop below. */
+var editorDetailId = null;
+function openEditorCardDetail(cardId){
+  if(!CARD_BY_ID[cardId]) return;
+  editorDetailId = cardId;
+  renderEditorCardDetail();
+  $("dexDetailOverlay").classList.remove("hidden");
+}
+function closeEditorCardDetail(){
+  editorDetailId = null;
+  var ov = $("dexDetailOverlay");
+  if(!ov) return;
+  ov.classList.add("hidden");
+  ov.innerHTML = "";
+}
+function renderEditorCardDetail(){
+  var c = CARD_BY_ID[editorDetailId];
+  if(!c) return;
+  var ov = $("dexDetailOverlay");
+  if(!ov) return;
+  var el = ELEMENTS[c.el] || { name:"", color:"#8a6d2f" };
+  var types = c.types || [];
+  var n = deckCounts[c.id] || 0;
+  function row(term, valueHTML){
+    return "<div><dt>" + esc(term) + "</dt><dd>" + valueHTML + "</dd></div>";
+  }
+  ov.innerHTML =
+      '<div class="dex-detail-panel" role="dialog" aria-modal="true"'
+    +   ' aria-label="' + esc(c.name) + 'の詳細">'
+    + '<div class="dex-detail-top">'
+    +   '<div class="dex-detail-pos">デッキに ' + n + ' / ' + deckMaxFor(c) + ' 枚</div>'
+    +   '<button class="dex-detail-close" data-act="de-detail-close"'
+    +     ' aria-label="詳細を閉じる">×</button>'
+    + '</div>'
+    + '<div class="dex-detail-main">'
+    +   '<div class="dex-detail-art">'
+    +     cardArtHTML(c) + dexArtOverlaysHTML(c)
+    +   '</div>'
+    +   '<div class="dex-detail-info">'
+    +     '<h3>' + esc(c.name) + '</h3>'
+    +     '<dl class="dex-detail-rows">'
+    +       row("種類", c.effect ? "マジック" : "クリーチャー")
+    +       row("属性", elMark(c.el) + esc(el.name) + "属性")
+    +       row("コスト", "MP " + c.cost)
+    +       row("レアリティ", esc(c.rarity))
+    +       (c.effect ? "" : row("タイプ", types.length
+              ? types.map(typeMark).join("") + esc(types.join("・"))
+              : "なし"))
+    +       (c.effect ? "" : row("攻防",
+              "攻撃力" + c.atk + "／ライフ" + c.life))
+    +     '</dl>'
+    +   '</div>'
+    + '</div>'
+    + '<p class="dex-detail-desc">' + esc(c.desc || "追加効果なし") + '</p>'
+    + '<div class="de-detail-actions">'
+    +   '<button class="btn" data-act="de-detail-remove"'
+    +     (n ? "" : " disabled") + '>1枚外す</button>'
+    +   '<button class="btn primary" data-act="de-detail-add"'
+    +     (canDeckAdd(c) ? "" : " disabled") + '>デッキに入れる</button>'
+    + '</div>'
+    + '</div>';
+}
+function editorDetailChange(delta){
+  var c = CARD_BY_ID[editorDetailId];
+  if(!c) return;
+  if(delta > 0){
+    if(!canDeckAdd(c)) return;
+    deckCounts[c.id] = (deckCounts[c.id] || 0) + 1;
+  } else {
+    if(!deckCounts[c.id]) return;
+    deckCounts[c.id]--;
+    if(!deckCounts[c.id]) delete deckCounts[c.id];
+  }
+  markPresetEdited();
+  updateDeckChrome();
+  if(deckFilter.onlyDeck && !deckCounts[c.id]) renderPool(true);
+  else refreshDeckTiles();
+  renderEditorCardDetail();
+}
+
+/* ---------- card editor: drag & drop (v1.9.1) ----------
+   The basic way to move cards in the editor: drag a pool tile
+   onto the deck tray to add one copy, drag a tray card onto
+   the pool to take one copy out. Tap and drag are kept apart
+   the same way as in battle -- a press that ends without a
+   drag is a tap (the click handler opens the detail above).
+   A mouse drag starts on movement (>=10px); a touch drag
+   starts on a short hold (300ms) so a swipe that means
+   "scroll the pool" never turns into a drag, and once the
+   drag is live the page is kept from scrolling (the shared
+   touchmove guard below). The ghost follows the pointer on
+   animation frames and the one valid drop zone stays lit,
+   brightening while the card is over it. An invalid drop
+   flies the card back and changes nothing. */
+var deDragPending = null;  /* press on a tile / slot, not yet dragging */
+var deDrag = null;         /* active editor drag (or flying back) */
+var deDragFrameQueued = false;
+
+function startDeDrag(x, y){
+  var p = deDragPending;
+  if(!p) return;
+  deDragPending = null;
+  if(p.timer) clearTimeout(p.timer);
+  var src = p.src;
+  if(!src || !document.body.contains(src)) return;
+  var thumb = src.querySelector(".card-thumb") || src;
+  var rect = thumb.getBoundingClientRect();
+  var ghost = thumb.cloneNode(true);
+  ghost.removeAttribute("data-thumb-id");
+  ghost.classList.add("drag-ghost");
+  ghost.style.width = rect.width + "px";
+  ghost.style.height = rect.height + "px";
+  document.body.appendChild(ghost);
+  src.classList.add("drag-source");
+  var screen = $("deckEditScreen");
+  var zone = screen ? screen.querySelector(p.fromDeck ? ".de-pool-scroll" : ".de-board-wrap") : null;
+  if(zone) zone.classList.add("de-drop-zone");
+  deDrag = { pointerId:p.pointerId, id:p.id, fromDeck:p.fromDeck, src:src,
+    ghost:ghost, zone:zone,
+    zoneRect: zone ? zone.getBoundingClientRect() : null,
+    grabDX:p.lastX - rect.left, grabDY:p.lastY - rect.top,
+    lastX:x, lastY:y, hover:false, returning:false };
+  document.body.classList.add("dragging");
+  try{ document.body.setPointerCapture(p.pointerId); }catch(e){}
+  positionDeGhost(x, y);
+  updateDeDropHover(x, y);
+}
+function positionDeGhost(x, y){
+  var d = deDrag;
+  if(!d) return;
+  d.ghost.style.transform =
+    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY) + "px) scale(1.06) rotate(-2deg)";
+}
+function deOverZone(x, y){
+  var d = deDrag;
+  if(!d || !d.zoneRect) return false;
+  var r = d.zoneRect;
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+function updateDeDropHover(x, y){
+  var d = deDrag;
+  if(!d || !d.zone) return;
+  var on = deOverZone(x, y);
+  if(on !== d.hover){
+    d.hover = on;
+    d.zone.classList.toggle("de-drop-hover", on);
+  }
+}
+function flushDeDragMove(){
+  deDragFrameQueued = false;
+  var d = deDrag;
+  if(!d || d.returning) return;
+  positionDeGhost(d.lastX, d.lastY);
+  updateDeDropHover(d.lastX, d.lastY);
+}
+function cleanupDeDragVisuals(){
+  var d = deDrag;
+  if(d){
+    if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if(d.src) d.src.classList.remove("drag-source");
+    if(d.zone) d.zone.classList.remove("de-drop-zone", "de-drop-hover");
+  }
+  document.body.classList.remove("dragging");
+}
+function applyDeDrop(d){
+  var card = CARD_BY_ID[d.id];
+  if(!card) return;
+  if(!d.fromDeck){
+    if(!canDeckAdd(card)) return;
+    deckCounts[card.id] = (deckCounts[card.id] || 0) + 1;
+  } else {
+    if(!deckCounts[card.id]) return;
+    deckCounts[card.id]--;
+    if(!deckCounts[card.id]) delete deckCounts[card.id];
+  }
+  markPresetEdited();
+  updateDeckChrome();
+  if(deckFilter.onlyDeck && !deckCounts[card.id]) renderPool(true);
+  else refreshDeckTiles();
+}
+function finishDeDrag(x, y, cancelled){
+  var d = deDrag;
+  if(!d || d.returning) return;
+  suppressClick = true; /* the click trailing this drag is not a tap */
+  if(!cancelled && deOverZone(x, y)){
+    cleanupDeDragVisuals();
+    deDrag = null;
+    applyDeDrop(d);
+    return;
+  }
+  /* invalid drop: fly back to the source, change nothing */
+  d.returning = true;
+  if(d.zone) d.zone.classList.remove("de-drop-hover");
+  document.body.classList.remove("dragging");
+  var done = function(){
+    cleanupDeDragVisuals();
+    deDrag = null;
+  };
+  var reduced = window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced || !d.src || !document.body.contains(d.src)){ done(); return; }
+  var thumb = d.src.querySelector(".card-thumb") || d.src;
+  var rect = thumb.getBoundingClientRect();
+  d.ghost.style.transition = "transform .22s ease";
+  requestAnimationFrame(function(){
+    d.ghost.style.transform =
+      "translate(" + rect.left + "px," + rect.top + "px) scale(1) rotate(0deg)";
+  });
+  setTimeout(done, 240);
+}
+document.addEventListener("pointerdown", function(ev){
+  if(deDragPending || deDrag) return;
+  if(!ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+  var screen = $("deckEditScreen");
+  if(!screen || screen.classList.contains("hidden")) return;
+  if(editorDetailId) return; /* the detail panel is open above the editor */
+  var regOv = $("deckRegOverlay");
+  if(regOv && !regOv.classList.contains("hidden")) return;
+  var el = ev.target.closest ? ev.target.closest(".de-tile, .de-slot") : null;
+  if(!el || !screen.contains(el) || el.classList.contains("empty")) return;
+  var id = el.getAttribute("data-id");
+  if(!id || !CARD_BY_ID[id]) return;
+  var pid = ev.pointerId;
+  deDragPending = {
+    pointerId:pid, id:id, fromDeck:el.classList.contains("de-slot"), src:el,
+    startX:ev.clientX, startY:ev.clientY, lastX:ev.clientX, lastY:ev.clientY,
+    mouse:ev.pointerType === "mouse",
+    timer:setTimeout(function(){
+      if(deDragPending && deDragPending.pointerId === pid)
+        startDeDrag(deDragPending.lastX, deDragPending.lastY);
+    }, 300)
+  };
+});
+document.addEventListener("pointermove", function(ev){
+  if(deDrag && !deDrag.returning && ev.pointerId === deDrag.pointerId){
+    ev.preventDefault();
+    deDrag.lastX = ev.clientX; deDrag.lastY = ev.clientY;
+    if(!deDragFrameQueued){
+      deDragFrameQueued = true;
+      requestAnimationFrame(flushDeDragMove);
+    }
+    return;
+  }
+  var p = deDragPending;
+  if(!p || ev.pointerId !== p.pointerId) return;
+  p.lastX = ev.clientX; p.lastY = ev.clientY;
+  var dx = ev.clientX - p.startX, dy = ev.clientY - p.startY;
+  if(dx * dx + dy * dy >= 100){
+    if(p.mouse) startDeDrag(ev.clientX, ev.clientY);
+    else {
+      /* a moving touch is scrolling the pool, not dragging */
+      if(p.timer) clearTimeout(p.timer);
+      deDragPending = null;
+    }
+  }
+});
+function endDePointer(ev, cancelled){
+  if(deDrag && ev.pointerId === deDrag.pointerId){
+    finishDeDrag(ev.clientX, ev.clientY, cancelled);
+    return;
+  }
+  var p = deDragPending;
+  if(p && ev.pointerId === p.pointerId){
+    if(p.timer) clearTimeout(p.timer);
+    deDragPending = null; /* a tap: the click handler opens the detail */
+  }
+}
+document.addEventListener("pointerup", function(ev){ endDePointer(ev, false); });
+document.addEventListener("pointercancel", function(ev){ endDePointer(ev, true); });
+window.addEventListener("blur", function(){
+  if(deDragPending){
+    if(deDragPending.timer) clearTimeout(deDragPending.timer);
+    deDragPending = null;
+  }
+  if(deDrag && !deDrag.returning) finishDeDrag(0, 0, true);
+});
+/* the drop zone's cached rect goes stale if the viewport
+   changes mid-drag; re-read it instead of trusting the cache */
+window.addEventListener("resize", function(){
+  if(deDrag && deDrag.zone)
+    deDrag.zoneRect = deDrag.zone.getBoundingClientRect();
+});
 document.addEventListener("input", function(ev){
   if(ev.target && ev.target.id === "deSearch"){
     deckFilter.q = ev.target.value;
@@ -19300,7 +19622,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.0"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.1"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
