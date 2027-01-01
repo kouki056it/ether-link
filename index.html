@@ -4654,6 +4654,7 @@
      in v1.10.9 came from the 576x768 downscale, not the format.
      Still CSS backgrounds, still fetched only when a view
      actually shows that leader. */
+  
   .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
@@ -5468,10 +5469,11 @@
      screen carries no duplicate entry points. Fits 375x667 on
      one screen with generous whitespace. */
   body.in-menu{
-    background:
-      repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 2px, transparent 2px 42px),
-      repeating-linear-gradient(-45deg, rgba(0,38,84,.22) 0 2px, transparent 2px 42px),
-      linear-gradient(180deg,#0b5d9f 0%,#073f74 58%,#052f5c 100%);
+    /* v1.10.13: the battle menu shares the summoning-circle
+       background (.summon-bg) with every other menu screen;
+       this dark base only shows through during the layer's
+       fade and matches its palette. */
+    background:radial-gradient(circle at 50% 60%, #2a1a4d 0%, #150c2e 52%, #070412 100%);
   }
   body.in-menu header.top{display:none;}
   /* v1.9.8: the card editor drops the game title header too --
@@ -5496,12 +5498,10 @@
     position:relative; overflow:hidden; width:100%; max-width:560px;
     margin:0 auto; padding:18px 16px 10px;
     color:#fff;
-    background:
-      radial-gradient(ellipse 90% 34% at 50% 40%, rgba(174,231,255,.42), transparent 68%),
-      repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 2px, transparent 2px 36px),
-      repeating-linear-gradient(-45deg, rgba(0,48,102,.10) 0 2px, transparent 2px 36px),
-      linear-gradient(180deg,#2aa9e8 0%,#1283cc 42%,#0a68b2 74%,#07558f 100%);
-    box-shadow:0 0 0 2px rgba(190,231,255,.35), 0 18px 44px rgba(0,24,58,.5);
+    /* v1.10.13: no background of its own -- the shared
+       summoning-circle layer (.summon-bg) shows through,
+       like on every other menu screen. */
+    background:transparent;
   }
   #menuScreen button{font-family:inherit; -webkit-tap-highlight-color:transparent;}
   #menuScreen button:focus-visible{
@@ -5642,36 +5642,20 @@
     color:#dff2ff; text-shadow:0 1px 3px rgba(3,48,92,.85);}
   .menu-deck b{color:#ffe98a; overflow-wrap:break-word;}
 
-  /* --- selected deck's leader banner + full-screen leader
-     background (v1.10.7; background back to the full-body
-     view in v1.10.10): the banner follows the reference
-     layout -- a number plaque and the leader's figure on the
-     left, the leader's name in the middle, and the shared
-     stat panel (shield = defence, green orb = initial MP, red
-     orb = life) on the right. Only stats the leader really has
-     are shown (no Rank / BP). The banner's figure keeps the
-     face-centred upper-body crop (v1.10.8), while the
-     full-screen background shows the leader's whole figure
-     (background-size:contain, centred -- the v1.10.7 view).
-     The background art is shown at its normal colours and
-     brightness -- no dark scrim, no grey-out overlay (removed
-     in v1.10.8); the title, banner and buttons keep their
-     readability from their own opaque panels and text shadows
-     instead. Tapping the banner opens that deck's deck home
-     (deck edit) screen. Banner and background are re-rendered
-     with the selected deck (see renderMenuBanner). */
-  .menu-bg{
-    position:absolute; inset:0; z-index:0; pointer-events:none;
-    overflow:hidden;
-  }
-  .menu-bg .leader-art.leader-full.menu-bg-art{
-    position:absolute; inset:0; width:100%; height:100%;
-    aspect-ratio:auto; background-size:contain;
-    background-position:50% 50%;
-  }
-  /* (v1.10.10) The v1.10.8 per-leader face windows for the
-     menu background are gone with the full-body view: one
-     contain rule above now serves every leader. */
+  /* --- selected deck's leader banner (v1.10.7): the banner
+     follows the reference layout -- a number plaque and the
+     leader's figure on the left, the leader's name in the
+     middle, and the shared stat panel (shield = defence,
+     green orb = initial MP, red orb = life) on the right.
+     Only stats the leader really has are shown (no Rank / BP).
+     The banner's figure keeps the face-centred upper-body
+     crop (v1.10.8). Tapping the banner opens that deck's deck
+     home (deck edit) screen. The banner is re-rendered with
+     the selected deck (see renderMenuBanner).
+     (v1.10.13: the full-body leader art that used to fill the
+     screen behind the banner is gone -- the battle menu now
+     sits on the shared summoning-circle background like every
+     other menu screen.) */
   .menu-banner{
     position:relative; display:flex; align-items:center; gap:9px;
     width:100%;
@@ -6996,26 +6980,26 @@
      v1.10.12: shared menu background -- 案3「大召喚陣の回転リング」
      (from the background mock). A fixed, CSS/SVG-only layer sits
      behind every menu-type screen (deck / guide / dex / leader
-     select / deck edit / online lobby ...). Two screens are
-     exempt and keep their own backdrop exactly as before:
-       - the battle menu (home, #menuScreen): its selected
-         leader's full-body art (.menu-bg) -- the layer is hidden
-         while body.in-menu, and #menuScreen's own background
-         covers it regardless;
-       - the battle screen itself: hidden while body.in-battle.
-     Visibility is driven purely by those body classes, which
-     syncMenuChrome / the battle code already maintain, so no
-     script change is needed. The rings are kept faint and the
-     panels on these screens are opaque, so text and buttons stay
-     readable; the layer is pointer-events:none and paints once
-     (transform-only rotation), keeping phones light. */
+     select / deck edit / online lobby ...).
+     v1.10.13: the battle menu (home, #menuScreen) uses this same
+     layer too -- its old full-body leader art background
+     (.menu-bg) is gone and #menuScreen paints no background of
+     its own, so the circle shows through like everywhere else.
+     Only the battle screen itself stays exempt: the layer is
+     hidden while body.in-battle.
+     Visibility is driven purely by that body class, which the
+     battle code already maintains, so no script change is
+     needed. The rings are kept faint and the panels on these
+     screens are opaque, so text and buttons stay readable; the
+     layer is pointer-events:none and paints once (transform-only
+     rotation), keeping phones light. */
   .summon-bg{
     position:fixed; inset:0; z-index:0; overflow:hidden;
     pointer-events:none; opacity:0; visibility:hidden;
     transition:opacity .45s ease, visibility 0s linear .45s;
     background:radial-gradient(circle at 50% 60%, #2a1a4d 0%, #150c2e 52%, #070412 100%);
   }
-  body:not(.in-menu):not(.in-battle) .summon-bg{
+  body:not(.in-battle) .summon-bg{
     opacity:1; visibility:visible;
     transition:opacity .45s ease;
   }
@@ -7061,8 +7045,9 @@
 </head>
 <body class="in-menu">
 <!-- v1.10.12: shared summoning-circle background (案3) for the
-     menu-type screens; hidden on the battle menu (home) and in
-     battle -- see the .summon-bg rules at the end of the styles. -->
+     menu-type screens; v1.10.13: the battle menu (home) included
+     too; hidden only in battle -- see the .summon-bg rules at
+     the end of the styles. -->
 <div class="summon-bg" id="summonBg" aria-hidden="true">
   <div class="summon-floor-glow"></div>
   <div class="summon-circle">
@@ -7171,21 +7156,21 @@
     </details>
   </header>
 
-  <!-- menu (home) screen (v1.0.8; v1.10.7; v1.10.8; v1.10.10):
+  <!-- menu (home) screen (v1.0.8; v1.10.7; v1.10.8; v1.10.13):
        title, the selected deck leader's banner and three battle
        buttons only; deck / dex / matchup / rules live in the
-       shared bottom tab bar below every screen. The selected
-       leader's full-body art fills the screen behind the UI at
-       full brightness (.menu-bg, filled by renderMenuBanner)
-       and the banner above the battle buttons shows that
-       leader's face-centred upper body in the reference layout;
-       tapping the banner opens that deck's deck home (deck
-       edit) screen. -->
+       shared bottom tab bar below every screen. The banner
+       above the battle buttons shows the selected leader's
+       face-centred upper body in the reference layout; tapping
+       the banner opens that deck's deck home (deck edit)
+       screen. The screen itself sits on the shared
+       summoning-circle background (.summon-bg) -- the
+       full-body leader art background was removed in v1.10.13
+       so the battle menu matches every other menu screen. -->
   <section id="menuScreen" aria-label="メニュー">
-    <div class="menu-bg" id="menuBg" aria-hidden="true"></div>
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.12</span>
+      <span class="game-version" id="gameVersion">v1.10.13</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -18884,23 +18869,23 @@ function setSelectedDeck(id){
 function updateMenuDeckLabel(){
   renderMenuBanner(selectedDeck());
 }
-/* Battle menu leader banner + background (v1.10.7; v1.10.8):
-   the banner shows the selected deck's leader in the reference
-   layout -- deck number plaque, the leader's face-centred
-   upper-body crop, the leader's name (with the deck name under
-   it) and the shared stat panel (shield = defence, green orb =
+/* Battle menu leader banner (v1.10.7; v1.10.8): the banner
+   shows the selected deck's leader in the reference layout --
+   deck number plaque, the leader's face-centred upper-body
+   crop, the leader's name (with the deck name under it) and
+   the shared stat panel (shield = defence, green orb =
    initial MP, red orb = life; real leader stats only, no Rank
-   / BP). The same leader's full-body art fills the whole
-   menu screen behind the UI at normal brightness (no scrim;
-   the banner's own figure stays a face-centred upper-body
-   crop). Tapping the banner opens the selected deck's
-   deck home (see the menu-banner action). Called wherever the
+   / BP). Tapping the banner opens the selected deck's deck
+   home (see the menu-banner action). Called wherever the
    selected deck can change (deck select, menu open, startup),
-   so both always follow the deck in use. */
+   so it always follows the deck in use.
+   (v1.10.13: the full-body leader art that used to fill the
+   menu screen behind the banner is no longer rendered -- the
+   battle menu background is the shared summoning-circle layer
+   now.) */
 function renderMenuBanner(d){
   var banner = $("menuBanner");
-  var bg = $("menuBg");
-  if(!banner && !bg) return;
+  if(!banner) return;
   var leader = d ? LEADERS.filter(function(l){ return l.id === d.leader; })[0] : null;
   if(banner){
     if(!leader){
@@ -18923,9 +18908,6 @@ function renderMenuBanner(d){
         + '</div>'
         + presetStatsHTML(leader);
     }
-  }
-  if(bg){
-    bg.innerHTML = leader ? leaderArtHTML(leader, "menu-bg-art", true) : "";
   }
 }
 /* Take the selected deck into battle: offline this starts a CPU
@@ -20445,7 +20427,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.12"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.13"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
