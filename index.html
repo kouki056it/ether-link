@@ -540,7 +540,18 @@
   body.dragging{cursor:grabbing; overscroll-behavior:none; touch-action:none;}
   body.dragging *{cursor:grabbing !important;}
   .drag-ghost{
-    position:fixed; left:0; top:0; z-index:60; pointer-events:none; margin:0 !important;
+    /* v1.9.4: position and display carry !important. The editor's
+       ghost is a clone of a .card-thumb <span>, and the plain
+       .card-thumb rule further down this stylesheet (same
+       specificity, later in source order) used to win the tie:
+       the ghost stayed position:relative / display:inline, so
+       its width and height collapsed to a 2x26px sliver sitting
+       in the body flow at the bottom of the screen and the card
+       never visibly followed the finger, in the editor only.
+       (The battle ghost clones .hand-card, whose rule sits
+       above this one, so battle drags were unaffected.) */
+    position:fixed !important; display:block !important;
+    left:0; top:0; z-index:60; pointer-events:none; margin:0 !important;
     box-shadow:0 20px 36px rgba(0,0,0,.55); will-change:transform;
     /* v1.9.2: no easing on the ghost -- the source card's own
        transition (e.g. .hand-card's transform .18s ease) used to
@@ -6572,7 +6583,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.3</span>
+      <span class="game-version" id="gameVersion">v1.9.4</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16298,6 +16309,10 @@ function startDrag(x, y){
   var ghost = src.cloneNode(true);
   ghost.removeAttribute("data-act");
   ghost.classList.add("drag-ghost");
+  ghost.style.position = "fixed"; /* v1.9.4: same inline footing as the editor ghost */
+  ghost.style.display = "block";
+  ghost.style.left = "0";
+  ghost.style.top = "0";
   ghost.style.transition = "none"; /* v1.9.2: the clone inherits .hand-card's transform transition; kill it inline so nothing eases the follow (finishDrag re-sets it for the fly-back) */
   ghost.classList.remove("targetable");
   var fxInGhost = ghost.querySelectorAll(".fx");
@@ -17884,7 +17899,21 @@ function editorDetailChange(delta){
    still -- still arms the drag, and the ghost starts from the
    finger's current point, not the press point. The one valid
    drop zone stays lit, brightening while the card is over it;
-   an invalid drop flies the card back and changes nothing. */
+   an invalid drop flies the card back and changes nothing.
+   v1.9.4: the pointer machinery above was actually fine -- a
+   probe drag showed pointermove flowing and the ghost's
+   transform tracking the finger exactly. The card still never
+   appeared because the ghost itself was broken: it clones a
+   .card-thumb <span>, and the plain .card-thumb rule (later in
+   the stylesheet, equal specificity) overrode .drag-ghost's
+   position:fixed, leaving an inline, position:relative box
+   whose width/height collapsed to a 2x26px sliver in the body
+   flow. .drag-ghost now pins position/display with !important
+   and both drag starters pin them inline too. Also, a tray
+   card grabbed and moved at once now starts its drag on
+   movement (the tray never scrolls, so the move can only be a
+   drag); pool tiles keep the hold, since their moves are also
+   the pool's scroll gesture. */
 var deDragPending = null;  /* press on a tile / slot, not yet dragging */
 var deDrag = null;         /* active editor drag (or flying back) */
 var deDragFrameQueued = false;
@@ -17904,6 +17933,13 @@ function startDeDrag(x, y){
   var ghost = thumb.cloneNode(true);
   ghost.removeAttribute("data-thumb-id");
   ghost.classList.add("drag-ghost");
+  /* v1.9.4: pin the ghost's footing inline as well as in the
+     .drag-ghost rule, so no later stylesheet rule for the cloned
+     element's own classes can collapse it again */
+  ghost.style.position = "fixed";
+  ghost.style.display = "block";
+  ghost.style.left = "0";
+  ghost.style.top = "0";
   ghost.style.transition = "none"; /* v1.9.2: never ease the follow; finishDeDrag re-sets a transition only for the fly-back */
   ghost.style.width = rect.width + "px";
   ghost.style.height = rect.height + "px";
@@ -18113,10 +18149,12 @@ document.addEventListener("pointermove", function(ev){
       p.scrollY = p.startY;
       p.velY = 0; p.lastMoveT = 0;
     } else {
-      /* a moving touch on a tray card is neither a drag (no
-         hold yet) nor a scroll (the tray does not scroll) */
-      if(p.timer) clearTimeout(p.timer);
-      deDragPending = null;
+      /* v1.9.4: a tray card sits in the fixed block, which never
+         scrolls, so a moving touch there has nothing else it
+         could mean: start the drag on movement, like the mouse,
+         instead of cancelling the press outright (a grabbed tray
+         card that was moved at once used to just do nothing) */
+      startDeDrag(ev.clientX, ev.clientY);
     }
   }
 });
@@ -19748,7 +19786,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.3"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.4"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
