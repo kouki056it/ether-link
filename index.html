@@ -1840,7 +1840,18 @@
      finger / cursor. Long-press callouts and text selection
      stay out of the way of both gestures. ---------- */
   #deckEditScreen .de-tile, #deckEditScreen .de-slot{
-    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;}
+    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+    /* v1.9.3: like the battle cards, a press on a card is never
+       the browser's to claim as a scroll (the global manipulation
+       rule let the compositor take the gesture over mid-drag and
+       cancel the pointer, so the ghost died on the first move).
+       Pointer events now flow to the drag code for the whole
+       press; a swipe is still judged a scroll in JS and moves
+       the pool by hand (see the pending pointermove branch). */
+    touch-action:none;}
+  /* v1.9.3: while an editor drag is live the pool cannot scroll
+     at all; cleanupDeDragVisuals restores the starting offset */
+  #deckEditScreen.de-drag-on .de-pool-scroll{overflow-y:hidden;}
   .de-board-wrap.de-drop-zone{border-color:#7ed957;
     box-shadow:0 0 0 3px rgba(126,217,87,.45),
       inset 0 0 0 1px rgba(240,215,154,.10), 0 6px 16px rgba(0,0,0,.4);}
@@ -6561,7 +6572,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.2</span>
+      <span class="game-version" id="gameVersion">v1.9.3</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -17843,31 +17854,49 @@ function editorDetailChange(delta){
   renderEditorCardDetail();
 }
 
-/* ---------- card editor: drag & drop (v1.9.1) ----------
+/* ---------- card editor: drag & drop (v1.9.1, reworked v1.9.3) ----------
    The basic way to move cards in the editor: drag a pool tile
    onto the deck tray to add one copy, drag a tray card onto
    the pool to take one copy out. Tap and drag are kept apart
    the same way as in battle -- a press that ends without a
    drag is a tap (the click handler opens the detail above).
    A mouse drag starts on movement (>=10px); a touch drag
-   starts on a short hold (300ms) so a swipe that means
-   "scroll the pool" never turns into a drag, and once the
-   drag is live the page is kept from scrolling (the shared
-   touchmove guard below). The ghost follows the pointer
-   synchronously on every pointermove (v1.9.2: no animation-
-   frame lag, freshest coalesced point, touch drags lifted
-   slightly above the fingertip) and the one valid drop zone
-   stays lit, brightening while the card is over it. An invalid drop
-   flies the card back and changes nothing. */
+   starts on a short hold so a swipe that means "scroll the
+   pool" never turns into a drag.
+   v1.9.3: on a real phone the v1.9.1/v1.9.2 version lost the
+   drag the moment the finger moved. The tiles only had the
+   global touch-action:manipulation and the pool pan-y, so once
+   the hold fired, the browser claimed the gesture as a scroll
+   and cancelled the pointer -- the ghost never followed. The
+   tiles and slots are touch-action:none now (the same footing
+   as the battle cards): every pointermove of a press reaches
+   the handlers below, the ghost is positioned synchronously
+   from the freshest coalesced point with no frame of lag, and
+   the pool is locked for the whole drag (the .de-drag-on CSS
+   above plus the shared touchmove guard). The tap / swipe
+   judgment is unchanged, only its machinery moved into JS:
+   a touch press that travels past DE_SLOP before the hold
+   fires is a scroll swipe, and since the browser no longer
+   scrolls under a press, the pending handler scrolls the pool
+   by the finger's own delta and flicks it with a little
+   momentum on release. The hold is 240ms with 14px of drift
+   allowed, so a real fingertip -- which never sits perfectly
+   still -- still arms the drag, and the ghost starts from the
+   finger's current point, not the press point. The one valid
+   drop zone stays lit, brightening while the card is over it;
+   an invalid drop flies the card back and changes nothing. */
 var deDragPending = null;  /* press on a tile / slot, not yet dragging */
 var deDrag = null;         /* active editor drag (or flying back) */
 var deDragFrameQueued = false;
+var DE_HOLD_MS = 240;      /* touch hold that arms a drag */
+var DE_SLOP = 14;          /* px of drift a hold / tap may have */
 
 function startDeDrag(x, y){
   var p = deDragPending;
   if(!p) return;
   deDragPending = null;
   if(p.timer) clearTimeout(p.timer);
+  stopDeMomentum();
   var src = p.src;
   if(!src || !document.body.contains(src)) return;
   var thumb = src.querySelector(".card-thumb") || src;
@@ -17886,10 +17915,12 @@ function startDeDrag(x, y){
   deDrag = { pointerId:p.pointerId, id:p.id, fromDeck:p.fromDeck, src:src,
     ghost:ghost, zone:zone,
     zoneRect: zone ? zone.getBoundingClientRect() : null,
+    pool:p.pool || null, poolTop:p.pool ? p.pool.scrollTop : 0,
     grabDX:p.lastX - rect.left, grabDY:p.lastY - rect.top,
     liftY:p.liftY || 0,
     lastX:x, lastY:y, hover:false, returning:false };
   document.body.classList.add("dragging");
+  if(screen) screen.classList.add("de-drag-on"); /* pool scroll lock (CSS above) */
   try{ document.body.setPointerCapture(p.pointerId); }catch(e){}
   positionDeGhost(x, y);
   updateDeDropHover(x, y);
@@ -17923,13 +17954,39 @@ function flushDeDragMove(){
   if(!d || d.returning) return;
   updateDeDropHover(d.lastX, d.lastY);
 }
+/* v1.9.3: momentum for the hand-driven pool scroll -- a flick
+   keeps gliding after the finger lifts, like the native scroll
+   it replaces. Any new press on a tile stops it. */
+var deMomentumFrame = 0;
+function stopDeMomentum(){
+  if(deMomentumFrame){ cancelAnimationFrame(deMomentumFrame); deMomentumFrame = 0; }
+}
+function startDeMomentum(p){
+  var pool = p.pool, v = p.velY; /* px per frame at release */
+  if(!pool || !isFinite(v) || Math.abs(v) < 0.4) return;
+  if(window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var step = function(){
+    deMomentumFrame = 0;
+    v *= 0.94;
+    var before = pool.scrollTop;
+    pool.scrollTop = before + v;
+    if(Math.abs(v) >= 0.4 && pool.scrollTop !== before)
+      deMomentumFrame = requestAnimationFrame(step);
+  };
+  deMomentumFrame = requestAnimationFrame(step);
+}
 function cleanupDeDragVisuals(){
   var d = deDrag;
   if(d){
     if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
     if(d.src) d.src.classList.remove("drag-source");
     if(d.zone) d.zone.classList.remove("de-drop-zone", "de-drop-hover");
+    /* v1.9.3: the pool sat locked at the drag's starting offset */
+    if(d.pool && d.pool.scrollTop !== d.poolTop) d.pool.scrollTop = d.poolTop;
   }
+  var screen = $("deckEditScreen");
+  if(screen) screen.classList.remove("de-drag-on");
   document.body.classList.remove("dragging");
 }
 function applyDeDrop(d){
@@ -17991,15 +18048,18 @@ document.addEventListener("pointerdown", function(ev){
   var id = el.getAttribute("data-id");
   if(!id || !CARD_BY_ID[id]) return;
   var pid = ev.pointerId;
+  stopDeMomentum(); /* a fresh press catches a gliding pool */
   deDragPending = {
     pointerId:pid, id:id, fromDeck:el.classList.contains("de-slot"), src:el,
     startX:ev.clientX, startY:ev.clientY, lastX:ev.clientX, lastY:ev.clientY,
     mouse:ev.pointerType === "mouse",
+    pool:el.closest ? el.closest(".de-pool-scroll") : null,
+    scrolling:false, scrollY:ev.clientY, velY:0, lastMoveT:0,
     liftY:(ev.pointerType === "touch" || ev.pointerType === "pen") ? 14 : 0,
     timer:setTimeout(function(){
-      if(deDragPending && deDragPending.pointerId === pid)
+      if(deDragPending && deDragPending.pointerId === pid && !deDragPending.scrolling)
         startDeDrag(deDragPending.lastX, deDragPending.lastY);
-    }, 300)
+    }, DE_HOLD_MS)
   };
 });
 document.addEventListener("pointermove", function(ev){
@@ -18020,11 +18080,41 @@ document.addEventListener("pointermove", function(ev){
   var p = deDragPending;
   if(!p || ev.pointerId !== p.pointerId) return;
   p.lastX = ev.clientX; p.lastY = ev.clientY;
+  if(p.scrolling){
+    /* v1.9.3: this press is a scroll swipe. The tiles are
+       touch-action:none, so the browser leaves the pool alone
+       and the swipe is driven from here, 1:1 with the finger,
+       with the release velocity kept for the momentum glide. */
+    ev.preventDefault();
+    var sdy = p.scrollY - ev.clientY;
+    p.scrollY = ev.clientY;
+    if(sdy && p.pool){
+      p.pool.scrollTop += sdy;
+      var now = ev.timeStamp || performance.now();
+      if(p.lastMoveT){
+        var dt = now - p.lastMoveT;
+        if(dt > 0) p.velY = 0.75 * p.velY + 0.25 * (sdy * 16.7 / dt);
+      }
+      p.lastMoveT = now;
+    }
+    return;
+  }
   var dx = ev.clientX - p.startX, dy = ev.clientY - p.startY;
-  if(dx * dx + dy * dy >= 100){
+  var limit = p.mouse ? 100 : DE_SLOP * DE_SLOP;
+  if(dx * dx + dy * dy >= limit){
     if(p.mouse) startDeDrag(ev.clientX, ev.clientY);
-    else {
-      /* a moving touch is scrolling the pool, not dragging */
+    else if(p.pool){
+      /* travelled past the slop before the hold fired: a scroll
+         swipe, not a drag. The whole swipe counts, slop included,
+         so the pool does not jump when the hand-over happens. */
+      if(p.timer) clearTimeout(p.timer);
+      p.scrolling = true;
+      suppressClick = true; /* the click trailing a swipe is not a tap */
+      p.scrollY = p.startY;
+      p.velY = 0; p.lastMoveT = 0;
+    } else {
+      /* a moving touch on a tray card is neither a drag (no
+         hold yet) nor a scroll (the tray does not scroll) */
       if(p.timer) clearTimeout(p.timer);
       deDragPending = null;
     }
@@ -18038,7 +18128,9 @@ function endDePointer(ev, cancelled){
   var p = deDragPending;
   if(p && ev.pointerId === p.pointerId){
     if(p.timer) clearTimeout(p.timer);
-    deDragPending = null; /* a tap: the click handler opens the detail */
+    deDragPending = null;
+    if(p.scrolling && !cancelled) startDeMomentum(p);
+    /* otherwise a tap: the click handler opens the detail */
   }
 }
 document.addEventListener("pointerup", function(ev){ endDePointer(ev, false); });
@@ -19656,7 +19748,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.2"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.3"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
