@@ -4334,7 +4334,25 @@
     #deckEditScreen .de-kind-tabs{padding:2px;}
     #deckEditScreen .de-kind-tab{padding:5px 0; font-size:11px;}
     #deckEditScreen .de-tool-btn{padding:5px 10px; font-size:12px;}
-    #deckEditScreen .de-pool{gap:8px 5px;}
+    #deckEditScreen .de-pool{gap:4px 5px; padding:0 2px 2px;}
+    #deckEditScreen .de-pager-bar{padding-top:4px;}
+    /* v1.10.0: a pool page now holds 4 rows on a 375x667 phone
+       (5 cols x 4 rows = 20 cards). The pool thumb keeps its
+       width but is cropped to a 44/37 frame: the art layer
+       inside keeps its full 44/61 height, so the picture is
+       cut at the bottom edge instead of being squashed, and
+       the cost / rarity / type / stat overlays re-anchor
+       inside the shorter frame at their usual sizes, so they
+       stay exactly as readable as before. The deck tray, the
+       filter row and the top bar keep their sizes; only the
+       pool tiles and the row gap shrink. poolPageSize mirrors
+       this geometry, and the pad tiles follow it so the last
+       page keeps the same fixed layout. */
+    #deckEditScreen .de-tile .card-thumb{aspect-ratio:44/37; overflow:hidden;}
+    #deckEditScreen .de-tile .card-thumb .card-art{height:calc(100% * 61 / 37);}
+    #deckEditScreen .de-tile .card-thumb .card-types{top:22px;}
+    #deckEditScreen .de-tile .card-thumb .stats{bottom:0;}
+    #deckEditScreen .de-tile-pad .de-pad-thumb{aspect-ratio:44/37;}
     /* the sort / filter panels opened upward over the board
        (v1.8.6) because the board side had the room; with the
        tray thinned there is no longer enough space above the
@@ -6618,7 +6636,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.9</span>
+      <span class="game-version" id="gameVersion">v1.10.0</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -17744,13 +17762,17 @@ function poolPageSize(){
     var w = pool.clientWidth, avail = pager.clientHeight - 50; /* pager bar */
     if(w > 0 && avail > 0){
       var mq = window.matchMedia;
-      var gap = (mq && mq("(max-width:600px)").matches) ? 8 : 10;
+      var phone = !!(mq && mq("(max-width:600px)").matches);
+      var gap = phone ? 4 : 10;
       /* on short viewports the tile name line is hidden (see
          the max-height rule by the pager CSS), so there a tile
          is just its thumb */
       var nameH = (mq && mq("(max-height:700px)").matches) ? 0 : 15;
       var tileW = (w - (cols - 1) * 5) / cols;
-      var tileH = tileW * 61 / 44 + nameH; /* thumb (44:61) + the name line */
+      /* v1.10.0: on phones the pool thumb is cropped to a
+         44/37 frame (see the CSS by the pool rules), so a
+         page fits 4 rows in a 375x667 viewport */
+      var tileH = tileW * (phone ? 37 : 61) / 44 + nameH;
       rows = Math.floor((avail + gap) / (tileH + gap));
       if(rows < 1) rows = 1;
       if(rows > 4) rows = 4;
@@ -19748,7 +19770,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.9"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.0"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
