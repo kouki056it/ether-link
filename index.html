@@ -7536,6 +7536,101 @@
       height:min(calc(100% + 56px), 225px, 168%);
     }
   }
+
+  /* ================================================================
+     Reference-scale battle leaders (v1.10.19): v1.10.18 still
+     read as "unchanged" to the user, and measurement at
+     375x667 showed why: the leader zones are ~92px tall and
+     the v1.10.18 boxes were only ~210px (opponent) / ~208px
+     (player) tall, so with background-size:contain fitting
+     the WHOLE 864x1152 illustration into that box, the face
+     rendered at only ~26px. The supplied reference layout
+     runs the figure at ~55-60% of the screen height with a
+     ~45px head. The box height is therefore no longer tied
+     to the zone height at all: it is 60dvh, capped at 420px,
+     which at 375x667 is exactly ~400px for BOTH leaders
+     (box 400x300px, head ~45px at the illustrations' own
+     ~11-13% head ratio). Everything else is unchanged from
+     v1.10.16-v1.10.18: whole illustration, contain, top
+     anchored (background-position 50% 0%), centred
+     (left 50% + translateX(-50%), so any horizontal spill is
+     symmetric and the body's centre never shifts), still
+     image with no animation / filter / glow / mask, pointer-
+     events:none, and the v1.10.17 layer split (background <
+     leaders z1 < boards z2 < centre bar z3 < hand z4): the
+     extra ~190px simply runs further down BEHIND the board
+     trays and the hand row, which hide the lower body where
+     they cover it, exactly as the reference layout tucks the
+     figures in. The gears / orbs / deck-grave pill keep their
+     higher z-index inside the leader panel, so no control is
+     ever covered. The old full-hand / revealed-foe-hand
+     shrink is gone for the same reason: the figure's scale
+     no longer depends on the zone height, so a shrinking
+     zone no longer shrinks the figure. Landscape keeps the
+     v1.10.18 cap, because there the leaders sit beside the
+     boards in a short split column and 60dvh would reach
+     across the centre bar.
+     ================================================================ */
+  .leader-art.leader-portrait.leader-full,
+  .player-side .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden]))
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .player-side
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden])) .player-side
+    .leader-art.leader-portrait.leader-full{
+    top:0; bottom:auto;
+    height:min(60dvh, 420px);
+    -webkit-mask-image:none; mask-image:none;
+    filter:none;
+    background-size:contain;
+    background-position:50% 0%;
+  }
+  /* Face alignment (v1.10.19, same block): at the new scale
+     the eye centre lands at fy x 400px from the box top, and
+     fy varies per leader (0.108-0.257, measured on each
+     leader's own illustration for the banner windows in
+     v1.7.7), so low-face leaders (Kanade / Erumina at
+     ~103px) would sink behind the board tray while high-face
+     leaders float. Each battle portrait is therefore shifted
+     vertically by (45px - fy x box height), which puts every
+     leader's eye centre 45px below its zone's top edge and
+     the chin clear of the deck / grave pill, at any viewport
+     height (the shift tracks the same min(60dvh,420px) as
+     the box height). The image itself is still whole and
+     uncropped inside its box; a large negative shift simply
+     lets raised arms / parasols bleed off the stage's top
+     edge (the stage clips them), exactly as the reference
+     layout's opponent bleeds off the top. Centre, scale,
+     layers and stillness are untouched. */
+  .leader-art.leader-portrait.leader-full[data-leader="zain"]{top:calc(45px - .205 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="kanade"]{top:calc(45px - .257 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="erumina"]{top:calc(45px - .256 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="raiga"]{top:calc(45px - .140 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="miruka"]{top:calc(45px - .177 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="nagi"]{top:calc(45px - .126 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="rifa"]{top:calc(45px - .138 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="yukino"]{top:calc(45px - .158 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="hotaru"]{top:calc(45px - .189 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="reon"]{top:calc(45px - .138 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="mimi"]{top:calc(45px - .185 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="sarasa"]{top:calc(45px - .145 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="malik"]{top:calc(45px - .108 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="dolf"]{top:calc(45px - .150 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="meira"]{top:calc(45px - .185 * min(60dvh, 420px));}
+  .leader-art.leader-portrait.leader-full[data-leader="mega"]{top:calc(45px - .140 * min(60dvh, 420px));}
+  /* landscape split: leaders sit beside the boards, so the
+     downward reach stays short of the centre bar / hand
+     column, as in v1.10.18, and the face shift is dropped */
+  @media(orientation:landscape) and (max-height:540px){
+    .leader-art.leader-portrait.leader-full,
+    .player-side .leader-art.leader-portrait.leader-full,
+    .leader-art.leader-portrait.leader-full[data-leader]{
+      top:0;
+      height:min(calc(100% + 56px), 225px, 168%);
+    }
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -7665,7 +7760,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.18</span>
+      <span class="game-version" id="gameVersion">v1.10.19</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -21132,7 +21227,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.18"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.19"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
