@@ -542,6 +542,10 @@
   .drag-ghost{
     position:fixed; left:0; top:0; z-index:60; pointer-events:none; margin:0 !important;
     box-shadow:0 20px 36px rgba(0,0,0,.55); will-change:transform;
+    /* v1.9.2: no easing on the ghost -- the source card's own
+       transition (e.g. .hand-card's transform .18s ease) used to
+       make the ghost trail behind the finger on every move */
+    transition:none;
   }
   .drag-source{opacity:.3 !important;}
   .drop-hover{
@@ -6557,7 +6561,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.1</span>
+      <span class="game-version" id="gameVersion">v1.9.2</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16190,10 +16194,22 @@ function sourceElementFor(info){
     return document.querySelector('[data-act="hand"][data-index="'+info.index+'"]');
   return document.querySelector('[data-act="player-slot"][data-slot="'+info.slot+'"]');
 }
+/* v1.9.2: the freshest point of a pointermove -- browsers batch
+   fast movement into coalesced events, and the last one is where
+   the finger actually is now */
+function freshestPoint(ev){
+  if(ev.getCoalescedEvents){
+    var cs = ev.getCoalescedEvents();
+    if(cs && cs.length) return cs[cs.length - 1];
+  }
+  return ev;
+}
 function positionGhost(x, y){
   var d = dragState;
+  /* touch drags ride liftY px above the fingertip so the card
+     stays visible; the grabbed point is otherwise kept exact */
   d.ghost.style.transform =
-    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY) + "px) scale(1.08) rotate(-2deg)";
+    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY - (d.liftY || 0)) + "px) scale(1.08) rotate(-2deg)";
 }
 function centerDropRect(){
   var bar = document.querySelector(".center-bar");
@@ -16271,6 +16287,7 @@ function startDrag(x, y){
   var ghost = src.cloneNode(true);
   ghost.removeAttribute("data-act");
   ghost.classList.add("drag-ghost");
+  ghost.style.transition = "none"; /* v1.9.2: the clone inherits .hand-card's transform transition; kill it inline so nothing eases the follow (finishDrag re-sets it for the fly-back) */
   ghost.classList.remove("targetable");
   var fxInGhost = ghost.querySelectorAll(".fx");
   for(var fi=0; fi<fxInGhost.length; fi++) fxInGhost[fi].parentNode.removeChild(fxInGhost[fi]);
@@ -16282,7 +16299,7 @@ function startDrag(x, y){
   src.classList.add("drag-source");
 
   dragState = {pointerId:p.pointerId, info:info, ghost:ghost, source:src,
-               grabDX:p.grabDX, grabDY:p.grabDY, hoverEl:null,
+               grabDX:p.grabDX, grabDY:p.grabDY, liftY:p.liftY || 0, hoverEl:null,
                lastX:x, lastY:y, targetCache:null,
                centerMagic:isCenterMagic(info), returning:false};
   /* v1.8.9: cache the drop targets' rects once. The board cannot
@@ -16378,26 +16395,32 @@ document.addEventListener("pointerdown", function(ev){
     startX:ev.clientX, startY:ev.clientY, lastX:ev.clientX, lastY:ev.clientY,
     grabDX:ev.clientX - (cx - el.offsetWidth / 2),
     grabDY:ev.clientY - (cy - el.offsetHeight / 2),
+    liftY:(ev.pointerType === "touch" || ev.pointerType === "pen") ? 14 : 0,
     timer:setTimeout(function(){
       if(dragPending && dragPending.pointerId === ev.pointerId)
         startDrag(dragPending.lastX, dragPending.lastY);
     }, 350)
   };
 });
-/* v1.8.9: ghost positioning runs on animation frames instead of
-   every pointermove event, so fast finger movement stays smooth */
+/* v1.9.2: the ghost is positioned synchronously inside the
+   pointermove handler, from the freshest coalesced point, so it
+   sits on the finger with no frame of lag (v1.8.9 positioned it
+   from an animation frame, which trailed fast movement). Only
+   the drop-target highlight -- class toggles and game-logic
+   checks -- still runs on animation frames. */
 var dragFrameQueued = false;
 function flushDragMove(){
   dragFrameQueued = false;
   var d = dragState;
   if(!d || d.returning) return;
-  positionGhost(d.lastX, d.lastY);
   updateDropHover(d.lastX, d.lastY);
 }
 document.addEventListener("pointermove", function(ev){
   if(dragState && !dragState.returning && ev.pointerId === dragState.pointerId){
     ev.preventDefault();
-    dragState.lastX = ev.clientX; dragState.lastY = ev.clientY;
+    var pt = freshestPoint(ev);
+    dragState.lastX = pt.clientX; dragState.lastY = pt.clientY;
+    positionGhost(pt.clientX, pt.clientY);
     if(!dragFrameQueued){
       dragFrameQueued = true;
       requestAnimationFrame(flushDragMove);
@@ -17830,9 +17853,11 @@ function editorDetailChange(delta){
    starts on a short hold (300ms) so a swipe that means
    "scroll the pool" never turns into a drag, and once the
    drag is live the page is kept from scrolling (the shared
-   touchmove guard below). The ghost follows the pointer on
-   animation frames and the one valid drop zone stays lit,
-   brightening while the card is over it. An invalid drop
+   touchmove guard below). The ghost follows the pointer
+   synchronously on every pointermove (v1.9.2: no animation-
+   frame lag, freshest coalesced point, touch drags lifted
+   slightly above the fingertip) and the one valid drop zone
+   stays lit, brightening while the card is over it. An invalid drop
    flies the card back and changes nothing. */
 var deDragPending = null;  /* press on a tile / slot, not yet dragging */
 var deDrag = null;         /* active editor drag (or flying back) */
@@ -17850,6 +17875,7 @@ function startDeDrag(x, y){
   var ghost = thumb.cloneNode(true);
   ghost.removeAttribute("data-thumb-id");
   ghost.classList.add("drag-ghost");
+  ghost.style.transition = "none"; /* v1.9.2: never ease the follow; finishDeDrag re-sets a transition only for the fly-back */
   ghost.style.width = rect.width + "px";
   ghost.style.height = rect.height + "px";
   document.body.appendChild(ghost);
@@ -17861,6 +17887,7 @@ function startDeDrag(x, y){
     ghost:ghost, zone:zone,
     zoneRect: zone ? zone.getBoundingClientRect() : null,
     grabDX:p.lastX - rect.left, grabDY:p.lastY - rect.top,
+    liftY:p.liftY || 0,
     lastX:x, lastY:y, hover:false, returning:false };
   document.body.classList.add("dragging");
   try{ document.body.setPointerCapture(p.pointerId); }catch(e){}
@@ -17870,8 +17897,10 @@ function startDeDrag(x, y){
 function positionDeGhost(x, y){
   var d = deDrag;
   if(!d) return;
+  /* touch drags ride liftY px above the fingertip so the card
+     stays visible; the grabbed point is otherwise kept exact */
   d.ghost.style.transform =
-    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY) + "px) scale(1.06) rotate(-2deg)";
+    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY - (d.liftY || 0)) + "px) scale(1.06) rotate(-2deg)";
 }
 function deOverZone(x, y){
   var d = deDrag;
@@ -17892,7 +17921,6 @@ function flushDeDragMove(){
   deDragFrameQueued = false;
   var d = deDrag;
   if(!d || d.returning) return;
-  positionDeGhost(d.lastX, d.lastY);
   updateDeDropHover(d.lastX, d.lastY);
 }
 function cleanupDeDragVisuals(){
@@ -17967,6 +17995,7 @@ document.addEventListener("pointerdown", function(ev){
     pointerId:pid, id:id, fromDeck:el.classList.contains("de-slot"), src:el,
     startX:ev.clientX, startY:ev.clientY, lastX:ev.clientX, lastY:ev.clientY,
     mouse:ev.pointerType === "mouse",
+    liftY:(ev.pointerType === "touch" || ev.pointerType === "pen") ? 14 : 0,
     timer:setTimeout(function(){
       if(deDragPending && deDragPending.pointerId === pid)
         startDeDrag(deDragPending.lastX, deDragPending.lastY);
@@ -17976,7 +18005,12 @@ document.addEventListener("pointerdown", function(ev){
 document.addEventListener("pointermove", function(ev){
   if(deDrag && !deDrag.returning && ev.pointerId === deDrag.pointerId){
     ev.preventDefault();
-    deDrag.lastX = ev.clientX; deDrag.lastY = ev.clientY;
+    /* v1.9.2: position the ghost right here, from the freshest
+       coalesced point -- no animation-frame lag behind the finger;
+       only the drop-zone highlight stays on animation frames */
+    var pt = freshestPoint(ev);
+    deDrag.lastX = pt.clientX; deDrag.lastY = pt.clientY;
+    positionDeGhost(pt.clientX, pt.clientY);
     if(!deDragFrameQueued){
       deDragFrameQueued = true;
       requestAnimationFrame(flushDeDragMove);
@@ -19622,7 +19656,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.1"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.2"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
