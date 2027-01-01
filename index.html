@@ -6326,6 +6326,56 @@
   .preset-card-row .card-thumb .hp-badge{
     width:19px; height:19px; min-width:19px; font-size:11.5px;
   }
+
+  /* ================================================================
+     Smartphone operation pass (v1.8.9):
+     - double-tap zoom off on every element (touch-action:
+       manipulation). More specific rules still win by specificity,
+       so scroll areas keep pan-y / pan-x pan-y and draggable cards
+       keep touch-action:none; pinch zoom stays available.
+     - no long-press callout, text selection or image-save menu on
+       the game UI; form fields (deck name, room code, search) keep
+       normal selection and editing.
+     - generic buttons rise to a 44px minimum height. Compact
+       fitted rows keep their visuals and gain the missing hit
+       height through ::after expansion, the same pattern the dex
+       screen already uses.
+     - every remaining scroll area gets momentum scrolling and
+       stops scroll chaining.
+     ================================================================ */
+  *{touch-action:manipulation;}
+  body{
+    user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none;
+  }
+  input, textarea, select, [contenteditable="true"]{
+    user-select:text; -webkit-user-select:text;
+    -webkit-touch-callout:default;
+  }
+  img{-webkit-user-drag:none;}
+  button{min-height:44px;}
+  /* small round icon buttons keep their shape; hit area grows
+     invisibly instead (32px visual -> 44px target) */
+  .preset-delete{min-height:0;}
+  .preset-delete::after{
+    content:""; position:absolute; inset:-6px; border-radius:50%;
+  }
+  .dh-topbar .btn{min-height:44px;}
+  .online-banner .btn{min-height:44px;}
+  .de-kind-tab{position:relative; min-height:0;}
+  .de-kind-tab::after{
+    content:""; position:absolute; left:0; right:0; top:-7px; bottom:-7px;
+  }
+  .de-tool-btn{position:relative; min-height:0;}
+  .de-tool-btn::after{
+    content:""; position:absolute; left:0; right:0; top:-6px; bottom:-6px;
+  }
+  #log, .online-scroll, .screen-scroll, .dex-scroll, .chara-scroll,
+  .detail-inner, .dex-detail-panel, details.rules .rules-body,
+  .foe-hand-reveal, .de-more-filters[open], .dex-more-filters[open],
+  .mulligan-card, .result-card{
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -6403,7 +6453,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.8.8</span>
+      <span class="game-version" id="gameVersion">v1.8.9</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16052,14 +16102,16 @@ function dropTargetAt(x, y){
   var d = dragState;
   if(!d) return null;
   if(d.centerMagic){
-    var r = centerDropRect();
+    var r = (d.targetCache && d.targetCache.center) || centerDropRect();
     if(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)
       return {kind:"center", el:document.querySelector(".center-bar")};
     return null;
   }
-  var candidates = document.querySelectorAll(".targetable");
+  var cached = d.targetCache ? d.targetCache.list : null;
+  var candidates = cached || document.querySelectorAll(".targetable");
   for(var i=0;i<candidates.length;i++){
-    var el = candidates[i], rect = el.getBoundingClientRect();
+    var el = cached ? candidates[i].el : candidates[i];
+    var rect = cached ? candidates[i].rect : el.getBoundingClientRect();
     if(x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) continue;
     var act = el.getAttribute("data-act");
     if(act === "cpu-leader") return {kind:"target", el:el, side:"cpu", slot:null};
@@ -16127,7 +16179,16 @@ function startDrag(x, y){
 
   dragState = {pointerId:p.pointerId, info:info, ghost:ghost, source:src,
                grabDX:p.grabDX, grabDY:p.grabDY, hoverEl:null,
+               lastX:x, lastY:y, targetCache:null,
                centerMagic:isCenterMagic(info), returning:false};
+  /* v1.8.9: cache the drop targets' rects once. The board cannot
+     move while a drag is in flight, so pointermove handling never
+     forces layout reads and the ghost tracks the finger smoothly. */
+  var tcList = [];
+  var tcEls = document.querySelectorAll(".targetable");
+  for(var tci=0; tci<tcEls.length; tci++)
+    tcList.push({el:tcEls[tci], rect:tcEls[tci].getBoundingClientRect()});
+  dragState.targetCache = {list:tcList, center:centerDropRect()};
   document.body.classList.add("dragging");
   if(dragState.centerMagic){
     var bar = document.querySelector(".center-bar");
@@ -16219,11 +16280,24 @@ document.addEventListener("pointerdown", function(ev){
     }, 350)
   };
 });
+/* v1.8.9: ghost positioning runs on animation frames instead of
+   every pointermove event, so fast finger movement stays smooth */
+var dragFrameQueued = false;
+function flushDragMove(){
+  dragFrameQueued = false;
+  var d = dragState;
+  if(!d || d.returning) return;
+  positionGhost(d.lastX, d.lastY);
+  updateDropHover(d.lastX, d.lastY);
+}
 document.addEventListener("pointermove", function(ev){
   if(dragState && !dragState.returning && ev.pointerId === dragState.pointerId){
     ev.preventDefault();
-    positionGhost(ev.clientX, ev.clientY);
-    updateDropHover(ev.clientX, ev.clientY);
+    dragState.lastX = ev.clientX; dragState.lastY = ev.clientY;
+    if(!dragFrameQueued){
+      dragFrameQueued = true;
+      requestAnimationFrame(flushDragMove);
+    }
     return;
   }
   var p = dragPending;
@@ -16248,6 +16322,11 @@ document.addEventListener("pointercancel", function(ev){ endPointer(ev, true); }
 window.addEventListener("blur", function(){
   if(dragPending){ if(dragPending.timer) clearTimeout(dragPending.timer); dragPending = null; }
   if(dragState && !dragState.returning) finishDrag(0, 0, true);
+});
+/* v1.8.9: cached drop rects go stale if the viewport changes
+   mid-drag (rotation, browser chrome); fall back to live reads */
+window.addEventListener("resize", function(){
+  if(dragState) dragState.targetCache = null;
 });
 /* keep the page from scrolling while a card is being dragged */
 document.addEventListener("touchmove", function(ev){
@@ -19154,7 +19233,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.8.8"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.8.9"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
