@@ -4654,7 +4654,6 @@
      in v1.10.9 came from the 576x768 downscale, not the format.
      Still CSS backgrounds, still fetched only when a view
      actually shows that leader. */
-  
   .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
@@ -6263,6 +6262,62 @@
   }
 
   /* ================================================================
+     Face-centred upper-body battle leaders (v1.10.14): battle
+     only, both sides. The portrait is no longer the full-body
+     contain view above: it uses the SAME face-centred crop
+     values solved for the deck-select banners (v1.7.7, reused
+     verbatim for the menu banner in v1.10.8), so each leader's
+     eye centre lands on the frame centre and the frame shows
+     the face and upper body. The frame itself is the leader
+     zone's full height (the same proportions as the banner
+     frames the values were solved for), so the face sits at
+     the centre of the visible zone and the deck / grave pill
+     rides on the chest below the chin. The illustration itself
+     stays a still image: no animation, no filter, no glow, no
+     mask fade. Gear display, defence / MP / life orbs, the
+     deck / grave pill, tap-for-detail and attack-target taps
+     are untouched. Every other screen (deck banners, menu
+     banner, encyclopedia, detail, result) keeps the views it
+     already had.
+     ================================================================ */
+  .leader-art.leader-portrait.leader-full,
+  .player-side .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden]))
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .player-side
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden])) .player-side
+    .leader-art.leader-portrait.leader-full{
+    top:auto; bottom:0; height:100%;
+    -webkit-mask-image:none; mask-image:none;
+    filter:none;
+    background-size:auto 290%;
+    background-position:50% 0%;
+  }
+  /* Per-leader face windows for battle (v1.10.14): the deck
+     banner's solved values, shared verbatim (see the preset
+     banner rules) -- background-size is the image height as a
+     percentage of the frame height, background-position puts
+     the measured eye centre at the frame centre. */
+  .leader-art.leader-portrait.leader-full[data-leader="zain"]{background-size:auto 275%; background-position:54.9% 3.6%;}
+  .leader-art.leader-portrait.leader-full[data-leader="kanade"]{background-size:auto 280%; background-position:59.3% 12.2%;}
+  .leader-art.leader-portrait.leader-full[data-leader="erumina"]{background-size:auto 275%; background-position:55% 11.7%;}
+  .leader-art.leader-portrait.leader-full[data-leader="raiga"]{background-size:auto 375%; background-position:55.5% 0.9%;}
+  .leader-art.leader-portrait.leader-full[data-leader="miruka"]{background-size:auto 310%; background-position:51.8% 2.3%;}
+  .leader-art.leader-portrait.leader-full[data-leader="nagi"]{background-size:auto 417%; background-position:49.7% 0.8%;}
+  .leader-art.leader-portrait.leader-full[data-leader="rifa"]{background-size:auto 380%; background-position:56.2% 0.9%;}
+  .leader-art.leader-portrait.leader-full[data-leader="yukino"]{background-size:auto 350%; background-position:60.4% 2.1%;}
+  .leader-art.leader-portrait.leader-full[data-leader="hotaru"]{background-size:auto 330%; background-position:46.7% 5.4%;}
+  .leader-art.leader-portrait.leader-full[data-leader="reon"]{background-size:auto 380%; background-position:51.4% 0.9%;}
+  .leader-art.leader-portrait.leader-full[data-leader="mimi"]{background-size:auto 300%; background-position:60.8% 2.7%;}
+  .leader-art.leader-portrait.leader-full[data-leader="sarasa"]{background-size:auto 362%; background-position:46.1% 1%;}
+  .leader-art.leader-portrait.leader-full[data-leader="malik"]{background-size:auto 486%; background-position:51.8% 0.6%;}
+  .leader-art.leader-portrait.leader-full[data-leader="dolf"]{background-size:auto 350%; background-position:54.1% 1%;}
+  .leader-art.leader-portrait.leader-full[data-leader="meira"]{background-size:auto 284%; background-position:51.9% 1.4%;}
+  .leader-art.leader-portrait.leader-full[data-leader="mega"]{background-size:auto 375%; background-position:51.8% 0.9%;}
+
+  /* ================================================================
      Battle menu (v1.4.8): the ☰ button sits at the left end of
      the centre bar, opposite the turn-end button; the log icon
      and turn-end stay grouped at the right. The menu opens over
@@ -6977,6 +7032,334 @@
   }
 
   /* ================================================================
+     Battle background mock (v1.10.14): three candidate battle
+     backgrounds previewed behind a miniature battle layout, so
+     the user can compare them in context before one is chosen
+     for the real battle screen. Nothing here touches the real
+     battle screen -- the stage's own background is unchanged
+     until a 案 is picked. 案1「星刻アリーナ」 indigo sky with
+     slow gear rings; 案2「エーテル渦の遺跡」 teal ether mist,
+     a slow vortex and drifting ruin silhouettes; 案3「緋の
+     決闘場」 a crimson arena with a rotating floor circle and
+     rising embers. Motion is transform / opacity only, the
+     動きを止める toggle pauses it, and reduced-motion stops it.
+     ================================================================ */
+  #battleBgMockScreen{
+    flex:1; min-height:0; display:flex; flex-direction:column;
+    padding:12px 14px 6px;
+  }
+  .bbg-head{display:flex; align-items:center; gap:10px; margin:2px 2px 10px;}
+  .bbg-head h2{
+    margin:0; font-family:var(--serif); font-size:19px; font-weight:900;
+    color:#f7e7bd; letter-spacing:.06em;
+  }
+  .bbg-tabs{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;}
+  .bbg-tab{
+    min-height:48px; padding:8px 4px; border-radius:12px; cursor:pointer;
+    border:2px solid #8a6d35; color:#e8dcc0; font-family:inherit;
+    background:linear-gradient(180deg,#3a2d1b,#241a10);
+    font-size:13px; font-weight:900; line-height:1.3;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .bbg-tab small{display:block; font-size:10.5px; font-weight:700; color:var(--sub); margin-top:2px;}
+  .bbg-tab.is-active{
+    color:#2a1c05; border-color:#ffe98a;
+    background:linear-gradient(180deg,#ffe066,#f0a202);
+    box-shadow:0 4px 0 #9a6202;
+  }
+  .bbg-tab.is-active small{color:#5a3402;}
+  .bbg-tab:focus-visible{outline:3px solid #ffe066; outline-offset:2px;}
+  .bbg-stage{
+    position:relative; flex:1 1 auto; min-height:300px;
+    border-radius:16px; overflow:hidden;
+    border:2px solid rgba(240,215,154,.5);
+    box-shadow:0 10px 26px rgba(0,0,0,.5);
+    background:#150c2e;
+  }
+  .bbg-layer{position:absolute; inset:0; opacity:0; transition:opacity .45s ease; pointer-events:none; overflow:hidden;}
+  .bbg-stage[data-bg="1"] .bbg-layer-1,
+  .bbg-stage[data-bg="2"] .bbg-layer-2,
+  .bbg-stage[data-bg="3"] .bbg-layer-3{opacity:1;}
+  /* 案1: star-clock arena */
+  .bbg-layer-1{background:
+    radial-gradient(circle at 22% 12%, rgba(255,255,255,.5) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 20%, rgba(255,255,255,.4) 0 1px, transparent 2px),
+    radial-gradient(circle at 60% 6%, rgba(255,240,200,.55) 0 1.2px, transparent 2.4px),
+    radial-gradient(ellipse 90% 34% at 50% 0%, rgba(126,110,230,.5), transparent 70%),
+    radial-gradient(ellipse 80% 30% at 50% 100%, rgba(80,90,210,.45), transparent 70%),
+    linear-gradient(180deg,#232a5e 0%,#171c42 38%,#10142e 60%,#1a2050 100%);}
+  .bbg-ring{
+    position:absolute; left:50%; top:46%; border-radius:50%;
+    transform:translate(-50%,-50%);
+  }
+  .bbg-layer-1 .bbg-ring-a{
+    width:300px; height:300px; border:16px dashed rgba(190,200,255,.28);
+    animation:bbg-spin-c 110s linear infinite;
+  }
+  .bbg-layer-1 .bbg-ring-b{
+    width:200px; height:200px; border:11px dashed rgba(150,170,255,.22);
+    animation:bbg-spin-cr 80s linear infinite;
+  }
+  /* 案2: ether vortex ruins */
+  .bbg-layer-2{background:
+    radial-gradient(ellipse 80% 30% at 50% 100%, rgba(46,200,170,.32), transparent 70%),
+    linear-gradient(180deg,#0d3038 0%,#0a2432 40%,#071a26 62%,#0c2e2a 100%);}
+  .bbg-layer-2 .bbg-vortex{
+    position:absolute; left:50%; top:48%; width:340px; height:340px;
+    border-radius:50%; transform:translate(-50%,-50%);
+    background:conic-gradient(from 0deg, transparent 0 12%, rgba(94,234,212,.16) 18%, transparent 26%, rgba(94,234,212,.1) 44%, transparent 55%, rgba(167,243,208,.14) 72%, transparent 82%);
+    animation:bbg-spin-c 90s linear infinite;
+  }
+  .bbg-layer-2 .bbg-ruin{
+    position:absolute; bottom:-6px; width:120px; height:150px;
+    background:linear-gradient(180deg, rgba(4,20,24,.85), rgba(4,20,24,.95));
+    clip-path:polygon(18% 100%, 18% 30%, 34% 30%, 34% 12%, 62% 12%, 62% 42%, 82% 42%, 82% 100%);
+    animation:bbg-drift 26s ease-in-out infinite alternate;
+  }
+  .bbg-layer-2 .bbg-ruin.r2{
+    right:4%; left:auto; width:90px; height:110px;
+    clip-path:polygon(10% 100%, 10% 45%, 40% 45%, 40% 20%, 70% 20%, 70% 55%, 92% 55%, 92% 100%);
+    animation-duration:32s; animation-delay:2s;
+  }
+  .bbg-layer-2 .bbg-ruin.r1{left:3%;}
+  /* 案3: crimson duel arena */
+  .bbg-layer-3{background:
+    radial-gradient(ellipse 85% 32% at 50% 0%, rgba(230,110,80,.4), transparent 70%),
+    radial-gradient(ellipse 80% 34% at 50% 104%, rgba(200,60,40,.42), transparent 70%),
+    linear-gradient(180deg,#3d1220 0%,#260a16 40%,#180510 62%,#33101c 100%);}
+  .bbg-layer-3 .bbg-floor{
+    position:absolute; left:50%; bottom:-58px; width:320px; height:320px;
+    border-radius:50%;
+    border:13px dashed rgba(255,150,110,.4);
+    box-shadow:inset 0 0 0 2px rgba(255,170,120,.3), 0 0 34px rgba(255,90,50,.25);
+    transform:translateX(-50%) scaleY(.42);
+    animation:bbg-spin-f 100s linear infinite;
+  }
+  .bbg-layer-3 .bbg-floor-b{
+    width:210px; height:210px; bottom:-30px;
+    border-width:9px; border-color:rgba(255,190,140,.32);
+    animation:bbg-spin-fr 70s linear infinite;
+  }
+  @keyframes bbg-spin-c{
+    from{transform:translate(-50%,-50%) rotate(0deg);}
+    to{transform:translate(-50%,-50%) rotate(360deg);}
+  }
+  @keyframes bbg-spin-cr{
+    from{transform:translate(-50%,-50%) rotate(0deg);}
+    to{transform:translate(-50%,-50%) rotate(-360deg);}
+  }
+  @keyframes bbg-spin-f{
+    from{transform:translateX(-50%) scaleY(.42) rotate(0deg);}
+    to{transform:translateX(-50%) scaleY(.42) rotate(360deg);}
+  }
+  @keyframes bbg-spin-fr{
+    from{transform:translateX(-50%) scaleY(.42) rotate(0deg);}
+    to{transform:translateX(-50%) scaleY(.42) rotate(-360deg);}
+  }
+  @keyframes bbg-drift{
+    from{transform:translateX(0);}
+    to{transform:translateX(14px);}
+  }
+  .bbg-mote{
+    position:absolute; border-radius:50%;
+    animation:bbg-rise var(--d,11s) ease-in-out infinite alternate;
+    animation-delay:var(--dl,0s);
+  }
+  .bbg-layer-1 .bbg-mote{background:#cdd8ff; box-shadow:0 0 .55rem #93a8ff;}
+  .bbg-layer-2 .bbg-mote{background:#a7f3d0; box-shadow:0 0 .55rem #5eead4;}
+  .bbg-layer-3 .bbg-mote{background:#ffb37a; box-shadow:0 0 .55rem #ff7a3c;}
+  @keyframes bbg-rise{
+    from{transform:translate(0,1.1rem); opacity:.25;}
+    50%{opacity:.85;}
+    to{transform:translate(var(--sw,1rem),-2.4rem); opacity:.3;}
+  }
+  .bbg-stage.is-paused .bbg-layer *{animation-play-state:paused !important;}
+  @media (prefers-reduced-motion: reduce){
+    .bbg-layer *{animation:none !important;}
+  }
+  /* miniature battle layout laid over the candidate background */
+  .bbg-ui{
+    position:absolute; inset:0; z-index:2;
+    display:flex; flex-direction:column;
+    transition:opacity .35s ease, visibility 0s;
+  }
+  .bbg-stage.ui-hidden .bbg-ui{opacity:0; visibility:hidden;}
+  .bbg-zone{
+    flex:none; height:92px; position:relative;
+    border-bottom:2px solid rgba(169,130,63,.85);
+  }
+  .bbg-zone.player{border-bottom:none; border-top:2px solid rgba(169,130,63,.85);}
+  .bbg-gears{
+    position:absolute; left:7px; top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:4px; z-index:3;
+  }
+  .bbg-gears span{
+    padding:2px 7px; border-radius:8px; font-size:10px; font-weight:900;
+    color:#ffe9a8; background:linear-gradient(180deg, rgba(30,22,14,.92), rgba(14,10,6,.94));
+    border:1px solid rgba(240,215,154,.4);
+  }
+  .leader-art.bbg-portrait{
+    position:absolute; z-index:2; left:50%; top:2px;
+    width:66px; height:88px; aspect-ratio:auto;
+    transform:translateX(-50%);
+    border:none; border-radius:0; box-shadow:none;
+    background-color:transparent;
+  }
+  .leader-art.bbg-portrait[data-leader="zain"]{background-size:auto 275%; background-position:54.9% 3.6%;}
+  .leader-art.bbg-portrait[data-leader="yukino"]{background-size:auto 350%; background-position:60.4% 2.1%;}
+  .bbg-orbs{
+    position:absolute; right:7px; top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:3px; z-index:3;
+  }
+  .bbg-def{
+    width:32px; height:36px; display:flex; align-items:center; justify-content:center;
+    clip-path:polygon(50% 0, 100% 11%, 100% 56%, 50% 100%, 0 56%, 0 11%);
+    background:linear-gradient(165deg,#8fa5b8,#46586c 55%,#2c3a4c);
+    font-size:14px; font-weight:900; color:#fff8e6;
+  }
+  .bbg-orbrow{display:flex; gap:4px;}
+  .bbg-orb{
+    width:35px; height:35px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:1.5px solid rgba(255,248,230,.85); color:#fff;
+    font-size:15px; font-weight:900; text-shadow:0 1px 3px rgba(0,0,0,.65);
+    box-shadow:0 3px 8px rgba(0,0,0,.5);
+  }
+  .bbg-orb.mp{background:radial-gradient(circle at 32% 26%, #b9f29a, #4da62e 58%, #2c6e1a);}
+  .bbg-orb.life{background:radial-gradient(circle at 32% 26%, #ff9a7a, #c22f2f 58%, #8f1d1d);}
+  .bbg-board{
+    flex:1 1 0; min-height:0; display:grid;
+    grid-template-columns:repeat(3,1fr); gap:8px;
+    padding:9px 30px 11px;
+  }
+  .bbg-slot{
+    border-radius:10px; border:1.5px dashed rgba(240,215,154,.35);
+    background:rgba(16,10,34,.38);
+  }
+  .bbg-slot.filled{
+    border:2px solid #a9823f;
+    background:
+      radial-gradient(circle at 50% 34%, rgba(227,188,98,.4), transparent 55%),
+      linear-gradient(165deg,#4a3820,#211708 76%);
+    box-shadow:0 6px 14px rgba(0,0,0,.5);
+  }
+  .bbg-center{
+    flex:none; height:42px; display:flex; align-items:center; gap:7px;
+    padding:4px 8px;
+    border-top:2px solid rgba(169,130,63,.85); border-bottom:2px solid rgba(169,130,63,.85);
+    background:linear-gradient(180deg, rgba(30,20,14,.72), rgba(16,10,6,.78));
+  }
+  .bbg-center .bbg-menu-pill{
+    padding:6px 14px; border-radius:99px; font-size:12px; font-weight:900;
+    color:#f0d79a; border:1.5px solid #a9823f;
+    background:radial-gradient(ellipse at 50% 28%, #5a4630, #2c2013 72%);
+  }
+  .bbg-center .bbg-end{
+    margin-left:auto; padding:8px 14px; border-radius:10px;
+    font-size:13px; font-weight:900; color:#2a1c05;
+    background:linear-gradient(180deg,#ffe066,#f0a202);
+  }
+  .bbg-hand{
+    flex:none; display:flex; gap:5px; align-items:flex-end;
+    padding:7px 8px 8px;
+  }
+  .bbg-skill{
+    flex:none; width:36px; height:56px; border-radius:8px;
+    border:2px solid #a9823f;
+    background:linear-gradient(165deg,#4a3820,#211708 76%);
+  }
+  .bbg-card{
+    flex:1 1 0; height:62px; border-radius:8px;
+    border:2px solid rgba(240,215,154,.55);
+    background:
+      radial-gradient(circle at 50% 30%, rgba(126,110,230,.4), transparent 60%),
+      linear-gradient(165deg,#3a2c55,#1c142e 76%);
+  }
+  .bbg-desc{
+    margin:10px 2px 0; font-size:13px; font-weight:700; line-height:1.6;
+    color:#e8dcc0;
+  }
+  .bbg-desc b{color:#ffe98a;}
+  .bbg-tools{display:flex; gap:8px; margin-top:10px;}
+  .bbg-tools .btn{flex:1;}
+  .guide-item.gi-battlebg .guide-icon{
+    background:linear-gradient(180deg,#7a4fc9,#43256e);}
+
+  /* ================================================================
+     Battle background (v1.10.15): 案B「星刻の闘技場」, picked from
+     the battle background mock -- a starry indigo sky, two gear
+     wheels turning very slowly high in the frame, dark stone
+     pillar silhouettes at both edges and a ruined arena floor
+     (perspective stone rings) under the board. CSS/SVG only, one
+     absolutely positioned layer inside .stage behind every battle
+     UI element (the stage children are lifted above it), so no
+     script is involved. Everything is kept faint and pushed to
+     the edges / the sky / the floor: the leader panels, boards,
+     centre bar and hand sit on top with their own opaque
+     surfaces, so cards, orbs and text stay exactly as readable
+     as before. Motion is transform-only rotation plus the
+     drifting light motes; prefers-reduced-motion stops it. The
+     leaders themselves get no effect of any kind -- this layer
+     never touches them.
+     ================================================================ */
+  .battle-bg{
+    position:absolute; inset:0; z-index:0; overflow:hidden;
+    border-radius:inherit; pointer-events:none;
+    background:
+      radial-gradient(circle at 24% 6%, rgba(255,255,255,.55) 0 1px, transparent 2px),
+      radial-gradient(circle at 71% 11%, rgba(255,255,255,.45) 0 1px, transparent 2px),
+      radial-gradient(circle at 46% 3%, rgba(255,240,200,.6) 0 1.2px, transparent 2.4px),
+      radial-gradient(circle at 88% 26%, rgba(255,255,255,.4) 0 1px, transparent 2px),
+      radial-gradient(circle at 9% 30%, rgba(255,255,255,.35) 0 1px, transparent 2px),
+      radial-gradient(circle at 58% 18%, rgba(255,255,255,.3) 0 1px, transparent 2px),
+      linear-gradient(180deg, rgba(18,20,54,.5), rgba(12,12,34,.18) 42%, rgba(8,8,24,.42));
+  }
+  .stage > *:not(.battle-bg){position:relative; z-index:1;}
+  .battle-bg .bb-gear{position:absolute;}
+  .battle-bg .bb-gear svg{width:100%; height:100%; display:block;}
+  .battle-bg .bb-gear-a{
+    width:250px; height:250px; top:-86px; right:-72px; opacity:.5;
+    animation:bb-gear-spin 150s linear infinite;
+  }
+  .battle-bg .bb-gear-b{
+    width:148px; height:148px; top:15%; left:-52px; opacity:.36;
+    animation:bb-gear-spin-rev 105s linear infinite;
+  }
+  @keyframes bb-gear-spin{to{transform:rotate(360deg);}}
+  @keyframes bb-gear-spin-rev{to{transform:rotate(-360deg);}}
+  .battle-bg .bb-pillar{
+    position:absolute; bottom:0; height:52%; width:56px;
+    opacity:.85;
+  }
+  .battle-bg .bb-pillar svg{width:100%; height:100%; display:block;}
+  .battle-bg .bb-pillar-l{left:-8px;}
+  .battle-bg .bb-pillar-r{right:-8px; transform:scaleX(-1);}
+  .battle-bg .bb-floor-glow{
+    position:absolute; left:50%; bottom:-16%; width:130%; height:52%;
+    transform:translateX(-50%); border-radius:50%;
+    background:radial-gradient(ellipse at 50% 100%, rgba(150,130,255,.16), transparent 65%);
+  }
+  .battle-bg .bb-floor{
+    position:absolute; left:50%; bottom:-4%; width:158%; height:44%;
+    transform:translateX(-50%);
+  }
+  .battle-bg .bb-floor svg{width:100%; height:100%; display:block;}
+  .battle-bg .bb-mote{
+    position:absolute; border-radius:50%;
+    background:#cdd8ff; box-shadow:0 0 .55rem #93a8ff;
+    animation:bb-mote-drift var(--d,12s) ease-in-out infinite alternate;
+    animation-delay:var(--dl,0s);
+  }
+  @keyframes bb-mote-drift{
+    from{transform:translate(0,1.1rem); opacity:.2;}
+    50%{opacity:.7;}
+    to{transform:translate(var(--sw,1rem),-2.2rem); opacity:.28;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .battle-bg .bb-gear-a,.battle-bg .bb-gear-b,.battle-bg .bb-mote{animation:none;}
+  }
+
+  /* ================================================================
      v1.10.12: shared menu background -- 案3「大召喚陣の回転リング」
      (from the background mock). A fixed, CSS/SVG-only layer sits
      behind every menu-type screen (deck / guide / dex / leader
@@ -7170,7 +7553,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.13</span>
+      <span class="game-version" id="gameVersion">v1.10.15</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -7234,6 +7617,9 @@
       </button>
       <button class="guide-item gi-rules" data-act="guide-rules">
         <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.3A2.7 2.7 0 1 1 12 12.3v1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle fill="currentColor" cx="12" cy="17.2" r="1.35"/></svg></span><b>ルール</b><span class="guide-chev" aria-hidden="true">›</span>
+      </button>
+      <button class="guide-item gi-battlebg" data-act="guide-battle-bg">
+        <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.4" fill="currentColor"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>バトル背景モック</b><span class="guide-chev" aria-hidden="true">›</span>
       </button>
     </nav>
   </section>
@@ -7304,6 +7690,81 @@
   <!-- battle -->
   <section id="battleScreen" class="hidden">
     <div class="stage" id="stage">
+      <!-- battle background (v1.10.15): 案B「星刻の闘技場」 --
+           starry sky, slow gears, pillar silhouettes, arena
+           floor. Pure decoration behind the battle UI. -->
+      <div class="battle-bg" aria-hidden="true">
+        <div class="bb-gear bb-gear-a">
+          <svg viewBox="0 0 200 200" focusable="false">
+            <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(190,200,255,.55)" stroke-width="22" stroke-dasharray="15.2 11.2"/>
+            <circle cx="100" cy="100" r="66" fill="none" stroke="rgba(190,200,255,.4)" stroke-width="3"/>
+            <g stroke="rgba(190,200,255,.38)" stroke-width="7">
+              <line x1="100" y1="38" x2="100" y2="162"/>
+              <line x1="38" y1="100" x2="162" y2="100"/>
+              <line x1="56" y1="56" x2="144" y2="144"/>
+              <line x1="144" y1="56" x2="56" y2="144"/>
+            </g>
+            <circle cx="100" cy="100" r="17" fill="none" stroke="rgba(205,216,255,.6)" stroke-width="5"/>
+          </svg>
+        </div>
+        <div class="bb-gear bb-gear-b">
+          <svg viewBox="0 0 200 200" focusable="false">
+            <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(190,200,255,.5)" stroke-width="22" stroke-dasharray="15.2 11.2"/>
+            <circle cx="100" cy="100" r="66" fill="none" stroke="rgba(190,200,255,.38)" stroke-width="3"/>
+            <g stroke="rgba(190,200,255,.36)" stroke-width="7">
+              <line x1="100" y1="38" x2="100" y2="162"/>
+              <line x1="38" y1="100" x2="162" y2="100"/>
+              <line x1="56" y1="56" x2="144" y2="144"/>
+              <line x1="144" y1="56" x2="56" y2="144"/>
+            </g>
+            <circle cx="100" cy="100" r="17" fill="none" stroke="rgba(205,216,255,.55)" stroke-width="5"/>
+          </svg>
+        </div>
+        <div class="bb-pillar bb-pillar-l">
+          <svg viewBox="0 0 60 300" preserveAspectRatio="none" focusable="false">
+            <path fill="rgba(7,6,20,.62)" d="M6 0h48v14h-7v12H13V14H6z M15 26h30l4 226H11z M10 252h40v13h7v35H3v-35h7z"/>
+            <g stroke="rgba(200,205,255,.07)" stroke-width="3">
+              <line x1="21" y1="34" x2="19" y2="246"/>
+              <line x1="30" y1="34" x2="30" y2="246"/>
+              <line x1="39" y1="34" x2="41" y2="246"/>
+            </g>
+          </svg>
+        </div>
+        <div class="bb-pillar bb-pillar-r">
+          <svg viewBox="0 0 60 300" preserveAspectRatio="none" focusable="false">
+            <path fill="rgba(7,6,20,.62)" d="M6 0h48v14h-7v12H13V14H6z M15 26h30l4 226H11z M10 252h40v13h7v35H3v-35h7z"/>
+            <g stroke="rgba(200,205,255,.07)" stroke-width="3">
+              <line x1="21" y1="34" x2="19" y2="246"/>
+              <line x1="30" y1="34" x2="30" y2="246"/>
+              <line x1="39" y1="34" x2="41" y2="246"/>
+            </g>
+          </svg>
+        </div>
+        <div class="bb-floor-glow"></div>
+        <div class="bb-floor">
+          <svg viewBox="0 0 600 220" preserveAspectRatio="none" focusable="false">
+            <g fill="none" stroke="rgba(232,196,106,.3)">
+              <ellipse cx="300" cy="238" rx="90" ry="34" stroke-width="2"/>
+              <ellipse cx="300" cy="238" rx="160" ry="60" stroke-width="2"/>
+              <ellipse cx="300" cy="238" rx="235" ry="88" stroke-width="2.5"/>
+              <ellipse cx="300" cy="238" rx="315" ry="118" stroke-width="2.5"/>
+            </g>
+            <g stroke="rgba(232,196,106,.2)" stroke-width="2">
+              <line x1="300" y1="238" x2="20" y2="120"/>
+              <line x1="300" y1="238" x2="130" y2="128"/>
+              <line x1="300" y1="238" x2="225" y2="134"/>
+              <line x1="300" y1="238" x2="375" y2="134"/>
+              <line x1="300" y1="238" x2="470" y2="128"/>
+              <line x1="300" y1="238" x2="580" y2="120"/>
+            </g>
+            <ellipse cx="300" cy="238" rx="46" ry="17" fill="rgba(167,139,250,.2)"/>
+          </svg>
+        </div>
+        <span class="bb-mote" style="left:12%; top:34%; width:4px; height:4px; --d:11s; --sw:1rem;"></span>
+        <span class="bb-mote" style="left:36%; top:58%; width:3px; height:3px; --d:13s; --sw:-1rem; --dl:2s;"></span>
+        <span class="bb-mote" style="left:64%; top:26%; width:5px; height:5px; --d:9s; --sw:.8rem; --dl:1s;"></span>
+        <span class="bb-mote" style="left:86%; top:48%; width:3px; height:3px; --d:14s; --sw:-1.2rem; --dl:3s;"></span>
+      </div>
       <div id="cpuLeader"></div>
       <div class="foe-hand-reveal" id="cpuHandReveal" hidden></div>
       <div class="board cpu-board" id="cpuBoard"></div>
@@ -7328,6 +7789,89 @@
           <div class="hand" id="handRow"></div>
         </div>
       </div>
+    </div>
+  </section>
+  <!-- battle background mock (v1.10.14): three candidate battle
+       backgrounds behind a miniature battle layout. Preview only:
+       picking a tab here changes nothing on the real battle
+       screen. -->
+  <section id="battleBgMockScreen" class="hidden" aria-label="バトル背景モック">
+    <div class="bbg-head">
+      <button class="btn" data-act="battle-bg-back" aria-label="ガイドへ戻る">‹ ガイド</button>
+      <h2>バトル背景モック</h2>
+    </div>
+    <div class="bbg-tabs" role="group" aria-label="背景案の切り替え">
+      <button type="button" class="bbg-tab is-active" data-act="battle-bg-tab" data-bg="1" aria-pressed="true">案1<small>星刻アリーナ</small></button>
+      <button type="button" class="bbg-tab" data-act="battle-bg-tab" data-bg="2" aria-pressed="false">案2<small>エーテル渦の遺跡</small></button>
+      <button type="button" class="bbg-tab" data-act="battle-bg-tab" data-bg="3" aria-pressed="false">案3<small>緋の決闘場</small></button>
+    </div>
+    <div class="bbg-stage" id="battleBgStage" data-bg="1">
+      <div class="bbg-layer bbg-layer-1" aria-hidden="true">
+        <div class="bbg-ring bbg-ring-a"></div>
+        <div class="bbg-ring bbg-ring-b"></div>
+        <span class="bbg-mote" style="left:10%; top:26%; width:4px; height:4px; --d:11s; --sw:1rem;"></span>
+        <span class="bbg-mote" style="left:30%; top:64%; width:3px; height:3px; --d:13s; --sw:-1rem; --dl:2s;"></span>
+        <span class="bbg-mote" style="left:58%; top:18%; width:5px; height:5px; --d:9s; --sw:.8rem; --dl:1s;"></span>
+        <span class="bbg-mote" style="left:82%; top:52%; width:3px; height:3px; --d:14s; --sw:-1.2rem; --dl:3s;"></span>
+        <span class="bbg-mote" style="left:70%; top:84%; width:4px; height:4px; --d:10s; --sw:1rem; --dl:.5s;"></span>
+      </div>
+      <div class="bbg-layer bbg-layer-2" aria-hidden="true">
+        <div class="bbg-vortex"></div>
+        <div class="bbg-ruin r1"></div>
+        <div class="bbg-ruin r2"></div>
+        <span class="bbg-mote" style="left:14%; top:30%; width:4px; height:4px; --d:12s; --sw:1rem;"></span>
+        <span class="bbg-mote" style="left:38%; top:70%; width:3px; height:3px; --d:10s; --sw:-.8rem; --dl:1.5s;"></span>
+        <span class="bbg-mote" style="left:64%; top:22%; width:5px; height:5px; --d:14s; --sw:-1rem; --dl:2.5s;"></span>
+        <span class="bbg-mote" style="left:86%; top:62%; width:3px; height:3px; --d:11s; --sw:1.2rem; --dl:.5s;"></span>
+      </div>
+      <div class="bbg-layer bbg-layer-3" aria-hidden="true">
+        <div class="bbg-floor"></div>
+        <div class="bbg-floor bbg-floor-b"></div>
+        <span class="bbg-mote" style="left:12%; top:58%; width:4px; height:4px; --d:9s; --sw:.8rem;"></span>
+        <span class="bbg-mote" style="left:34%; top:80%; width:3px; height:3px; --d:12s; --sw:-1rem; --dl:2s;"></span>
+        <span class="bbg-mote" style="left:56%; top:48%; width:5px; height:5px; --d:10s; --sw:1rem; --dl:1s;"></span>
+        <span class="bbg-mote" style="left:78%; top:74%; width:3px; height:3px; --d:13s; --sw:-.8rem; --dl:3s;"></span>
+        <span class="bbg-mote" style="left:90%; top:36%; width:4px; height:4px; --d:11s; --sw:-1.2rem; --dl:.5s;"></span>
+      </div>
+      <div class="bbg-ui" id="battleBgUi" aria-hidden="true">
+        <div class="bbg-zone">
+          <div class="bbg-gears"><span>I</span><span>II</span><span>III</span></div>
+          <span class="leader-art leader-full zain-art bbg-portrait" data-leader="zain"></span>
+          <div class="bbg-orbs">
+            <span class="bbg-def">1</span>
+            <span class="bbg-orbrow"><span class="bbg-orb mp">5</span><span class="bbg-orb life">28</span></span>
+          </div>
+        </div>
+        <div class="bbg-board">
+          <div class="bbg-slot filled"></div><div class="bbg-slot"></div><div class="bbg-slot"></div>
+        </div>
+        <div class="bbg-center">
+          <span class="bbg-menu-pill">メニュー</span>
+          <span class="bbg-end">ターン終了</span>
+        </div>
+        <div class="bbg-board">
+          <div class="bbg-slot"></div><div class="bbg-slot filled"></div><div class="bbg-slot"></div>
+        </div>
+        <div class="bbg-zone player">
+          <div class="bbg-gears"><span>I</span><span>II</span><span>III</span></div>
+          <span class="leader-art leader-full yukino-art bbg-portrait" data-leader="yukino"></span>
+          <div class="bbg-orbs">
+            <span class="bbg-def">0</span>
+            <span class="bbg-orbrow"><span class="bbg-orb mp">3</span><span class="bbg-orb life">30</span></span>
+          </div>
+        </div>
+        <div class="bbg-hand">
+          <span class="bbg-skill"></span><span class="bbg-skill"></span><span class="bbg-skill"></span>
+          <span class="bbg-card"></span><span class="bbg-card"></span><span class="bbg-card"></span>
+        </div>
+      </div>
+    </div>
+    <p class="bbg-desc" id="battleBgDesc1"><b>案1：星刻アリーナ</b> ― 紺の星空に大きな歯車リングがゆっくり回る、時計塔の決闘場。落ち着いた色でカードと能力者が一番引き立つタイプです。</p>
+    <p class="bbg-desc" id="battleBgDesc2" hidden><b>案2：エーテル渦の遺跡</b> ― 青緑のエーテルの霧が渦巻き、浮遊遺跡の影がゆっくり流れ、光の粒が昇る。幻想寄りで召喚の世界観が強いタイプです。</p>
+    <p class="bbg-desc" id="battleBgDesc3" hidden><b>案3：緋の決闘場</b> ― 緋色の闇に足元の魔法陣が回り、火の粉が舞う。対戦の緊張感が一番出る、熱いタイプです。</p>
+    <div class="bbg-tools">
+      <button type="button" class="btn" data-act="battle-bg-toggle-ui" aria-pressed="false">UIを隠す</button>
+      <button type="button" class="btn" data-act="battle-bg-toggle-motion" aria-pressed="false">動きを止める</button>
     </div>
   </section>
   <!-- shared bottom tab bar: shown on every screen except
@@ -17166,6 +17710,11 @@ document.addEventListener("click", function(ev){
   if(act === "chara-back"){ backToCharaDex(); return; }
   if(act === "chara-full"){ openCharaViewer(el.getAttribute("data-id"), el); return; }
   if(act === "guide-matchup"){ openMatchup("guide"); return; }
+  if(act === "guide-battle-bg"){ openBattleBgMock(); return; }
+  if(act === "battle-bg-back"){ showGuide(); return; }
+  if(act === "battle-bg-tab"){ setBattleBgMock(parseInt(el.getAttribute("data-bg"), 10) || 1); return; }
+  if(act === "battle-bg-toggle-ui"){ toggleBattleBgUi(el); return; }
+  if(act === "battle-bg-toggle-motion"){ toggleBattleBgMotion(el); return; }
   if(act === "guide-rules"){ openRulesSheet(); return; }
   if(act === "guide-back"){ showGuide(); return; }
   if(act === "deck-hub-edit"){ navigateTab("deck-edit"); return; }
@@ -17624,7 +18173,8 @@ document.addEventListener("click", function(ev){
 var ALL_SCREENS = ["menuScreen","selectScreen","onlineScreen","presetScreen",
   "deckScreen","guideScreen","matchupScreen","skillSelectScreen","deckEditScreen",
   "deckRegisterScreen","deckHomeScreen",
-  "dexScreen","charaDexScreen","charaDetailScreen","battleScreen"];
+  "dexScreen","charaDexScreen","charaDetailScreen","battleScreen",
+  "battleBgMockScreen"];
 function hideAllScreens(){
   ALL_SCREENS.forEach(function(id){ $(id).classList.add("hidden"); });
 }
@@ -17671,6 +18221,7 @@ function syncTabbar(){
       || !$("dexScreen").classList.contains("hidden")
       || !$("charaDexScreen").classList.contains("hidden")
       || !$("charaDetailScreen").classList.contains("hidden")
+      || !$("battleBgMockScreen").classList.contains("hidden")
       || !$("matchupScreen").classList.contains("hidden")) active = "guide";
   document.querySelectorAll("#mainTabbar [data-tab]").forEach(function(btn){
     var isActive = btn.getAttribute("data-tab") === active;
@@ -17836,6 +18387,48 @@ function showGuide(){
   document.body.classList.remove("in-battle");
   window.scrollTo(0,0);
   syncTabbar();
+}
+/* Battle background mock (v1.10.14): preview-only screen reached
+   from the guide hub. Switching tabs / toggles changes only this
+   preview; the real battle screen keeps its current background
+   until the user picks a 案 for implementation. */
+function openBattleBgMock(){
+  hideAllScreens();
+  $("battleBgMockScreen").classList.remove("hidden");
+  document.body.classList.remove("in-battle");
+  window.scrollTo(0,0);
+  syncTabbar();
+}
+function setBattleBgMock(n){
+  var stage = $("battleBgStage");
+  if(stage) stage.setAttribute("data-bg", String(n));
+  document.querySelectorAll(".bbg-tab").forEach(function(btn){
+    var on = btn.getAttribute("data-bg") === String(n);
+    btn.classList.toggle("is-active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  [1,2,3].forEach(function(i){
+    var d = $("battleBgDesc" + i);
+    if(d) d.hidden = i !== n;
+  });
+}
+function toggleBattleBgUi(btn){
+  var stage = $("battleBgStage");
+  if(!stage) return;
+  var hidden = stage.classList.toggle("ui-hidden");
+  if(btn){
+    btn.setAttribute("aria-pressed", hidden ? "true" : "false");
+    btn.textContent = hidden ? "UIを表示" : "UIを隠す";
+  }
+}
+function toggleBattleBgMotion(btn){
+  var stage = $("battleBgStage");
+  if(!stage) return;
+  var paused = stage.classList.toggle("is-paused");
+  if(btn){
+    btn.setAttribute("aria-pressed", paused ? "true" : "false");
+    btn.textContent = paused ? "動きを再開" : "動きを止める";
+  }
 }
 function showSelect(){
   hideAllScreens();
@@ -20427,7 +21020,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.13"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.15"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
