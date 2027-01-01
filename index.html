@@ -5458,7 +5458,11 @@
   .menu-logo{
     margin:0; font-weight:900; font-size:21px; line-height:1.15;
     letter-spacing:.06em; white-space:nowrap; color:#fff;
-    text-shadow:0 2px 0 #063a6e, 0 3px 6px rgba(0,30,66,.55);
+    /* v1.10.8: with the background scrim gone, the title keeps
+       its contrast from its own outline shadows instead */
+    text-shadow:0 2px 0 #063a6e, 0 3px 6px rgba(0,30,66,.55),
+      1px 0 0 rgba(3,40,80,.85), -1px 0 0 rgba(3,40,80,.85),
+      0 -1px 0 rgba(3,40,80,.85), 0 4px 12px rgba(0,24,58,.65);
   }
   .menu-top .game-version{
     margin:0; padding:1px 8px; border-radius:99px;
@@ -5581,14 +5585,22 @@
   .menu-deck b{color:#ffe98a; overflow-wrap:break-word;}
 
   /* --- selected deck's leader banner + full-screen leader
-     background (v1.10.7): the banner follows the reference
-     layout -- a number plaque and a small full-body figure on
-     the left, the leader's name in the middle, and the shared
+     background (v1.10.7; face-centred upper-body crops and no
+     scrim in v1.10.8): the banner follows the reference
+     layout -- a number plaque and the leader's figure on the
+     left, the leader's name in the middle, and the shared
      stat panel (shield = defence, green orb = initial MP, red
      orb = life) on the right. Only stats the leader really has
-     are shown (no Rank / BP). Behind everything, the selected
-     leader's full-body art fills the whole menu screen under a
-     scrim so the title, banner and buttons stay readable.
+     are shown (no Rank / BP). The banner's figure and the
+     full-screen background both use a face-centred upper-body
+     crop (the same per-leader face windows as the deck-select
+     banner; solved values below), so the leader's face sits
+     at the centre of each frame. The background art is shown
+     at its normal colours and brightness -- no dark scrim,
+     no grey-out overlay (removed in v1.10.8); the title,
+     banner and buttons keep their readability from their own
+     opaque panels and text shadows instead. Tapping the
+     banner opens that deck's deck home (deck edit) screen.
      Banner and background are re-rendered with the selected
      deck (see renderMenuBanner). */
   .menu-bg{
@@ -5597,25 +5609,51 @@
   }
   .menu-bg .leader-art.leader-full.menu-bg-art{
     position:absolute; inset:0; width:100%; height:100%;
-    aspect-ratio:auto; background-size:contain;
-    background-position:50% 50%;
+    aspect-ratio:auto; background-size:auto 230%;
+    background-position:55% 0%;
   }
-  .menu-bg::after{
-    content:""; position:absolute; inset:0;
-    background:linear-gradient(180deg,
-      rgba(4,26,54,.45) 0%, rgba(4,26,54,.12) 30%,
-      rgba(4,26,54,.18) 62%, rgba(3,22,48,.58) 100%);
-  }
+  /* Per-leader face windows for the menu background
+     (v1.10.8): background-size is a uniform upper-body zoom
+     (auto 230% of the screen height; Malik's face sits higher
+     in his illustration, so he gets 300%), and each position
+     is solved from that leader's measured eye centre (fx/fy
+     in the banner table below) so the face lands at the
+     horizontal centre of the screen, about 36% down it --
+     clear of the title above and the banner / buttons below.
+     posX reuses the deck banner's solved values (the geometry
+     matches to within a few px at phone and desktop sizes). */
+  .menu-bg .leader-art.menu-bg-art[data-leader="zain"]{background-position:54.9% 8.6%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="kanade"]{background-position:59.3% 17.8%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="erumina"]{background-position:55% 17.6%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="raiga"]{background-position:55.5% 0%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="miruka"]{background-position:51.8% 3.6%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="nagi"]{background-position:49.7% 0%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="rifa"]{background-position:56.2% 0%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="yukino"]{background-position:60.4% 0.3%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="hotaru"]{background-position:46.7% 5.7%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="reon"]{background-position:51.4% 0%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="mimi"]{background-position:60.8% 5%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="sarasa"]{background-position:46.1% 0%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="malik"]{background-size:auto 300%; background-position:51.8% 0%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="dolf"]{background-position:54.1% 0%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="meira"]{background-position:51.9% 5%;}
+  .menu-bg .leader-art.menu-bg-art[data-leader="mega"]{background-position:51.8% 0%;}
   .menu-banner{
     position:relative; display:flex; align-items:center; gap:9px;
+    width:100%;
     min-height:104px; padding:6px 10px 6px 14px; overflow:hidden;
     border-radius:14px; border:2px solid rgba(240,215,154,.5);
     background:linear-gradient(180deg,#3a2c17,#241a0e);
     box-shadow:0 6px 0 rgba(3,32,66,.55), 0 12px 22px rgba(3,32,66,.4),
       inset 0 1px 0 rgba(240,215,154,.35),
       inset 0 -16px 26px rgba(0,0,0,.38);
-    color:#f7efdb; text-align:left;
+    color:#f7efdb; text-align:left; cursor:pointer;
+    font-family:inherit;
   }
+  .menu-banner:active{transform:translateY(3px);
+    box-shadow:0 3px 0 rgba(3,32,66,.55), 0 8px 16px rgba(3,32,66,.4),
+      inset 0 1px 0 rgba(240,215,154,.35),
+      inset 0 -16px 26px rgba(0,0,0,.38);}
   .menu-banner-index{
     position:absolute; top:0; left:0; z-index:4;
     min-width:34px; height:28px; padding:0 11px 0 5px;
@@ -5629,7 +5667,15 @@
     position:relative; z-index:2; flex:none; align-self:center;
     width:64px; height:96px; aspect-ratio:auto;
     border:none; border-radius:0; box-shadow:none;
-    background-color:transparent; background-size:contain;
+    background-color:transparent;
+    /* Face-centred upper-body crop (v1.10.8): same banner-only
+       zoom as the deck-select / leader-select banners, with
+       the per-leader face windows in the [data-leader] rules
+       right after the banner's media queries below -- the
+       values are the deck banner's solved ones, so the face
+       sits at the centre of this frame for every leader. */
+    background-size:auto 290%;
+    background-position:50% 0%;
   }
   .menu-banner-main{position:relative; z-index:2; flex:1 1 auto; min-width:0;}
   .menu-banner-name{
@@ -5656,6 +5702,28 @@
     .menu-banner .preset-stats{height:92px;}
     .menu-banner-name{font-size:18px;}
   }
+  /* Per-leader face windows for the menu banner (v1.10.8):
+     the deck-select banner's solved values, shared verbatim --
+     each leader's eye centre lands on this frame's centre
+     (the 64x96 box and its small tiers differ from the deck
+     banner's boxes by under 0.5% in posX, per the measurement
+     note at the preset banner rules). */
+  .menu-banner .leader-art.menu-banner-art[data-leader="zain"]{background-size:auto 275%; background-position:54.9% 3.6%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="kanade"]{background-size:auto 280%; background-position:59.3% 12.2%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="erumina"]{background-size:auto 275%; background-position:55% 11.7%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="raiga"]{background-size:auto 375%; background-position:55.5% 0.9%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="miruka"]{background-size:auto 310%; background-position:51.8% 2.3%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="nagi"]{background-size:auto 417%; background-position:49.7% 0.8%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="rifa"]{background-size:auto 380%; background-position:56.2% 0.9%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="yukino"]{background-size:auto 350%; background-position:60.4% 2.1%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="hotaru"]{background-size:auto 330%; background-position:46.7% 5.4%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="reon"]{background-size:auto 380%; background-position:51.4% 0.9%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="mimi"]{background-size:auto 300%; background-position:60.8% 2.7%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="sarasa"]{background-size:auto 362%; background-position:46.1% 1%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="malik"]{background-size:auto 486%; background-position:51.8% 0.6%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="dolf"]{background-size:auto 350%; background-position:54.1% 1%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="meira"]{background-size:auto 284%; background-position:51.9% 1.4%;}
+  .menu-banner .leader-art.menu-banner-art[data-leader="mega"]{background-size:auto 375%; background-position:51.8% 0.9%;}
 
   /* --- bottom tab bar: raised centre battle tab --- */
   .menu-tabbar{
@@ -6960,24 +7028,28 @@
     </details>
   </header>
 
-  <!-- menu (home) screen (v1.0.8; v1.10.7): title, the selected
-       deck leader's banner and three battle buttons only; deck /
-       dex / matchup / rules live in the shared bottom tab bar
-       below every screen. The selected leader's full-body art
-       fills the screen behind the UI (.menu-bg, filled by
+  <!-- menu (home) screen (v1.0.8; v1.10.7; v1.10.8): title, the
+       selected deck leader's banner and three battle buttons
+       only; deck / dex / matchup / rules live in the shared
+       bottom tab bar below every screen. The selected leader's
+       face-centred upper-body art fills the screen behind the
+       UI at full brightness (.menu-bg, filled by
        renderMenuBanner) and the banner above the battle buttons
-       shows that leader in the reference layout. -->
+       shows that leader's face-centred upper body in the
+       reference layout; tapping the banner opens that deck's
+       deck home (deck edit) screen. -->
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-bg" id="menuBg" aria-hidden="true"></div>
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.7</span>
+      <span class="game-version" id="gameVersion">v1.10.8</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
 
     <nav class="menu-battles" aria-label="対戦">
-      <div class="menu-banner" id="menuBanner"></div>
+      <button type="button" class="menu-banner" id="menuBanner"
+        data-act="menu-banner" aria-label="選択中のデッキのデッキ編集画面を開く"></button>
       <button class="menu-battle mb-random" data-act="menu-random"
         aria-label="バトル開始（ランダムマッチ）"><b>バトル開始</b></button>
       <div class="menu-sub-battles">
@@ -16971,7 +17043,14 @@ document.addEventListener("click", function(ev){
   if(act === "deck-hub-edit"){ navigateTab("deck-edit"); return; }
   if(act === "deck-hub-preset"){ navigateTab("preset"); return; }
   if(act.indexOf("menu-") === 0){
-    if(act === "menu-cpu"){
+    if(act === "menu-banner"){
+      /* v1.10.8: tapping the selected deck's leader banner on
+         the battle menu opens that deck's deck home (deck
+         edit) screen; openDeckHome falls back to the deck
+         list if the deck is somehow gone */
+      var bannerDeck = selectedDeck();
+      if(bannerDeck) openDeckHome(bannerDeck.id);
+    } else if(act === "menu-cpu"){
       /* v1.7.9: CPU battles start straight from the battle menu
          with the deck picked on the deck-select screen */
       leaveOnlineAndBattleForTab();
@@ -18662,15 +18741,18 @@ function setSelectedDeck(id){
 function updateMenuDeckLabel(){
   renderMenuBanner(selectedDeck());
 }
-/* Battle menu leader banner + background (v1.10.7): the banner
-   shows the selected deck's leader in the reference layout --
-   deck number plaque, a small full-body figure, the leader's
-   name (with the deck name under it) and the shared stat panel
-   (shield = defence, green orb = initial MP, red orb = life;
-   real leader stats only, no Rank / BP). The same leader's
-   full-body art fills the whole menu screen behind the UI.
-   Called wherever the selected deck can change (deck select,
-   menu open, startup), so both always follow the deck in use. */
+/* Battle menu leader banner + background (v1.10.7; v1.10.8):
+   the banner shows the selected deck's leader in the reference
+   layout -- deck number plaque, the leader's face-centred
+   upper-body crop, the leader's name (with the deck name under
+   it) and the shared stat panel (shield = defence, green orb =
+   initial MP, red orb = life; real leader stats only, no Rank
+   / BP). The same leader's face-centred upper-body art fills
+   the whole menu screen behind the UI at normal brightness
+   (no scrim). Tapping the banner opens the selected deck's
+   deck home (see the menu-banner action). Called wherever the
+   selected deck can change (deck select, menu open, startup),
+   so both always follow the deck in use. */
 function renderMenuBanner(d){
   var banner = $("menuBanner");
   var bg = $("menuBg");
@@ -20219,7 +20301,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.7"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.8"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
