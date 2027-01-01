@@ -1755,9 +1755,11 @@
   /* v1.8.7: the always-on register hint is gone -- why a deck
      cannot register is shown only when the register / save
      button is tapped, in the centred #deckRegOverlay dialog. */
-  .de-reqbar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;
-    margin-bottom:7px; padding:6px 10px; border-radius:12px;
-    background:linear-gradient(160deg,#2b2114,#1a140d); border:1px solid #4d3d24;}
+  /* v1.9.8: the suits bar moves into the top action bar, in
+     the centre slot the flow-step dots used to occupy -- one
+     row of marks, no panel behind them. */
+  .de-reqbar{flex:1 1 auto; min-width:0; display:flex; flex-wrap:nowrap;
+    align-items:center; justify-content:center; gap:4px 10px;}
   .de-reqbar:empty{display:none;}
   .de-req-group{display:inline-flex; align-items:center; gap:4px;}
   /* v1.8.6: large discs filled with the type's own colour and a
@@ -4283,15 +4285,18 @@
        the top bar already names both actions. Only the pool
        scrolls, exactly as before. */
     #deckEditScreen .select-lead{display:none;}
-    #deckEditScreen .de-topbar{margin-bottom:5px;}
+    #deckEditScreen .de-topbar{margin-bottom:5px; flex-wrap:wrap;
+      row-gap:4px;}
     #deckEditScreen .de-top-btn{position:relative; min-height:36px;
       padding:6px 12px; font-size:12.5px;}
     #deckEditScreen .de-top-btn.primary{font-size:13.5px; padding:6px 16px;}
     #deckEditScreen .de-top-btn::after{
       content:""; position:absolute; left:0; right:0; top:-4px; bottom:-4px;
     }
-    #deckEditScreen .de-reqbar{gap:3px 8px; margin-bottom:5px;
-      padding:4px 8px; border-radius:10px;}
+    /* v1.9.8: on phones the suits take their own full-width
+       row inside the top bar, under the two buttons, so even
+       a 9-mark requirement list stays on one line at 375px */
+    #deckEditScreen .de-reqbar{order:3; flex:1 1 100%; gap:3px 8px;}
     #deckEditScreen .de-req-group{gap:3px;}
     #deckEditScreen .de-req-group .type-mark{width:23px; height:23px;
       border-width:1.5px;}
@@ -5359,6 +5364,9 @@
       linear-gradient(180deg,#0b5d9f 0%,#073f74 58%,#052f5c 100%);
   }
   body.in-menu header.top{display:none;}
+  /* v1.9.8: the card editor drops the game title header too --
+     its top bar (buttons + required suits) is all it needs */
+  body.in-deck-edit header.top{display:none;}
   /* rules opened from the menu: header row floats over the menu so
      the rules sheet (inside the header) can show; title stays hidden */
   body.in-menu.rules-open header.top{
@@ -6596,7 +6604,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.7</span>
+      <span class="game-version" id="gameVersion">v1.9.8</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -17509,18 +17517,21 @@ function renderDeckEdit(){
      pool grid scrolls.
      v1.9.6: the pool is paged instead of scrolled -- one fixed
      grid page at a time, turned with the arrow buttons under
-     it (or a horizontal swipe). The top block is unchanged. */
+     it (or a horizontal swipe). The top block is unchanged.
+     v1.9.8: the game title header hides on this screen, the
+     flow-step dots leave the top bar, and the required-suits
+     bar moves into the top bar in their place (on phones it
+     wraps to its own full-width row under the two buttons). */
   $("deckEditScreen").innerHTML =
     '<div class="de-fixed">'
     + '<div class="de-topbar">'
     +   (deckEditMode === "home"
         ? '<button class="de-top-btn" data-act="deck-home-discard" aria-label="変更を破棄してデッキ編集画面へ戻る">破棄して戻る</button>'
         : '<button class="de-top-btn" data-act="deck-back" aria-label="スキル選択へ戻る">スキル選択</button>')
-    +   (deckEditMode === "home" ? "" : flowStepsHTML(3))
+    +   '<div class="de-reqbar" id="deReqBar" aria-label="スキルの発動条件タイプ"></div>'
     +   '<button class="de-top-btn primary" id="deStartBtn" data-act="'
     +   (deckEditMode === "home" ? "deck-home-save" : "deck-start") + '"></button>'
     + '</div>'
-    + '<div class="de-reqbar" id="deReqBar" aria-label="スキルの発動条件タイプ"></div>'
     + '<div class="de-board-wrap">'
     +   '<div class="de-board" id="deBoard" aria-label="現在のデッキ"></div>'
     + '</div>'
@@ -19662,6 +19673,8 @@ updateCpuModeUI();
 function syncMenuChrome(){
   document.body.classList.toggle("in-menu",
     !$("menuScreen").classList.contains("hidden"));
+  document.body.classList.toggle("in-deck-edit",
+    !$("deckEditScreen").classList.contains("hidden"));
   if(!$("selectScreen").classList.contains("hidden")) updateSelectChrome();
   syncTabbar();
 }
@@ -19716,7 +19729,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.7"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.8"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
