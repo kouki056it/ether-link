@@ -1771,8 +1771,32 @@
   .de-req-group .type-mark .ui-icon{width:76%; height:76%;}
   .de-req-group .type-mark.off{filter:grayscale(1); opacity:.30; box-shadow:0 1px 3px rgba(0,0,0,.35);}
   .de-req-group .type-mark.on{box-shadow:0 0 0 2.5px #7ed957, inset 0 -4px 7px rgba(0,0,0,.30), inset 0 2px 3px rgba(255,255,255,.38), 0 2px 6px rgba(0,0,0,.45);}
-  .de-pool-scroll{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
-    -webkit-overflow-scrolling:touch; touch-action:pan-y; padding-bottom:10px;}
+  /* v1.9.6: the pool no longer scrolls -- it is a fixed grid
+     shown one page at a time, turned with the arrow buttons
+     under it (or a horizontal swipe on the grid). Card
+     positions inside a page never move, so a drag's hit test
+     needs no scrolling maths at all. */
+  .de-pool-pager{flex:1; min-height:0; display:flex; flex-direction:column;}
+  .de-pager-bar{flex:none; display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding:7px 2px 2px;}
+  .de-pager-btn{flex:none; cursor:pointer; font-family:inherit; width:52px; min-height:40px;
+    border-radius:99px; font-size:22px; font-weight:900; line-height:1;
+    background:linear-gradient(180deg,#3a2d1b,#241a10); color:#f0d79a; border:1.5px solid #8a6d35;}
+  .de-pager-btn:active{transform:translateY(1px);}
+  .de-pager-btn:disabled{opacity:.32; cursor:default;}
+  .de-pager-btn:disabled:active{transform:none;}
+  .de-pager-info{flex:1; min-width:0; text-align:center; font-size:12.5px; font-weight:800;
+    color:#cdbb93; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  /* invisible filler that pads a short page out to the full
+     grid, so the last page has the same fixed layout */
+  .de-tile-pad{display:block; visibility:hidden;}
+  /* short viewports (a 667px-tall phone): the name line under
+     each pool tile gives up its height so the page fits a
+     second row of cards; poolPageSize mirrors this rule */
+  @media(max-height:700px){
+    #deckEditScreen .de-tile-name{display:none;}
+  }
+  .de-tile-pad .de-pad-thumb{display:block; width:100%; aspect-ratio:44/61;}
   .de-board-wrap{flex:none; display:flex; gap:7px; margin-bottom:7px;
     padding:9px 9px 10px; border-radius:14px;
     background:
@@ -1839,8 +1863,6 @@
   .de-tile-name{display:block; margin-top:3px; font-size:8.5px; font-weight:700;
     color:#cdbb93; line-height:1.3; white-space:nowrap; overflow:hidden;
     text-overflow:ellipsis;}
-  #dePoolMore .de-more{text-align:center; color:var(--sub);
-    font-size:12px; font-weight:700; padding:10px 0 4px;}
 
   /* ---------- card editor drag & drop + tap detail (v1.9.1):
      moving cards is drag & drop first -- a pool tile dragged
@@ -1860,16 +1882,15 @@
        press; a swipe is still judged a scroll in JS and moves
        the pool by hand (see the pending pointermove branch). */
     touch-action:none;}
-  /* v1.9.3: while an editor drag is live the pool cannot scroll
-     at all; cleanupDeDragVisuals restores the starting offset */
-  #deckEditScreen.de-drag-on .de-pool-scroll{overflow-y:hidden;}
+  /* v1.9.6: nothing in the editor scrolls any more (the pool
+     is paged), so a live drag needs no scroll lock */
   .de-board-wrap.de-drop-zone{border-color:#7ed957;
     box-shadow:0 0 0 3px rgba(126,217,87,.45),
       inset 0 0 0 1px rgba(240,215,154,.10), 0 6px 16px rgba(0,0,0,.4);}
   .de-board-wrap.de-drop-hover{border-color:#c9f5ae;
     box-shadow:0 0 0 5px rgba(126,217,87,.85), 0 6px 16px rgba(0,0,0,.4);}
-  .de-pool-scroll.de-drop-zone{box-shadow:inset 0 0 0 3px rgba(126,217,87,.4);}
-  .de-pool-scroll.de-drop-hover{box-shadow:inset 0 0 0 4px rgba(126,217,87,.9);
+  .de-pool-pager.de-drop-zone{box-shadow:inset 0 0 0 3px rgba(126,217,87,.4);}
+  .de-pool-pager.de-drop-hover{box-shadow:inset 0 0 0 4px rgba(126,217,87,.9);
     background:rgba(126,217,87,.07);}
   /* add / remove buttons inside the editor's card detail
      (the panel itself reuses the dex detail styles) */
@@ -6583,7 +6604,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.5</span>
+      <span class="game-version" id="gameVersion">v1.9.6</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16836,6 +16857,8 @@ document.addEventListener("click", function(ev){
     });
     return;
   }
+  if(act === "deck-page-prev"){ setDeckPage(deckPage - 1); return; }
+  if(act === "deck-page-next"){ setDeckPage(deckPage + 1); return; }
   if(act === "deck-chip"){
     var fk = el.getAttribute("data-filter"), fv = el.getAttribute("data-value");
     if(fk === "onlyDeck") deckFilter.onlyDeck = !deckFilter.onlyDeck;
@@ -16843,6 +16866,7 @@ document.addEventListener("click", function(ev){
     /* magic cards have no types: switching to the magic tab
        clears and hides the type filter (renderDeckEdit) */
     if(fk === "kind" && fv === "magic") deckFilter.type = "all";
+    deckPage = 0; /* v1.9.6: filter / sort / tab changes restart the pool at page 1 */
     if(fk === "kind") renderDeckEdit();
     else { syncDeckChips(); renderPool(); }
     return;
@@ -17451,7 +17475,7 @@ function randomizeDeck(){
   deckInitialized = true;
   markPresetEdited();
   updateDeckChrome();
-  if(deckFilter.onlyDeck) renderPool(true); else refreshDeckTiles();
+  if(deckFilter.onlyDeck) renderPool(); else refreshDeckTiles();
 }
 function openDeckEdit(){
   if(!pendingLeaderId) return;
@@ -17515,7 +17539,10 @@ function renderDeckEdit(){
      おまかせ and 全て外す buttons are gone), the filter row
      (kind tabs + 並び順 / フィルタ) joins the fixed block with
      its panels opening upward over the board, and only the
-     pool grid scrolls. */
+     pool grid scrolls.
+     v1.9.6: the pool is paged instead of scrolled -- one fixed
+     grid page at a time, turned with the arrow buttons under
+     it (or a horizontal swipe). The top block is unchanged. */
   $("deckEditScreen").innerHTML =
     '<div class="de-fixed">'
     + '<div class="de-topbar">'
@@ -17559,9 +17586,13 @@ function renderDeckEdit(){
     + '</div>'
     + '</div>'
     + '</div>'
-    + '<div class="de-pool-scroll">'
+    + '<div class="de-pool-pager" id="dePoolPager">'
     + '<div class="de-pool" id="dePool"></div>'
-    + '<div id="dePoolMore"></div>'
+    + '<div class="de-pager-bar">'
+    +   '<button class="de-pager-btn" id="dePagePrev" data-act="deck-page-prev" aria-label="前のページ">‹</button>'
+    +   '<span class="de-pager-info" id="dePagerInfo" aria-live="polite"></span>'
+    +   '<button class="de-pager-btn" id="dePageNext" data-act="deck-page-next" aria-label="次のページ">›</button>'
+    + '</div>'
     + '</div>';
   syncDeckChips();
   updateDeckChrome();
@@ -17701,61 +17732,77 @@ function filteredDeckCards(){
   });
   return cards;
 }
-/* The pool is 1040 cards; rendering every tile at once stalls the
-   editor, so tiles are appended in chunks as the grid scrolls. */
-var DECK_LIST_CHUNK = 160;
-var deckListCards = [], deckListShown = 0;
-function poolMoreHTML(){
-  var total = deckListCards.length;
-  if(total <= DECK_LIST_CHUNK) return "";
-  return '<div class="de-more">全'+total+'枚中 '+deckListShown+'枚を表示中'
-    + (deckListShown < total ? '（スクロールで続きを表示）' : '') + '</div>';
+/* The pool is 1040 cards. v1.9.6: instead of a scrolling
+   list that rendered tiles in chunks, the pool is shown one
+   fixed page at a time. A page is a full grid -- the columns
+   follow the .de-pool CSS (5, or 6 from 560px up) and the rows
+   are fitted to the height the pager actually gets (1-4) --
+   and the last page is padded with invisible tiles, so every
+   page has the same fixed layout and a card's position inside
+   its page never moves. Turning a page just re-renders: no
+   animation. Filter / sort / search changes restart at page 1
+   (the callers reset deckPage). */
+var deckListCards = [];
+var deckPage = 0;
+function poolCols(){
+  return (window.matchMedia && window.matchMedia("(min-width:560px)").matches) ? 6 : 5;
 }
-function renderPool(keepScroll){
+function poolPageSize(){
+  var cols = poolCols(), rows = 2;
+  var pager = $("dePoolPager"), pool = $("dePool");
+  if(pager && pool){
+    var w = pool.clientWidth, avail = pager.clientHeight - 50; /* pager bar */
+    if(w > 0 && avail > 0){
+      var mq = window.matchMedia;
+      var gap = (mq && mq("(max-width:600px)").matches) ? 8 : 10;
+      /* on short viewports the tile name line is hidden (see
+         the max-height rule by the pager CSS), so there a tile
+         is just its thumb */
+      var nameH = (mq && mq("(max-height:700px)").matches) ? 0 : 15;
+      var tileW = (w - (cols - 1) * 5) / cols;
+      var tileH = tileW * 61 / 44 + nameH; /* thumb (44:61) + the name line */
+      rows = Math.floor((avail + gap) / (tileH + gap));
+      if(rows < 1) rows = 1;
+      if(rows > 4) rows = 4;
+    }
+  }
+  return cols * rows;
+}
+function deckPageCount(){
+  return Math.max(1, Math.ceil(deckListCards.length / poolPageSize()));
+}
+function setDeckPage(n){
+  var pages = deckPageCount();
+  deckPage = Math.max(0, Math.min(n, pages - 1));
+  renderPool();
+}
+function renderPool(){
   var pool = $("dePool");
   if(!pool) return;
-  var scroller = $("deckEditScreen").querySelector(".de-pool-scroll");
-  var scroll = keepScroll && scroller ? scroller.scrollTop : 0;
   deckListCards = filteredDeckCards();
-  deckListShown = Math.min(DECK_LIST_CHUNK, deckListCards.length);
-  pool.innerHTML = deckListCards.length
-    ? deckListCards.slice(0, deckListShown).map(deckTileHTML).join("")
-    : '<p class="de-empty">条件に合うカードがありません。絞り込みを変えてみてください。</p>';
-  var more = $("dePoolMore");
-  if(more) more.innerHTML = poolMoreHTML();
-  if(keepScroll && scroller) scroller.scrollTop = scroll;
-  observeLazyThumbs(pool);
-  observePoolMore();
-}
-function observePoolMore(){
-  var more = $("dePoolMore");
-  if(!more) return;
-  if(more._poolObserver) more._poolObserver.disconnect();
-  if(deckListShown >= deckListCards.length) return;
-  if(!("IntersectionObserver" in window)){
-    appendPoolChunk();
-    return;
+  var size = poolPageSize();
+  var pages = Math.max(1, Math.ceil(deckListCards.length / size));
+  if(deckPage > pages - 1) deckPage = pages - 1;
+  if(deckPage < 0) deckPage = 0;
+  if(!deckListCards.length){
+    pool.innerHTML = '<p class="de-empty">条件に合うカードがありません。絞り込みを変えてみてください。</p>';
+  } else {
+    var slice = deckListCards.slice(deckPage * size, deckPage * size + size);
+    var html = slice.map(deckTileHTML).join("");
+    for(var i = slice.length; i < size; i++)
+      html += '<span class="de-tile-pad" aria-hidden="true"><span class="de-pad-thumb"></span>'
+        + '<span class="de-tile-name">&nbsp;</span></span>';
+    pool.innerHTML = html;
   }
-  var io = new IntersectionObserver(function(entries){
-    if(entries.some(function(e){ return e.isIntersecting; })){
-      appendPoolChunk();
-    }
-  }, {root:null, rootMargin:"600px 0px"});
-  more._poolObserver = io;
-  io.observe(more);
-}
-function appendPoolChunk(){
-  var pool = $("dePool");
-  if(!pool || deckListShown >= deckListCards.length) return;
-  var next = deckListCards.slice(deckListShown, deckListShown + DECK_LIST_CHUNK);
-  deckListShown += next.length;
-  pool.insertAdjacentHTML("beforeend", next.map(deckTileHTML).join(""));
-  var more = $("dePoolMore");
-  if(more) more.innerHTML = poolMoreHTML();
+  var info = $("dePagerInfo");
+  if(info) info.textContent = deckListCards.length
+    ? (deckPage + 1) + " / " + pages + " ページ（全" + deckListCards.length + "種）" : "";
+  var prev = $("dePagePrev"), next = $("dePageNext");
+  if(prev) prev.disabled = deckPage <= 0;
+  if(next) next.disabled = deckPage >= pages - 1;
   observeLazyThumbs(pool);
-  observePoolMore();
 }
-/* update tile states in place so the pool keeps its scroll */
+/* update tile states in place so the current page stays put */
 function refreshDeckTiles(){
   document.querySelectorAll("#dePool .de-tile").forEach(function(tile){
     var card = CARD_BY_ID[tile.getAttribute("data-tile")];
@@ -17849,80 +17896,51 @@ function editorDetailChange(delta){
   }
   markPresetEdited();
   updateDeckChrome();
-  if(deckFilter.onlyDeck && !deckCounts[c.id]) renderPool(true);
+  if(deckFilter.onlyDeck && !deckCounts[c.id]) renderPool();
   else refreshDeckTiles();
   renderEditorCardDetail();
 }
 
-/* ---------- card editor: drag & drop (v1.9.1, reworked v1.9.3) ----------
+/* ---------- card editor: drag & drop (v1.9.1, reworked v1.9.3,
+   paged in v1.9.6) ----------
    The basic way to move cards in the editor: drag a pool tile
    onto the deck tray to add one copy, drag a tray card onto
-   the pool to take one copy out. Tap and drag are kept apart
-   the same way as in battle -- a press that ends without a
-   drag is a tap (the click handler opens the detail above).
-   A mouse drag starts on movement (>=10px); a touch drag
-   starts on a short hold so a swipe that means "scroll the
-   pool" never turns into a drag.
-   v1.9.3: on a real phone the v1.9.1/v1.9.2 version lost the
-   drag the moment the finger moved. The tiles only had the
-   global touch-action:manipulation and the pool pan-y, so once
-   the hold fired, the browser claimed the gesture as a scroll
-   and cancelled the pointer -- the ghost never followed. The
-   tiles and slots are touch-action:none now (the same footing
-   as the battle cards): every pointermove of a press reaches
-   the handlers below, the ghost is positioned synchronously
-   from the freshest coalesced point with no frame of lag, and
-   the pool is locked for the whole drag (the .de-drag-on CSS
-   above plus the shared touchmove guard). The tap / swipe
-   judgment is unchanged, only its machinery moved into JS:
-   a touch press that travels past DE_SLOP before the hold
-   fires is a scroll swipe, and since the browser no longer
-   scrolls under a press, the pending handler scrolls the pool
-   by the finger's own delta and flicks it with a little
-   momentum on release. The hold is 240ms with 14px of drift
-   allowed, so a real fingertip -- which never sits perfectly
-   still -- still arms the drag, and the ghost starts from the
-   finger's current point, not the press point. The one valid
-   drop zone stays lit, brightening while the card is over it;
-   an invalid drop flies the card back and changes nothing.
-   v1.9.4: the pointer machinery above was actually fine -- a
-   probe drag showed pointermove flowing and the ghost's
-   transform tracking the finger exactly. The card still never
-   appeared because the ghost itself was broken: it clones a
-   .card-thumb <span>, and the plain .card-thumb rule (later in
-   the stylesheet, equal specificity) overrode .drag-ghost's
-   position:fixed, leaving an inline, position:relative box
-   whose width/height collapsed to a 2x26px sliver in the body
-   flow. .drag-ghost now pins position/display with !important
-   and both drag starters pin them inline too. Also, a tray
-   card grabbed and moved at once now starts its drag on
-   movement (the tray never scrolls, so the move can only be a
-   drag); pool tiles keep the hold, since their moves are also
-   the pool's scroll gesture.
-   v1.9.5 (drag lightening, per the user's "no animations"
-   call): the pool hold is 90ms instead of 240ms, so a press
-   that means to drag arms almost at once -- while a swipe
-   still wins, because any press that travels past the slop
-   inside those 90ms is judged a scroll exactly as before and
-   fast flicks never turn into drags. Invalid drops no longer
-   fly back in either drag: the ghost is removed instantly and
-   nothing animates (the battle drop-zone pulse went too).
-   The ghost keeps one small static shadow, forced over the
-   cloned card's own glow, and moves on transform alone; the
-   drop-zone rect stays cached from drag start in both drags,
+   the pool page to take one copy out. Tap and drag are kept
+   apart the same way as in battle -- a press that ends without
+   a drag is a tap (the click handler opens the detail above).
+   v1.9.3: the tiles and slots are touch-action:none (the same
+   footing as the battle cards), so every pointermove of a
+   press reaches the handlers below, and the ghost is
+   positioned synchronously from the freshest coalesced point
+   with no frame of lag. The one valid drop zone stays lit,
+   brightening while the card is over it; an invalid drop
+   changes nothing.
+   v1.9.4: the ghost pins its position/display with !important
+   and inline, after a stylesheet collision collapsed the clone
+   to a sliver; a tray card grabbed and moved at once starts
+   its drag on movement (the tray never scrolls, so a move
+   there can only be a drag).
+   v1.9.5: invalid drops remove the ghost instantly -- no
+   fly-back, and no animations anywhere in the drag.
+   v1.9.6: the pool is paged, so nothing in the editor scrolls
+   and the hand-driven pool scroll (with its hold-to-arm and
+   momentum) is gone. A press that travels past DE_SLOP is
+   judged once, on that move: a strongly horizontal move on a
+   pool tile is a page swipe, applied on release; anything
+   else starts the drag on the spot, from the finger's current
+   point -- no hold, no wait. Card positions inside a page are
+   fixed and the drop-zone rect stays cached from drag start,
    so the move path does no layout reads. */
 var deDragPending = null;  /* press on a tile / slot, not yet dragging */
 var deDrag = null;         /* active editor drag */
 var deDragFrameQueued = false;
-var DE_HOLD_MS = 90;       /* v1.9.5: touch hold that arms a drag (was 240ms) */
-var DE_SLOP = 14;          /* px of drift a hold / tap may have */
+var DE_SLOP = 10;          /* px of movement that turns a press into a drag */
+var DE_SWIPE_MIN = 48;     /* px of horizontal travel that turns a page */
 
 function startDeDrag(x, y){
   var p = deDragPending;
   if(!p) return;
   deDragPending = null;
-  if(p.timer) clearTimeout(p.timer);
-  stopDeMomentum();
   var src = p.src;
   if(!src || !document.body.contains(src)) return;
   var thumb = src.querySelector(".card-thumb") || src;
@@ -17943,17 +17961,16 @@ function startDeDrag(x, y){
   document.body.appendChild(ghost);
   src.classList.add("drag-source");
   var screen = $("deckEditScreen");
-  var zone = screen ? screen.querySelector(p.fromDeck ? ".de-pool-scroll" : ".de-board-wrap") : null;
+  var zone = screen ? screen.querySelector(p.fromDeck ? ".de-pool-pager" : ".de-board-wrap") : null;
   if(zone) zone.classList.add("de-drop-zone");
   deDrag = { pointerId:p.pointerId, id:p.id, fromDeck:p.fromDeck, src:src,
     ghost:ghost, zone:zone,
     zoneRect: zone ? zone.getBoundingClientRect() : null,
-    pool:p.pool || null, poolTop:p.pool ? p.pool.scrollTop : 0,
     grabDX:p.lastX - rect.left, grabDY:p.lastY - rect.top,
     liftY:p.liftY || 0,
     lastX:x, lastY:y, hover:false, returning:false };
   document.body.classList.add("dragging");
-  if(screen) screen.classList.add("de-drag-on"); /* pool scroll lock (CSS above) */
+  if(screen) screen.classList.add("de-drag-on"); /* marks a live editor drag */
   try{ document.body.setPointerCapture(p.pointerId); }catch(e){}
   positionDeGhost(x, y);
   updateDeDropHover(x, y);
@@ -17987,36 +18004,12 @@ function flushDeDragMove(){
   if(!d || d.returning) return;
   updateDeDropHover(d.lastX, d.lastY);
 }
-/* v1.9.3: momentum for the hand-driven pool scroll -- a flick
-   keeps gliding after the finger lifts, like the native scroll
-   it replaces. Any new press on a tile stops it. */
-var deMomentumFrame = 0;
-function stopDeMomentum(){
-  if(deMomentumFrame){ cancelAnimationFrame(deMomentumFrame); deMomentumFrame = 0; }
-}
-function startDeMomentum(p){
-  var pool = p.pool, v = p.velY; /* px per frame at release */
-  if(!pool || !isFinite(v) || Math.abs(v) < 0.4) return;
-  if(window.matchMedia
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var step = function(){
-    deMomentumFrame = 0;
-    v *= 0.94;
-    var before = pool.scrollTop;
-    pool.scrollTop = before + v;
-    if(Math.abs(v) >= 0.4 && pool.scrollTop !== before)
-      deMomentumFrame = requestAnimationFrame(step);
-  };
-  deMomentumFrame = requestAnimationFrame(step);
-}
 function cleanupDeDragVisuals(){
   var d = deDrag;
   if(d){
     if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
     if(d.src) d.src.classList.remove("drag-source");
     if(d.zone) d.zone.classList.remove("de-drop-zone", "de-drop-hover");
-    /* v1.9.3: the pool sat locked at the drag's starting offset */
-    if(d.pool && d.pool.scrollTop !== d.poolTop) d.pool.scrollTop = d.poolTop;
   }
   var screen = $("deckEditScreen");
   if(screen) screen.classList.remove("de-drag-on");
@@ -18035,7 +18028,7 @@ function applyDeDrop(d){
   }
   markPresetEdited();
   updateDeckChrome();
-  if(deckFilter.onlyDeck && !deckCounts[card.id]) renderPool(true);
+  if(deckFilter.onlyDeck && !deckCounts[card.id]) renderPool();
   else refreshDeckTiles();
 }
 function finishDeDrag(x, y, cancelled){
@@ -18065,19 +18058,12 @@ document.addEventListener("pointerdown", function(ev){
   if(!el || !screen.contains(el) || el.classList.contains("empty")) return;
   var id = el.getAttribute("data-id");
   if(!id || !CARD_BY_ID[id]) return;
-  var pid = ev.pointerId;
-  stopDeMomentum(); /* a fresh press catches a gliding pool */
   deDragPending = {
-    pointerId:pid, id:id, fromDeck:el.classList.contains("de-slot"), src:el,
+    pointerId:ev.pointerId, id:id, fromDeck:el.classList.contains("de-slot"), src:el,
     startX:ev.clientX, startY:ev.clientY, lastX:ev.clientX, lastY:ev.clientY,
     mouse:ev.pointerType === "mouse",
-    pool:el.closest ? el.closest(".de-pool-scroll") : null,
-    scrolling:false, scrollY:ev.clientY, velY:0, lastMoveT:0,
-    liftY:(ev.pointerType === "touch" || ev.pointerType === "pen") ? 14 : 0,
-    timer:setTimeout(function(){
-      if(deDragPending && deDragPending.pointerId === pid && !deDragPending.scrolling)
-        startDeDrag(deDragPending.lastX, deDragPending.lastY);
-    }, DE_HOLD_MS)
+    mode:"", /* "" undecided | "swipe" a horizontal page swipe (pool tiles only) */
+    liftY:(ev.pointerType === "touch" || ev.pointerType === "pen") ? 14 : 0
   };
 });
 document.addEventListener("pointermove", function(ev){
@@ -18098,47 +18084,21 @@ document.addEventListener("pointermove", function(ev){
   var p = deDragPending;
   if(!p || ev.pointerId !== p.pointerId) return;
   p.lastX = ev.clientX; p.lastY = ev.clientY;
-  if(p.scrolling){
-    /* v1.9.3: this press is a scroll swipe. The tiles are
-       touch-action:none, so the browser leaves the pool alone
-       and the swipe is driven from here, 1:1 with the finger,
-       with the release velocity kept for the momentum glide. */
-    ev.preventDefault();
-    var sdy = p.scrollY - ev.clientY;
-    p.scrollY = ev.clientY;
-    if(sdy && p.pool){
-      p.pool.scrollTop += sdy;
-      var now = ev.timeStamp || performance.now();
-      if(p.lastMoveT){
-        var dt = now - p.lastMoveT;
-        if(dt > 0) p.velY = 0.75 * p.velY + 0.25 * (sdy * 16.7 / dt);
-      }
-      p.lastMoveT = now;
-    }
+  if(p.mode === "swipe") return; /* the page turns on release */
+  var dx = ev.clientX - p.startX, dy = ev.clientY - p.startY;
+  if(dx * dx + dy * dy < DE_SLOP * DE_SLOP) return;
+  /* v1.9.6: the press has travelled far enough to mean
+     something, and what it means is decided once, here. A
+     strongly horizontal move on a pool tile is a page swipe;
+     anything else is a drag and starts on the spot -- with
+     the pool paged there is no scroll gesture left to protect,
+     so no hold has to arm the drag first. */
+  if(!p.mouse && !p.fromDeck && Math.abs(dx) > Math.abs(dy) * 1.5){
+    p.mode = "swipe";
+    suppressClick = true; /* the click trailing a swipe is not a tap */
     return;
   }
-  var dx = ev.clientX - p.startX, dy = ev.clientY - p.startY;
-  var limit = p.mouse ? 100 : DE_SLOP * DE_SLOP;
-  if(dx * dx + dy * dy >= limit){
-    if(p.mouse) startDeDrag(ev.clientX, ev.clientY);
-    else if(p.pool){
-      /* travelled past the slop before the hold fired: a scroll
-         swipe, not a drag. The whole swipe counts, slop included,
-         so the pool does not jump when the hand-over happens. */
-      if(p.timer) clearTimeout(p.timer);
-      p.scrolling = true;
-      suppressClick = true; /* the click trailing a swipe is not a tap */
-      p.scrollY = p.startY;
-      p.velY = 0; p.lastMoveT = 0;
-    } else {
-      /* v1.9.4: a tray card sits in the fixed block, which never
-         scrolls, so a moving touch there has nothing else it
-         could mean: start the drag on movement, like the mouse,
-         instead of cancelling the press outright (a grabbed tray
-         card that was moved at once used to just do nothing) */
-      startDeDrag(ev.clientX, ev.clientY);
-    }
-  }
+  startDeDrag(ev.clientX, ev.clientY);
 });
 function endDePointer(ev, cancelled){
   if(deDrag && ev.pointerId === deDrag.pointerId){
@@ -18147,19 +18107,54 @@ function endDePointer(ev, cancelled){
   }
   var p = deDragPending;
   if(p && ev.pointerId === p.pointerId){
-    if(p.timer) clearTimeout(p.timer);
     deDragPending = null;
-    if(p.scrolling && !cancelled) startDeMomentum(p);
+    if(p.mode === "swipe" && !cancelled){
+      var sdx = ev.clientX - p.startX;
+      if(sdx <= -DE_SWIPE_MIN) setDeckPage(deckPage + 1);
+      else if(sdx >= DE_SWIPE_MIN) setDeckPage(deckPage - 1);
+    }
     /* otherwise a tap: the click handler opens the detail */
   }
 }
 document.addEventListener("pointerup", function(ev){ endDePointer(ev, false); });
 document.addEventListener("pointercancel", function(ev){ endDePointer(ev, true); });
+/* v1.9.6: a horizontal swipe that starts on the pool grid
+   itself -- a gap or a padding tile rather than a card --
+   also turns the page; a press on a card makes the same call
+   on release through the drag pending above. Either way the
+   new page is simply rendered, with no animation. */
+var deSwipe = null;
+document.addEventListener("pointerdown", function(ev){
+  if(deSwipe || deDragPending || deDrag) return;
+  if(!ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+  var screen = $("deckEditScreen");
+  if(!screen || screen.classList.contains("hidden")) return;
+  if(editorDetailId) return;
+  var pager = $("dePoolPager");
+  if(!pager || !pager.contains(ev.target)) return;
+  if(ev.target.closest && ev.target.closest(".de-tile, .de-slot, button, input")) return;
+  deSwipe = { pointerId:ev.pointerId, startX:ev.clientX, startY:ev.clientY, moved:false };
+});
+document.addEventListener("pointermove", function(ev){
+  var s = deSwipe;
+  if(!s || ev.pointerId !== s.pointerId) return;
+  var dx = ev.clientX - s.startX, dy = ev.clientY - s.startY;
+  if(Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) s.moved = true;
+});
+function endDeSwipe(ev, cancelled){
+  var s = deSwipe;
+  if(!s || ev.pointerId !== s.pointerId) return;
+  deSwipe = null;
+  if(cancelled || !s.moved) return;
+  var dx = ev.clientX - s.startX;
+  if(dx <= -DE_SWIPE_MIN) setDeckPage(deckPage + 1);
+  else if(dx >= DE_SWIPE_MIN) setDeckPage(deckPage - 1);
+}
+document.addEventListener("pointerup", function(ev){ endDeSwipe(ev, false); });
+document.addEventListener("pointercancel", function(ev){ endDeSwipe(ev, true); });
 window.addEventListener("blur", function(){
-  if(deDragPending){
-    if(deDragPending.timer) clearTimeout(deDragPending.timer);
-    deDragPending = null;
-  }
+  deDragPending = null;
+  deSwipe = null;
   if(deDrag && !deDrag.returning) finishDeDrag(0, 0, true);
 });
 /* the drop zone's cached rect goes stale if the viewport
@@ -18167,10 +18162,15 @@ window.addEventListener("blur", function(){
 window.addEventListener("resize", function(){
   if(deDrag && deDrag.zone)
     deDrag.zoneRect = deDrag.zone.getBoundingClientRect();
+  /* v1.9.6: the page size follows the pager's height and the
+     grid's column count, both of which a resize can change */
+  var des = $("deckEditScreen");
+  if(!deDrag && des && !des.classList.contains("hidden") && $("dePool")) renderPool();
 });
 document.addEventListener("input", function(ev){
   if(ev.target && ev.target.id === "deSearch"){
     deckFilter.q = ev.target.value;
+    deckPage = 0; /* v1.9.6: a new search restarts the pool at page 1 */
     renderPool();
   }
   if(ev.target && ev.target.id === "registerName"){
@@ -19768,7 +19768,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.5"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.6"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
