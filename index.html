@@ -1799,7 +1799,7 @@
     #deckEditScreen .de-tile-name{display:none;}
   }
   .de-tile-pad .de-pad-thumb{display:block; width:100%; aspect-ratio:44/61;}
-  .de-board-wrap{flex:none; display:flex; gap:7px; margin-bottom:7px;
+  .de-board-wrap{flex:none; display:flex; flex-direction:column; gap:7px; margin-bottom:7px;
     padding:9px 9px 10px; border-radius:14px;
     background:
       radial-gradient(circle at 85% 0%, rgba(227,188,98,.14), transparent 55%),
@@ -1808,6 +1808,12 @@
     box-shadow:inset 0 0 0 1px rgba(240,215,154,.10), 0 6px 16px rgba(0,0,0,.4);}
   .de-board{flex:1; min-width:0; display:grid;
     grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; align-content:start;}
+  /* v1.10.1: the tray shows 2 rows per page; this compact
+     pager under the grid turns the tray's pages, mirroring
+     the pool pager below */
+  .de-board-pager{flex:none; display:flex; align-items:center;
+    justify-content:space-between; gap:10px;}
+  .de-board-pager .de-pager-btn{width:44px; min-height:30px; font-size:17px;}
   .de-slot{position:relative; display:block; width:100%; padding:0; margin:0;
     background:none; border:none; border-radius:7px; font-family:inherit; cursor:pointer;}
   .de-slot .card-thumb{width:100%; height:auto; aspect-ratio:44/61; display:block;}
@@ -1845,9 +1851,11 @@
     box-shadow:0 -12px 32px rgba(0,0,0,.6);}
   .de-panel[hidden]{display:none;}
   .de-panel .de-search-row{margin-bottom:7px;}
-  .de-pool{display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+  /* v1.10.1: the pool is 3 columns at every width, so each
+     card shows bigger; the rows per page still follow the
+     height the pager gets (see poolPageSize) */
+  .de-pool{display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
     gap:10px 5px; padding:2px 2px 6px; align-content:start;}
-  @media(min-width:560px){ .de-pool{grid-template-columns:repeat(6,minmax(0,1fr));} }
   .de-tile{position:relative; display:block; width:100%; padding:0; margin:0;
     background:none; border:none; font-family:inherit; cursor:pointer; text-align:center;}
   .de-tile .card-thumb{width:100%; height:auto; aspect-ratio:44/61; display:block;}
@@ -6636,7 +6644,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.0</span>
+      <span class="game-version" id="gameVersion">v1.10.1</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16871,6 +16879,8 @@ document.addEventListener("click", function(ev){
   }
   if(act === "deck-page-prev"){ setDeckPage(deckPage - 1); return; }
   if(act === "deck-page-next"){ setDeckPage(deckPage + 1); return; }
+  if(act === "deck-board-prev"){ setBoardPage(boardPage - 1); return; }
+  if(act === "deck-board-next"){ setBoardPage(boardPage + 1); return; }
   if(act === "deck-chip"){
     var fk = el.getAttribute("data-filter"), fv = el.getAttribute("data-value");
     if(fk === "onlyDeck") deckFilter.onlyDeck = !deckFilter.onlyDeck;
@@ -17567,6 +17577,11 @@ function renderDeckEdit(){
     + '</div>'
     + '<div class="de-board-wrap">'
     +   '<div class="de-board" id="deBoard" aria-label="現在のデッキ"></div>'
+    +   '<div class="de-board-pager">'
+    +     '<button class="de-pager-btn" id="deBoardPrev" data-act="deck-board-prev" aria-label="デッキの前のページ">‹</button>'
+    +     '<span class="de-pager-info" id="deBoardPagerInfo" aria-live="polite"></span>'
+    +     '<button class="de-pager-btn" id="deBoardNext" data-act="deck-board-next" aria-label="デッキの次のページ">›</button>'
+    +   '</div>'
     + '</div>'
     + '<div class="de-filterzone">'
     + '<div class="de-tabbar">'
@@ -17602,6 +17617,7 @@ function renderDeckEdit(){
     +   '<button class="de-pager-btn" id="dePageNext" data-act="deck-page-next" aria-label="次のページ">›</button>'
     + '</div>'
     + '</div>';
+  boardPage = 0; /* v1.10.1: the tray restarts at its first page */
   syncDeckChips();
   updateDeckChrome();
   renderPool();
@@ -17698,21 +17714,57 @@ function deckTileHTML(card){
 /* The board on top: the deck's cards on a tray, sorted by cost;
    dragging a card onto the pool takes one copy out, tapping it
    opens the card detail (v1.9.1), and empty slots stay as
-   dashed frames. */
+   dashed frames.
+   v1.10.1: the tray shows 2 rows per page (the columns follow
+   the .de-board CSS: 5, or 8 on phones) and turns with the
+   pager under it, the same pattern as the pool -- so a full
+   20-card deck spans 2 pages. Slots are numbered across the
+   whole deck, so every page but the last is full and the
+   empty dashed frames only ever trail the deck's last card. */
+var boardPage = 0;
+function boardCols(){
+  return (window.matchMedia && window.matchMedia("(max-width:600px)").matches) ? 8 : 5;
+}
+function boardPageSize(){
+  return boardCols() * 2;
+}
+function boardPageCount(){
+  return Math.max(1, Math.ceil(DECK_SIZE / boardPageSize()));
+}
+function setBoardPage(n){
+  var pages = boardPageCount();
+  boardPage = Math.max(0, Math.min(n, pages - 1));
+  renderBoard();
+}
 function renderBoard(){
   var board = $("deBoard");
   if(!board) return;
   var cards = deckIdList().map(function(id){ return CARD_BY_ID[id]; }).filter(Boolean)
     .sort(function(a, b){ return a.cost - b.cost || (a.name < b.name ? -1 : 1); });
-  var html = cards.map(function(c){
-    return '<button class="de-slot" data-act="deck-detail" data-id="'+c.id+'"'
-      + ' aria-label="'+esc(c.name)+'の詳細" title="'+esc(c.name)+'">'
-      + cardThumbHTML(c) + '</button>';
-  }).join("");
-  for(var i = cards.length; i < DECK_SIZE; i++)
-    html += '<span class="de-slot empty" aria-hidden="true"></span>';
+  var size = boardPageSize();
+  var pages = boardPageCount();
+  if(boardPage > pages - 1) boardPage = pages - 1;
+  if(boardPage < 0) boardPage = 0;
+  var start = boardPage * size;
+  var end = Math.min(start + size, DECK_SIZE);
+  var html = "";
+  for(var i = start; i < end; i++){
+    var c = cards[i];
+    if(c){
+      html += '<button class="de-slot" data-act="deck-detail" data-id="'+c.id+'"'
+        + ' aria-label="'+esc(c.name)+'の詳細" title="'+esc(c.name)+'">'
+        + cardThumbHTML(c) + '</button>';
+    } else {
+      html += '<span class="de-slot empty" aria-hidden="true"></span>';
+    }
+  }
   board.innerHTML = html;
   observeLazyThumbs(board);
+  var info = $("deBoardPagerInfo");
+  if(info) info.textContent = (boardPage + 1) + " / " + pages;
+  var prev = $("deBoardPrev"), next = $("deBoardNext");
+  if(prev) prev.disabled = boardPage <= 0;
+  if(next) next.disabled = boardPage >= pages - 1;
 }
 function filteredDeckCards(){
   var f = deckFilter, q = f.q.trim();
@@ -17742,9 +17794,9 @@ function filteredDeckCards(){
 }
 /* The pool is 1040 cards. v1.9.6: instead of a scrolling
    list that rendered tiles in chunks, the pool is shown one
-   fixed page at a time. A page is a full grid -- the columns
-   follow the .de-pool CSS (5, or 6 from 560px up) and the rows
-   are fitted to the height the pager actually gets (1-4) --
+   fixed page at a time. A page is a full grid -- 3 columns
+   (v1.10.1) and the rows are fitted to the height the pager
+   actually gets (1-4) --
    and the last page is padded with invisible tiles, so every
    page has the same fixed layout and a card's position inside
    its page never moves. Turning a page just re-renders: no
@@ -17753,7 +17805,7 @@ function filteredDeckCards(){
 var deckListCards = [];
 var deckPage = 0;
 function poolCols(){
-  return (window.matchMedia && window.matchMedia("(min-width:560px)").matches) ? 6 : 5;
+  return 3; /* v1.10.1: 3 columns at every width, cards bigger */
 }
 function poolPageSize(){
   var cols = poolCols(), rows = 2;
@@ -18178,6 +18230,9 @@ window.addEventListener("resize", function(){
      grid's column count, both of which a resize can change */
   var des = $("deckEditScreen");
   if(!deDrag && des && !des.classList.contains("hidden") && $("dePool")) renderPool();
+  /* v1.10.1: the tray's page size follows its column count,
+     which a resize across the phone breakpoint can change */
+  if(!deDrag && des && !des.classList.contains("hidden") && $("deBoard")) renderBoard();
 });
 document.addEventListener("input", function(ev){
   if(ev.target && ev.target.id === "deSearch"){
@@ -19770,7 +19825,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.0"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.1"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
