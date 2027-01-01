@@ -4285,20 +4285,22 @@
        the top bar already names both actions. Only the pool
        scrolls, exactly as before. */
     #deckEditScreen .select-lead{display:none;}
-    #deckEditScreen .de-topbar{margin-bottom:5px; flex-wrap:wrap;
-      row-gap:4px;}
+    #deckEditScreen .de-topbar{margin-bottom:5px; gap:6px;}
     #deckEditScreen .de-top-btn{position:relative; min-height:36px;
-      padding:6px 12px; font-size:12.5px;}
-    #deckEditScreen .de-top-btn.primary{font-size:13.5px; padding:6px 16px;}
+      padding:6px 9px; font-size:12.5px;}
+    #deckEditScreen .de-top-btn.primary{font-size:13.5px; padding:6px 12px;}
     #deckEditScreen .de-top-btn::after{
       content:""; position:absolute; left:0; right:0; top:-4px; bottom:-4px;
     }
-    /* v1.9.8: on phones the suits take their own full-width
-       row inside the top bar, under the two buttons, so even
-       a 9-mark requirement list stays on one line at 375px */
-    #deckEditScreen .de-reqbar{order:3; flex:1 1 100%; gap:3px 8px;}
-    #deckEditScreen .de-req-group{gap:3px;}
-    #deckEditScreen .de-req-group .type-mark{width:23px; height:23px;
+    /* v1.9.9: the suits stay in the top bar's single row,
+       between the two buttons, at phone widths too -- they
+       no longer wrap to a second row under the buttons. The
+       discs shrink to 16px with tight gaps, so even the
+       largest requirement list (8 marks across 3 skills)
+       fits that one line inside 375px */
+    #deckEditScreen .de-reqbar{gap:2px 4px;}
+    #deckEditScreen .de-req-group{gap:2px;}
+    #deckEditScreen .de-req-group .type-mark{width:16px; height:16px;
       border-width:1.5px;}
     #deckEditScreen .de-board-wrap{margin-bottom:5px; padding:6px;
       border-radius:12px;}
@@ -4344,6 +4346,13 @@
     #deckEditScreen .de-panel{bottom:auto; top:calc(100% + 5px);
       max-height:min(46dvh,340px);
       box-shadow:0 12px 32px rgba(0,0,0,.6);}
+  }
+
+  /* v1.9.9: very narrow phones shrink the required-suit discs
+     one more step, so the top bar (buttons + suits) still
+     stays on one line */
+  @media(max-width:374px){
+    #deckEditScreen .de-req-group .type-mark{width:14px; height:14px;}
   }
 
   /* battle on portrait phones: thin every fixed row, board rows
@@ -5367,6 +5376,11 @@
   /* v1.9.8: the card editor drops the game title header too --
      its top bar (buttons + required suits) is all it needs */
   body.in-deck-edit header.top{display:none;}
+  /* v1.9.9: the leader select and skill select screens drop
+     the game title header too -- the whole deck creation flow
+     runs without it, like the card editor */
+  body.in-leader-select header.top{display:none;}
+  body.in-skill-select header.top{display:none;}
   /* rules opened from the menu: header row floats over the menu so
      the rules sheet (inside the header) can show; title stays hidden */
   body.in-menu.rules-open header.top{
@@ -6604,7 +6618,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.8</span>
+      <span class="game-version" id="gameVersion">v1.9.9</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -6634,7 +6648,6 @@
   <!-- leader select -->
   <section id="selectScreen" class="hidden">
    <div class="screen-scroll">
-    <div class="flow-steps" role="img" aria-label="デッキ作成ステップ 1 / 4：能力者選択"><span class="fs-dot now">1</span><span class="fs-line"></span><span class="fs-dot">2</span><span class="fs-line"></span><span class="fs-dot">3</span><span class="fs-line"></span><span class="fs-dot">4</span></div>
     <div class="select-topbar">
       <button class="btn" data-act="preset-open">登録デッキから選択</button>
       <button class="btn muse-mode compact" id="selectMuseBtn" data-act="muse-mode-toggle" aria-pressed="false">Muse最強と対戦</button>
@@ -17293,7 +17306,10 @@ function updateSelectChrome(){
 
 /* Deck creation flow (v1.7.8): 1 leader select / 2 skill select /
    3 deck edit / 4 deck register. The position indicator is just
-   numbered dots; step names stay in the aria-label. */
+   numbered dots; step names stay in the aria-label.
+   v1.9.9: the dots survive only on the register screen; the
+   leader select, skill select and card editor screens show
+   neither the dots nor the game title header. */
 var FLOW_STEP_NAMES = ["能力者選択","スキル選択","デッキ編集","デッキ登録"];
 function flowStepsHTML(step){
   var dots = "";
@@ -17378,7 +17394,6 @@ function renderSkillSelect(){
   }).join("");
   $("skillSelectScreen").innerHTML =
     '<div class="ss-scroll">'
-    + (skillEditMode === "home" ? "" : flowStepsHTML(2))
     + '<div class="ss-head">'
     +   leaderArtHTML(leader, "ss-portrait", true)
     +   '<div><h2>'+esc(leader.name)+'</h2><div class="title">'+esc(leader.title)+'</div></div>'
@@ -19675,6 +19690,10 @@ function syncMenuChrome(){
     !$("menuScreen").classList.contains("hidden"));
   document.body.classList.toggle("in-deck-edit",
     !$("deckEditScreen").classList.contains("hidden"));
+  document.body.classList.toggle("in-leader-select",
+    !$("selectScreen").classList.contains("hidden"));
+  document.body.classList.toggle("in-skill-select",
+    !$("skillSelectScreen").classList.contains("hidden"));
   if(!$("selectScreen").classList.contains("hidden")) updateSelectChrome();
   syncTabbar();
 }
@@ -19729,7 +19748,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.8"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.9"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
