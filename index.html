@@ -552,7 +552,13 @@
        above this one, so battle drags were unaffected.) */
     position:fixed !important; display:block !important;
     left:0; top:0; z-index:60; pointer-events:none; margin:0 !important;
-    box-shadow:0 20px 36px rgba(0,0,0,.55); will-change:transform;
+    /* v1.9.5: the ghost moves on transform alone -- one small
+       static shadow, forced with !important so the cloned card's
+       own layered glow (e.g. .hand-card.playable's) cannot ride
+       along and repaint on every move */
+    box-shadow:0 3px 8px rgba(0,0,0,.35) !important;
+    filter:none !important;
+    will-change:transform;
     /* v1.9.2: no easing on the ghost -- the source card's own
        transition (e.g. .hand-card's transform .18s ease) used to
        make the ghost trail behind the finger on every move */
@@ -563,19 +569,13 @@
     box-shadow:0 0 0 4px #fff, 0 0 0 7px var(--target), 0 12px 24px rgba(0,0,0,.5) !important;
     filter:brightness(1.14); position:relative; z-index:4;
   }
+  /* v1.9.5: static highlight only -- the pulsing dropzone
+     animation is gone, with the rest of the drag animations */
   .center-bar.drop-zone{
     border-color:var(--target); background:rgba(242,183,5,.24);
-    box-shadow:0 0 0 3px var(--target), 0 0 20px rgba(242,183,5,.55);
-    animation:dropzone 1s ease-in-out infinite;
-  }
-  @keyframes dropzone{
-    0%,100%{box-shadow:0 0 0 3px var(--target), 0 0 12px rgba(242,183,5,.4);}
-    50%{box-shadow:0 0 0 5px var(--target), 0 0 24px rgba(242,183,5,.7);}
+    box-shadow:0 0 0 3px var(--target);
   }
   .center-bar.drop-hover{background:rgba(242,183,5,.42);}
-  @media (prefers-reduced-motion: reduce){
-    .center-bar.drop-zone{animation:none;}
-  }
 
   /* collapsible log */
   .log-box{
@@ -6583,7 +6583,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.9.4</span>
+      <span class="game-version" id="gameVersion">v1.9.5</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -16186,7 +16186,7 @@ function render(){
    Drag starts after moving >=10px or holding >=350ms on a draggable card:
    an affordable hand card, or an own summoned creature that can attack. */
 var dragPending = null;   // pointer down on a draggable card, not yet dragging
-var dragState = null;     // active drag (or returning animation)
+var dragState = null;     // active drag
 var suppressClick = false;
 
 function dragInfoFromElement(el){
@@ -16313,7 +16313,7 @@ function startDrag(x, y){
   ghost.style.display = "block";
   ghost.style.left = "0";
   ghost.style.top = "0";
-  ghost.style.transition = "none"; /* v1.9.2: the clone inherits .hand-card's transform transition; kill it inline so nothing eases the follow (finishDrag re-sets it for the fly-back) */
+  ghost.style.transition = "none"; /* v1.9.2: the clone inherits .hand-card's transform transition; kill it inline so nothing eases the follow (v1.9.5: drops are instant too, no fly-back) */
   ghost.classList.remove("targetable");
   var fxInGhost = ghost.querySelectorAll(".fx");
   for(var fi=0; fi<fxInGhost.length; fi++) fxInGhost[fi].parentNode.removeChild(fxInGhost[fi]);
@@ -16377,33 +16377,18 @@ function finishDrag(x, y, cancelled){
     afterPlayerAction();
     return;
   }
-  /* invalid drop: fly back to the source, keep the selection so the
-     player can still tap a target afterwards */
-  d.returning = true;
-  if(d.hoverEl) d.hoverEl.classList.remove("drop-hover");
-  var bar = document.querySelector(".center-bar");
-  if(bar) bar.classList.remove("drop-zone", "drop-hover");
-  document.body.classList.remove("dragging");
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var done = function(){
-    var info = d.info;
-    cleanupDragVisuals();
-    dragState = null;
-    hintOverride = null;
-    /* a no-target magic dropped elsewhere: open its detail so the
-       発動する button is right there */
-    if(isCenterMagic(info) && G && G.player.hand[info.index] === info.card)
-      G.detail = {kind:"hand", index:info.index};
-    render();
-  };
-  if(reduced || !d.source || !document.body.contains(d.source)){ done(); return; }
-  var rect = d.source.getBoundingClientRect();
-  d.ghost.style.transition = "transform .22s ease";
-  requestAnimationFrame(function(){
-    d.ghost.style.transform =
-      "translate(" + rect.left + "px," + rect.top + "px) scale(1) rotate(0deg)";
-  });
-  setTimeout(done, 240);
+  /* invalid drop (v1.9.5): no fly-back animation -- the ghost is
+     removed at once and nothing changes; keep the selection so
+     the player can still tap a target afterwards */
+  var info = d.info;
+  cleanupDragVisuals();
+  dragState = null;
+  hintOverride = null;
+  /* a no-target magic dropped elsewhere: open its detail so the
+     発動する button is right there */
+  if(isCenterMagic(info) && G && G.player.hand[info.index] === info.card)
+    G.detail = {kind:"hand", index:info.index};
+  render();
 }
 
 document.addEventListener("pointerdown", function(ev){
@@ -17913,11 +17898,23 @@ function editorDetailChange(delta){
    card grabbed and moved at once now starts its drag on
    movement (the tray never scrolls, so the move can only be a
    drag); pool tiles keep the hold, since their moves are also
-   the pool's scroll gesture. */
+   the pool's scroll gesture.
+   v1.9.5 (drag lightening, per the user's "no animations"
+   call): the pool hold is 90ms instead of 240ms, so a press
+   that means to drag arms almost at once -- while a swipe
+   still wins, because any press that travels past the slop
+   inside those 90ms is judged a scroll exactly as before and
+   fast flicks never turn into drags. Invalid drops no longer
+   fly back in either drag: the ghost is removed instantly and
+   nothing animates (the battle drop-zone pulse went too).
+   The ghost keeps one small static shadow, forced over the
+   cloned card's own glow, and moves on transform alone; the
+   drop-zone rect stays cached from drag start in both drags,
+   so the move path does no layout reads. */
 var deDragPending = null;  /* press on a tile / slot, not yet dragging */
-var deDrag = null;         /* active editor drag (or flying back) */
+var deDrag = null;         /* active editor drag */
 var deDragFrameQueued = false;
-var DE_HOLD_MS = 240;      /* touch hold that arms a drag */
+var DE_HOLD_MS = 90;       /* v1.9.5: touch hold that arms a drag (was 240ms) */
 var DE_SLOP = 14;          /* px of drift a hold / tap may have */
 
 function startDeDrag(x, y){
@@ -17940,7 +17937,7 @@ function startDeDrag(x, y){
   ghost.style.display = "block";
   ghost.style.left = "0";
   ghost.style.top = "0";
-  ghost.style.transition = "none"; /* v1.9.2: never ease the follow; finishDeDrag re-sets a transition only for the fly-back */
+  ghost.style.transition = "none"; /* v1.9.2: never ease the follow (v1.9.5: drops are instant too, no fly-back transition) */
   ghost.style.width = rect.width + "px";
   ghost.style.height = rect.height + "px";
   document.body.appendChild(ghost);
@@ -18051,25 +18048,10 @@ function finishDeDrag(x, y, cancelled){
     applyDeDrop(d);
     return;
   }
-  /* invalid drop: fly back to the source, change nothing */
-  d.returning = true;
-  if(d.zone) d.zone.classList.remove("de-drop-hover");
-  document.body.classList.remove("dragging");
-  var done = function(){
-    cleanupDeDragVisuals();
-    deDrag = null;
-  };
-  var reduced = window.matchMedia
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(reduced || !d.src || !document.body.contains(d.src)){ done(); return; }
-  var thumb = d.src.querySelector(".card-thumb") || d.src;
-  var rect = thumb.getBoundingClientRect();
-  d.ghost.style.transition = "transform .22s ease";
-  requestAnimationFrame(function(){
-    d.ghost.style.transform =
-      "translate(" + rect.left + "px," + rect.top + "px) scale(1) rotate(0deg)";
-  });
-  setTimeout(done, 240);
+  /* invalid drop (v1.9.5): no fly-back animation -- the ghost is
+     removed at once and nothing changes */
+  cleanupDeDragVisuals();
+  deDrag = null;
 }
 document.addEventListener("pointerdown", function(ev){
   if(deDragPending || deDrag) return;
@@ -19786,7 +19768,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.9.4"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.5"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
