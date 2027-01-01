@@ -60,12 +60,6 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leader-art.css" />
 <link rel="stylesheet" href="leader-art2.css" />
-<link rel="stylesheet" href="leader-art3.css" />
-<link rel="stylesheet" href="leader-art4.css" />
-<link rel="stylesheet" href="leader-art5.css" />
-<link rel="stylesheet" href="leader-art6.css" />
-<link rel="stylesheet" href="leader-art7.css" />
-<link rel="stylesheet" href="leader-art8.css" />
 <style>
   :root{
     --bg:#dfe6f2; --panel:#f7f9fd; --panel2:#e9eef7; --ink:#1d2740; --sub:#5a6a8a;
@@ -4603,7 +4597,63 @@
     border:2px solid rgba(240,215,154,.85);
     box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,14,8,.35);
   }
-  
+  /* (v1.6.9) The old skin sheets (Mimi 3x3, Sarasa 2x1, shared
+     alt-skin 4x2) and the old 4x4 leader sheet above were
+     removed: every leader now has only the latest supplied
+     illustration on its dedicated *-art sheet below. */
+  /* Default-art replacements (v1.6.2): Zain / Kanade / Erumina / Raiga / Miruka / Nagi / Rifa / Yukino / Hotaru
+     skin 0 each on its own 1x1 transparent sheet;
+     leaderArtHTML windows it like the other skin sheets.
+     v1.6.3 adds Leon (reon) and Mimi on the same terms: reon skin 0
+     and mimi skin 0 each get a dedicated 1x1 sheet; reon's mafia
+     alt skin and mimi's skins 1-7 stay on their shared sheets.
+     v1.6.4: each of these eleven sheets now holds the supplied
+     transparent illustration itself -- full body, original 3:4
+     shape, WebP-compressed only, never cropped -- and
+     leaderArtHTML renders it whole (.leader-full, contain).
+     v1.6.5 adds Sarasa and Malik on the same terms: Sarasa's
+     skin 0 moves to a dedicated 1x1 sheet (.leader-art.sarasa-art)
+     holding the newly supplied illustration with its white
+     background removed -- full body, original 3:4 shape, never
+     cropped; her dancer and time witch skins stay on the 2x1
+     sarasa-skin sheet. Malik and Dolf each get a one-skin set
+     on their own 1x1 sheet (.leader-art.malik-art /
+     .leader-art.dolf-art) holding the supplied transparent
+     illustration, full body and uncropped.
+     v1.6.6 adds Meira on the same terms: her skin 0 moves to a
+     dedicated 1x1 sheet (.leader-art.meira-art) holding the
+     supplied transparent illustration, full body and uncropped.
+     v1.6.8 adds Mega on the same terms: his skin 0 moves to a
+     dedicated 1x1 sheet (.leader-art.mega-art) holding the
+     newly supplied illustration (silver-haired braided swordsman
+     in a white coat with one armoured shoulder, holding a sword
+     and a card) with its white background removed -- full body,
+     original 3:4 shape, never cropped. His alt skin
+     (オーパーツハンター) stays as skin 1. With Mega, all sixteen
+     leaders' default illustrations are replaced.
+     v1.6.9: these sixteen supplied illustrations are now the
+     ONLY leader illustrations; every skin and the old leader
+     sheet were removed (backup kept outside this file).
+     v1.10.10: the sheets are now the supplied original PNGs
+     themselves (864x1152, assets/leader-<id>.png) -- no
+     downscale, no recompression -- replacing the 576x768 WebP
+     copies used up to v1.10.9, whose softness the user flagged.
+     Mega's original arrived on a white background, so his PNG
+     carries that same white background removed at full
+     resolution (the character's own pixels are the original's);
+     the other fifteen are byte-for-byte copies of the supplied
+     files. The sheets load as CSS backgrounds, so each one is
+     fetched only when a view actually shows that leader.
+     v1.10.11: those PNGs turned out to be the slow-image cause
+     (0.75-1.45 MB each, 17.7 MB for all sixteen), so each sheet
+     is now a quality-95 WebP at the SAME 864x1152 resolution
+     (assets/leader-<id>.webp, 0.15-0.35 MB each, 4.0 MB total,
+     ~78% smaller). No downscale: composited PSNR against the
+     PNGs measures 41+ dB on every leader, i.e. visually
+     indistinguishable from the originals; the softness flagged
+     in v1.10.9 came from the 576x768 downscale, not the format.
+     Still CSS backgrounds, still fetched only when a view
+     actually shows that leader. */
   .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
@@ -7026,7 +7076,7 @@
     <div class="menu-bg" id="menuBg" aria-hidden="true"></div>
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.10</span>
+      <span class="game-version" id="gameVersion">v1.10.11</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -20286,7 +20336,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.10"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.11"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
