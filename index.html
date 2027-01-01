@@ -4191,6 +4191,73 @@
     }
     .dex-scroll{padding-bottom:max(10px, env(safe-area-inset-bottom,0px),
       var(--bottom-padding,0px));}
+
+    /* card editor (v1.9.0): the fixed chrome stays pinned --
+       top action bar, required-suits bar, deck tray, filter
+       row -- but every part is thinned so the pool keeps
+       several tappable rows on a 375x667 phone. Measured
+       before: the fixed block alone was ~589px tall at phone
+       width, so on an iPhone SE the pool shrank to nothing
+       and the cards under it could not be picked at all. The
+       deck tray goes from 5x4 full-size cards to 10x2 mini
+       thumbs (a tap still takes one copy out) with its
+       thumb badges scaled to fit, the suits bar and the top
+       bar lose their bulk (the top buttons keep a 44px hit
+       area through the ::after halo, the pattern used across
+       this sheet), and the lead line is dropped on phones:
+       the top bar already names both actions. Only the pool
+       scrolls, exactly as before. */
+    #deckEditScreen .select-lead{display:none;}
+    #deckEditScreen .de-topbar{margin-bottom:5px;}
+    #deckEditScreen .de-top-btn{position:relative; min-height:36px;
+      padding:6px 12px; font-size:12.5px;}
+    #deckEditScreen .de-top-btn.primary{font-size:13.5px; padding:6px 16px;}
+    #deckEditScreen .de-top-btn::after{
+      content:""; position:absolute; left:0; right:0; top:-4px; bottom:-4px;
+    }
+    #deckEditScreen .de-reqbar{gap:3px 8px; margin-bottom:5px;
+      padding:4px 8px; border-radius:10px;}
+    #deckEditScreen .de-req-group{gap:3px;}
+    #deckEditScreen .de-req-group .type-mark{width:23px; height:23px;
+      border-width:1.5px;}
+    #deckEditScreen .de-board-wrap{margin-bottom:5px; padding:6px;
+      border-radius:12px;}
+    #deckEditScreen .de-board{
+      grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px;}
+    #deckEditScreen .de-slot{border-radius:5px;}
+    #deckEditScreen .de-board .card-thumb{border-radius:5px;}
+    #deckEditScreen .de-board .card-thumb .thumb-cost{
+      width:15px; height:15px; font-size:10px; border-width:1px;
+      top:1px; left:1px;}
+    #deckEditScreen .de-board .card-thumb .card-rarity{
+      min-width:13px; height:10px; padding:0 2px; font-size:6.5px;
+      border-radius:3px; top:1px; right:1px;}
+    #deckEditScreen .de-board .card-thumb .card-types{
+      left:0; padding:1px; gap:1px;}
+    #deckEditScreen .de-board .card-thumb .card-types .type-mark{
+      width:8.5px; height:8.5px; font-size:5.5px;}
+    #deckEditScreen .de-board .card-thumb .stats{
+      bottom:-3px; left:-2px; right:-2px;}
+    #deckEditScreen .de-board .card-thumb .atk-badge,
+    #deckEditScreen .de-board .card-thumb .hp-badge{
+      width:14px; height:14px; min-width:14px; font-size:8.5px;
+      border-width:1px;}
+    #deckEditScreen .de-filterzone{margin-bottom:5px;}
+    #deckEditScreen .de-kind-tabs{padding:2px;}
+    #deckEditScreen .de-kind-tab{padding:5px 0; font-size:11px;}
+    #deckEditScreen .de-tool-btn{padding:5px 10px; font-size:12px;}
+    #deckEditScreen .de-pool{gap:8px 5px;}
+    /* the sort / filter panels opened upward over the board
+       (v1.8.6) because the board side had the room; with the
+       tray thinned there is no longer enough space above the
+       filter row and a tall panel ran off the top of the
+       screen, hiding its first rows. On phones they now drop
+       down over the pool instead, capped so the whole panel
+       stays on screen; it is transient and closes with the
+       same button. */
+    #deckEditScreen .de-panel{bottom:auto; top:calc(100% + 5px);
+      max-height:min(46dvh,340px);
+      box-shadow:0 12px 32px rgba(0,0,0,.6);}
   }
 
   /* battle on portrait phones: thin every fixed row, board rows
@@ -4391,7 +4458,7 @@
     border:2px solid rgba(240,215,154,.85);
     box-shadow:0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(20,14,8,.35);
   }
-    .lc-portrait{width:88px; height:88px; border-radius:14px;}
+  .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
   .preset-portrait{width:60px; height:60px; border-radius:12px;}
@@ -6453,7 +6520,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.8.9</span>
+      <span class="game-version" id="gameVersion">v1.9.0</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true">
@@ -19233,7 +19300,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.8.9"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.9.0"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
