@@ -7479,6 +7479,63 @@
   .stage > .hand-wrap{position:relative; z-index:4;}
   .leader-panel{overflow:visible;}
   .leader-art.leader-portrait{pointer-events:none;}
+
+  /* ================================================================
+     Bigger battle leaders (v1.10.18): the v1.10.16 full-body
+     figures grow one step further, on the same terms -- whole
+     illustration, background-size:contain on the 3:4 box, top
+     anchored (background-position 50% 0%), still image, no
+     animation / filter / glow / mask, and the v1.10.17 layer
+     split untouched (background < leaders < boards < centre
+     bar < hand), so the extra height simply runs further down
+     behind the board trays and the hand row. The boxes stay
+     centred, and at 375x667 the opponent's figure is ~218px
+     tall (was ~176px) and the player's ~224px (was ~182px);
+     the resulting widths (~164 / ~168px) still end before the
+     right-hand orb column (~274px) and clear the left gear
+     display, while the orbs / gears / name plate keep their
+     higher z-index inside the panel and the portrait itself
+     still takes no taps (pointer-events:none above), so no
+     control is ever covered. Heads sit at the zone's top edge
+     and are never cut. The full-hand / revealed-foe-hand
+     shrink and the landscape cap grow in proportion.
+     ================================================================ */
+  .leader-art.leader-portrait.leader-full,
+  .player-side .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden]))
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.hand.many) .player-side
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden])) .player-side
+    .leader-art.leader-portrait.leader-full{
+    height:min(calc(100% + 118px), 250px, 242%);
+  }
+  /* the player's figure stands tallest, reaching furthest
+     down behind the hand row */
+  .player-side .leader-art.leader-portrait.leader-full{
+    height:min(calc(100% + 124px), 262px, 226%);
+  }
+  /* full-hand / revealed-foe-hand shrink, grown in proportion */
+  .stage:has(.hand.many) .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden]))
+    .leader-art.leader-portrait.leader-full{
+    height:min(calc(100% + 82px), 210px, 208%);
+  }
+  .stage:has(.hand.many) .player-side
+    .leader-art.leader-portrait.leader-full,
+  .stage:has(.foe-hand-reveal:not([hidden])) .player-side
+    .leader-art.leader-portrait.leader-full{
+    height:min(calc(100% + 90px), 230px, 198%);
+  }
+  /* landscape split: keep the downward reach short of the
+     centre bar / hand column, as before, just one step up */
+  @media(orientation:landscape) and (max-height:540px){
+    .leader-art.leader-portrait.leader-full,
+    .player-side .leader-art.leader-portrait.leader-full{
+      height:min(calc(100% + 56px), 225px, 168%);
+    }
+  }
 </style>
 </head>
 <body class="in-menu">
@@ -7608,7 +7665,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.17</span>
+      <span class="game-version" id="gameVersion">v1.10.18</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -21075,7 +21132,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.17"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.18"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
