@@ -1925,6 +1925,31 @@
   .de-pool-pager.de-drop-zone{box-shadow:inset 0 0 0 3px rgba(126,217,87,.4);}
   .de-pool-pager.de-drop-hover{box-shadow:inset 0 0 0 4px rgba(126,217,87,.9);
     background:rgba(126,217,87,.07);}
+  /* v1.10.22: lightweight editor drag ghost. The drag used to
+     clone the full .card-thumb (sprite-sheet background, layered
+     inset shadows, rarity glow), and repainting that clone on
+     every pointermove is what made editor drags feel heavy on
+     the phone. The ghost is now a dedicated placeholder -- one
+     flat gradient frame, the cost and the card name, a single
+     shadow, no sprite, no filter, no glow -- and it follows on
+     translate alone from its own compositor layer. Editor drags
+     only: the battle ghost (.drag-ghost) and the resting cards'
+     own rendering are untouched. */
+  .de-drag-ghost{
+    position:fixed; left:0; top:0; z-index:60; pointer-events:none; margin:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; box-sizing:border-box; overflow:hidden;
+    border:2px solid #c9a44a; border-radius:8px;
+    background:linear-gradient(160deg, #2c3550, #1b2138);
+    box-shadow:0 3px 8px rgba(0,0,0,.35);
+    will-change:transform; transition:none;
+    color:#f2ead2; text-align:center;}
+  .de-drag-ghost .de-ghost-cost{font-size:10px; font-weight:800;
+    color:#ffd968; line-height:1.1; letter-spacing:.04em;}
+  .de-drag-ghost .de-ghost-name{font-size:10px; font-weight:700; line-height:1.25;
+    max-width:100%; padding:0 3px; box-sizing:border-box;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+    overflow:hidden; overflow-wrap:anywhere;}
   /* add / remove buttons inside the editor's card detail
      (the panel itself reuses the dex detail styles) */
   .de-detail-actions{display:flex; gap:8px; margin-top:12px;}
@@ -4654,6 +4679,22 @@
      in v1.10.9 came from the 576x768 downscale, not the format.
      Still CSS backgrounds, still fetched only when a view
      actually shows that leader. */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   .lc-portrait{width:88px; height:88px; border-radius:14px;}
   .ss-portrait{width:68px; height:68px; border-radius:12px;}
   .de-portrait{width:52px; height:52px; border-radius:50%;}
@@ -7761,7 +7802,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.21</span>
+      <span class="game-version" id="gameVersion">v1.10.22</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -19339,9 +19380,10 @@ function editorDetailChange(delta){
    a drag is a tap (the click handler opens the detail above).
    v1.9.3: the tiles and slots are touch-action:none (the same
    footing as the battle cards), so every pointermove of a
-   press reaches the handlers below, and the ghost is
-   positioned synchronously from the freshest coalesced point
-   with no frame of lag. The one valid drop zone stays lit,
+   press reaches the handlers below. (v1.10.22: the ghost is a
+   lightweight placeholder now and is positioned once per
+   animation frame from the freshest coalesced point -- see
+   startDeDrag / flushDeDragMove.) The one valid drop zone stays lit,
    brightening while the card is over it; an invalid drop
    changes nothing.
    v1.9.4: the ghost pins its position/display with !important
@@ -19374,17 +19416,24 @@ function startDeDrag(x, y){
   if(!src || !document.body.contains(src)) return;
   var thumb = src.querySelector(".card-thumb") || src;
   var rect = thumb.getBoundingClientRect();
-  var ghost = thumb.cloneNode(true);
-  ghost.removeAttribute("data-thumb-id");
-  ghost.classList.add("drag-ghost");
-  /* v1.9.4: pin the ghost's footing inline as well as in the
-     .drag-ghost rule, so no later stylesheet rule for the cloned
-     element's own classes can collapse it again */
-  ghost.style.position = "fixed";
-  ghost.style.display = "block";
-  ghost.style.left = "0";
-  ghost.style.top = "0";
-  ghost.style.transition = "none"; /* v1.9.2: never ease the follow (v1.9.5: drops are instant too, no fly-back transition) */
+  /* v1.10.22: the ghost is no longer a clone of the card thumb.
+     Cloning it dragged the sprite-sheet background, the layered
+     inset shadows and the rarity glow into an element repainted
+     on every pointermove -- the weight the user felt. The ghost
+     is now the lightweight .de-drag-ghost placeholder (flat
+     frame + cost + name, one shadow), sized to the grabbed
+     thumb; the resting card keeps its full rendering. */
+  var card = CARD_BY_ID[p.id];
+  var ghost = document.createElement("div");
+  ghost.className = "de-drag-ghost";
+  var ghostCost = document.createElement("span");
+  ghostCost.className = "de-ghost-cost";
+  ghostCost.textContent = card ? "MP " + card.cost : "";
+  var ghostName = document.createElement("span");
+  ghostName.className = "de-ghost-name";
+  ghostName.textContent = card ? card.name : "";
+  ghost.appendChild(ghostCost);
+  ghost.appendChild(ghostName);
   ghost.style.width = rect.width + "px";
   ghost.style.height = rect.height + "px";
   document.body.appendChild(ghost);
@@ -19408,9 +19457,12 @@ function positionDeGhost(x, y){
   var d = deDrag;
   if(!d) return;
   /* touch drags ride liftY px above the fingertip so the card
-     stays visible; the grabbed point is otherwise kept exact */
+     stays visible; the grabbed point is otherwise kept exact.
+     v1.10.22: translate only -- the old scale(1.06) rotate(-2deg)
+     forced the ghost to re-rasterise at a new size and angle on
+     every move; a pure translation just shifts the layer. */
   d.ghost.style.transform =
-    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY - (d.liftY || 0)) + "px) scale(1.06) rotate(-2deg)";
+    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY - (d.liftY || 0)) + "px)";
 }
 function deOverZone(x, y){
   var d = deDrag;
@@ -19431,6 +19483,10 @@ function flushDeDragMove(){
   deDragFrameQueued = false;
   var d = deDrag;
   if(!d || d.returning) return;
+  /* v1.10.22: the ghost is positioned here too, so a burst of
+     pointermove events between frames costs one transform
+     write with the freshest coordinates, not one per event */
+  positionDeGhost(d.lastX, d.lastY);
   updateDeDropHover(d.lastX, d.lastY);
 }
 function cleanupDeDragVisuals(){
@@ -19498,12 +19554,14 @@ document.addEventListener("pointerdown", function(ev){
 document.addEventListener("pointermove", function(ev){
   if(deDrag && !deDrag.returning && ev.pointerId === deDrag.pointerId){
     ev.preventDefault();
-    /* v1.9.2: position the ghost right here, from the freshest
-       coalesced point -- no animation-frame lag behind the finger;
-       only the drop-zone highlight stays on animation frames */
+    /* v1.10.22: the move only records the freshest coalesced
+       point; the ghost's transform and the drop-zone highlight
+       are written once per animation frame in flushDeDragMove.
+       (v1.9.2 positioned the ghost synchronously here; with the
+       lightweight ghost the frame-throttled write is both
+       cheaper and indistinguishable in follow.) */
     var pt = freshestPoint(ev);
     deDrag.lastX = pt.clientX; deDrag.lastY = pt.clientY;
-    positionDeGhost(pt.clientX, pt.clientY);
     if(!deDragFrameQueued){
       deDragFrameQueued = true;
       requestAnimationFrame(flushDeDragMove);
@@ -21228,7 +21286,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.21"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.22"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
