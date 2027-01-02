@@ -327,7 +327,7 @@
     font-size:9px; font-weight:800; padding:1.5px 7px; border-radius:99px; white-space:nowrap;
     background:rgba(16,23,54,.82); color:#ffe9a8; border:1px solid rgba(255,233,168,.6);
   }
-  .slot.attacked{filter:saturate(.4) brightness(.92);}
+  .slot.attacked{opacity:.72;}
   .slot.can-attack{box-shadow:0 0 0 2.5px #35c98a, 0 6px 14px rgba(0,0,0,.38);}
   /* face-down set card */
   .slot.set-card{
@@ -532,7 +532,7 @@
   .hand-card .atk-badge,.hand-card .hp-badge,.hand-card .atk-badge b,.hand-card .hp-badge b{font-size:15px;}
   .hand-card .magic-mark{position:absolute; bottom:10px; left:0; right:0; text-align:center;
     font-size:20px; color:var(--el);}
-  .hand-card.unaffordable{filter:grayscale(.75); opacity:.62;}
+  .hand-card.unaffordable{opacity:.62;}
   .hand-card.playable{box-shadow:0 0 0 3px #7ed957, 0 0 14px rgba(126,217,87,.75), 0 8px 16px rgba(0,0,0,.42);}
 
   /* drag & drop */
@@ -567,8 +567,9 @@
   }
   .drag-source{opacity:.3 !important;}
   .drop-hover{
-    box-shadow:0 0 0 4px #fff, 0 0 0 7px var(--target), 0 12px 24px rgba(0,0,0,.5) !important;
-    filter:brightness(1.14); position:relative; z-index:4;
+    /* v1.10.23: border colour only -- no brightness filter, no shadow */
+    outline:3px solid var(--target); outline-offset:-3px;
+    position:relative; z-index:4;
   }
   /* v1.9.5: static highlight only -- the pulsing dropzone
      animation is gone, with the rest of the drag animations */
@@ -1477,7 +1478,7 @@
   .mulligan-pick .atk-badge,.mulligan-pick .hp-badge{min-width:28px; height:30px; border-radius:8px;}
   .mulligan-pick .atk-badge b,.mulligan-pick .hp-badge b{font-size:15px;}
   .mulligan-pick .magic-mark{position:absolute; bottom:10px; left:0; right:0; text-align:center; font-size:20px; color:#6a3fb5;}
-  .mulligan-pick.picked{box-shadow:0 0 0 3px #7ed957, 0 0 16px rgba(126,217,87,.8); filter:brightness(1.05);}
+  .mulligan-pick.picked{box-shadow:0 0 0 3px #7ed957;}
   .mulligan-pick .pick-tag{
     position:absolute; top:4px; right:4px; z-index:4; font-size:9.5px; font-weight:800;
     background:#3f9e2c; color:#fff; border-radius:99px; padding:2px 7px; display:none;
@@ -1885,7 +1886,7 @@
   .de-tile:active .card-thumb{transform:translateY(1px);}
   .de-tile.in-deck .card-thumb{border-color:#7ed957;
     box-shadow:0 0 0 1.5px rgba(126,217,87,.65), 0 5px 12px rgba(0,0,0,.45);}
-  .de-tile.cant .card-thumb{opacity:.48; filter:saturate(.45);}
+  .de-tile.cant .card-thumb{opacity:.48;}
   .de-tile-cnt{position:absolute; top:-6px; right:-4px; z-index:8; display:none;
     min-width:21px; height:21px; padding:0 5px; border-radius:99px;
     align-items:center; justify-content:center;
@@ -1917,14 +1918,15 @@
     touch-action:none;}
   /* v1.9.6: nothing in the editor scrolls any more (the pool
      is paged), so a live drag needs no scroll lock */
-  .de-board-wrap.de-drop-zone{border-color:#7ed957;
-    box-shadow:0 0 0 3px rgba(126,217,87,.45),
-      inset 0 0 0 1px rgba(240,215,154,.10), 0 6px 16px rgba(0,0,0,.4);}
+  /* v1.10.23: editor drop highlights are border / outline colour
+     only -- the brightness-free flat treatment matches .drop-hover */
+  .de-board-wrap.de-drop-zone{border-color:#7ed957;}
   .de-board-wrap.de-drop-hover{border-color:#c9f5ae;
-    box-shadow:0 0 0 5px rgba(126,217,87,.85), 0 6px 16px rgba(0,0,0,.4);}
-  .de-pool-pager.de-drop-zone{box-shadow:inset 0 0 0 3px rgba(126,217,87,.4);}
-  .de-pool-pager.de-drop-hover{box-shadow:inset 0 0 0 4px rgba(126,217,87,.9);
-    background:rgba(126,217,87,.07);}
+    outline:2px solid #7ed957; outline-offset:-2px;}
+  .de-pool-pager.de-drop-zone{outline:2px solid rgba(126,217,87,.55);
+    outline-offset:-2px;}
+  .de-pool-pager.de-drop-hover{outline:3px solid #7ed957;
+    outline-offset:-3px;}
   /* v1.10.22: lightweight editor drag ghost. The drag used to
      clone the full .card-thumb (sprite-sheet background, layered
      inset shadows, rarity glow), and repainting that clone on
@@ -1940,7 +1942,7 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:2px; box-sizing:border-box; overflow:hidden;
     border:2px solid #c9a44a; border-radius:8px;
-    background:linear-gradient(160deg, #2c3550, #1b2138);
+    background:#1b2138;
     box-shadow:0 3px 8px rgba(0,0,0,.35);
     will-change:transform; transition:none;
     color:#f2ead2; text-align:center;}
@@ -2530,7 +2532,6 @@
     filter:drop-shadow(0 0 6px rgba(255,233,168,.7));}
   .card-art.rar-T .art-mod{opacity:.52;}
   .card-art.is-evolved:not(.rar-L) .art-mod{opacity:.84;}
-  .card-art .art-sparkles{position:absolute; inset:0; width:100%; height:100%; display:block;}
   .card-art::after{content:""; position:absolute; inset:0; border-radius:inherit;
     border:2px solid rgba(232,213,168,.55);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), inset 0 -18px 24px rgba(0,0,0,.35);}
@@ -2711,12 +2712,6 @@
     background:linear-gradient(115deg, transparent 36%,
       rgba(255,233,168,.18) 48%, rgba(255,200,230,.12) 56%,
       transparent 66%);}
-  @keyframes rarFoil{
-    from{background-position:115% 0;}
-    to{background-position:-15% 0;}}
-  @media (prefers-reduced-motion: reduce){
-    .card-art.rar-L::before{animation:none;}
-  }
 
   /* ---- illustration graduation (v1.3.6): the picture itself, not
      just the frame, carries the rarity. C = the motif sits small
@@ -2827,19 +2822,6 @@
     filter:drop-shadow(0 0 6px rgba(255,214,110,.55));}
   .card-art.rar-T .art-emblem{width:44%; opacity:.7;}
   .card-art.is-evolved:not(.rar-L) .art-emblem{width:64%; opacity:1;}
-  .card-art.rar-R .art-sparkles{opacity:.55;}
-  .card-art.rar-SR .art-sparkles{opacity:.9;
-    filter:drop-shadow(0 0 3px rgba(255,214,110,.8));}
-  .card-art.rar-L .art-sparkles{opacity:1;
-    filter:drop-shadow(0 0 4px rgba(255,236,170,.9));}
-  .card-art.is-evolved:not(.rar-L) .art-sparkles{opacity:.95;
-    filter:drop-shadow(0 0 3px rgba(255,233,168,.85));}
-  @keyframes artTwinkle{
-    from{opacity:.6;}
-    to{opacity:1;}}
-  @media (prefers-reduced-motion: reduce){
-    .card-art .art-sparkles{animation:none;}
-  }
 
   /* rarity plate follows the same ladder (text itself unchanged) */
   .card-rarity.rarity-C{
@@ -5294,7 +5276,7 @@
   .menu-icon svg{width:19px; height:19px; display:block;}
 
   /* set state: dimmed art + set / eye badge, no note text */
-  .slot.set-card.face-up .card-art{filter:saturate(.55) brightness(.8);}
+  .slot.set-card.face-up .card-art{opacity:.88;}
   .slot .set-badge{
     position:absolute; top:6px; left:50%; transform:translateX(-50%);
     z-index:7; width:26px; height:26px; border-radius:50%;
@@ -5424,8 +5406,7 @@
     inset:auto; left:50%; top:47%; width:54%; height:auto;
     aspect-ratio:5/7; transform:translate(-50%,-50%); z-index:1;
     border-radius:8px;
-    box-shadow:0 4px 12px rgba(0,0,0,.55), 0 0 0 2px rgba(240,215,154,.8);
-    filter:saturate(.85) brightness(.94);
+    box-shadow:0 0 0 2px rgba(240,215,154,.8);
   }
   @media(orientation:landscape) and (max-height:540px){
     /* short slots: size the window by height so it never covers
@@ -6175,8 +6156,8 @@
      glows, brightens or flashes */
   .leader-panel.targetable{box-shadow:0 0 0 4px var(--target), 0 6px 14px rgba(0,0,0,.38);}
   .leader-panel.drop-hover{
-    box-shadow:0 0 0 3.5px var(--target), 0 6px 14px rgba(0,0,0,.38) !important;
-    filter:none;}
+    /* v1.10.23: outline only, like every other drop highlight */
+    outline:3.5px solid var(--target); outline-offset:-3.5px;}
   /* battle event flashes are gone (v1.6.4): leaders stay still */
   /* landscape split: leaders sit beside the boards, so the
      downward reach stays short of the centre bar / hand column */
@@ -7673,6 +7654,60 @@
     }
   }
 
+  /* ================================================================
+     v1.10.23: flat card faces -- every decorative card-face effect
+     is off. Small / normal faces are solid element colours with
+     emblem SVGs (see cardArtHTML); the detail face is the plain
+     sprite cell. What remains here strips the older painted-art
+     styling wherever it could still reach a card face: no CSS
+     filter, no gradient, no gloss (::before), no frame overlay
+     (::after), no rarity glow, no sparkles, no foil / twinkle
+     animation. Rarity reads from the top-right plate and the flat
+     frame colour (the :has(.card-art.rar-*) border rules above).
+     Leader illustrations are untouched.
+     ================================================================ */
+  .card-art,.card-art::before,.card-art::after{animation:none !important;}
+  .card-art::before,.card-art::after{display:none !important; content:none !important;}
+  .card-art{box-shadow:none !important; filter:none !important;}
+  .card-art .art-shade,.card-art .art-sparkles{display:none !important;}
+  .card-art .art-mod,.card-art .art-emblem{filter:none !important;}
+  .card-art.flat-art{background-image:none !important;}
+  .card-art.flat-art .art-emblem{
+    top:46%; bottom:auto; width:52%; opacity:.94;
+    transform:translate(-50%,-50%);}
+  .card-art.flat-art .art-mod{opacity:.95;}
+  .card-art.is-detail{background:#171208;}
+  .card-art.is-detail .art-img{
+    inset:0 !important; filter:none !important; transform:none !important;
+    outline:none !important; box-shadow:none !important; border-radius:0;}
+  /* rarity plate: flat colours, no gradient, no shadow */
+  .card-rarity{box-shadow:none !important; text-shadow:none !important;}
+  .card-rarity.rarity-C{background:#26221e !important;}
+  .card-rarity.rarity-R{background:#23406b !important;}
+  .card-rarity.rarity-SR{background:#522d8c !important;}
+  .card-rarity.rarity-L{background:#c9930a !important;}
+  .card-rarity.rarity-T{background:#194e48 !important;}
+  .card-rarity.rarity-M{background:#5b2a86 !important;}
+  /* cost / stat orbs and the type pill on card faces: solid only */
+  .thumb-cost,.card-cost-orb,.hand-card .cost,.mulligan-pick .cost,
+  .fhr-cost,.set-cost{
+    background:#3f9e2c !important; box-shadow:none !important;
+    text-shadow:none !important;}
+  .atk-badge{background:#2456b8 !important; box-shadow:none !important;}
+  .hp-badge,.hp-badge.hurt{background:#c22f2f !important;
+    box-shadow:none !important;}
+  .atk-badge .stat-icon,.hp-badge .stat-icon{filter:none !important;}
+  .card-types{box-shadow:none !important;}
+  .card-thumb{box-shadow:none !important;}
+  .slot .lvl svg{filter:none !important;}
+  .de-drag-ghost{background:#1b2138 !important;
+    box-shadow:none !important;}
+  /* no filter remains on any card face; state reads via opacity */
+  .card-thumb,.hand-card,.slot,.mulligan-pick,.fhr-card,
+  .dex-card,.dex-detail-art,.detail-card,.skill-card{
+    filter:none !important;}
+  .hand-card:hover{filter:none !important;}
+
 </style>
 </head>
 <body class="in-menu">
@@ -7751,7 +7786,7 @@
         </ul>
         <h3>セット・サモン・攻撃</h3>
         <ul>
-          <li><b>セットとサモン</b>：クリーチャーはMPを払って裏向きで「セット」し、<b>次の自分のターン開始時に表向きに「サモン」</b>されます。セット中は攻撃できず、相手の攻撃・効果の対象にもなりません。自分のセット中カードも裏向き（スリーブとコスト表示だけ）で、タップすると詳細を確認できます。相手のセット中カードも裏向きで、<b>コスト（マナ）だけが相手からも見えます</b>（透視で公開されている間だけイラストと情報が見えます）。カード裏のコスト表示は、通常セットが「X」、1進化（レベル2へ重ねた時）が「X+1」、2進化（レベル3へ重ねた時）が「X+2」です（例：コスト3なら「3」「3+1」「3+2」）。支払うMPも通常X、1進化時X＋1、2進化時X＋2です。相手の手札やセット中クリーチャーを見る効果は、条件を満たした時だけ、効果の持ち主のターン終了時まで有効で、手札の公開とセット中の公開は別々に管理されます。</li>
+          <li><b>セットとサモン</b>：クリーチャーはMPを払って裏向きで「セット」し、<b>次の自分のターン開始時に表向きに「サモン」</b>されます。セット中は攻撃できず、相手の攻撃・効果の対象にもなりません。自分のセット中カードも裏向き（スリーブとコスト表示だけ）で、タップすると詳細を確認できます。相手のセット中カードも裏向きで、<b>コスト（マナ）だけが相手からも見えます</b>（透視で公開されている間だけカード面と情報が見えます）。カード裏のコスト表示は、通常セットが「X」、1進化（レベル2へ重ねた時）が「X+1」、2進化（レベル3へ重ねた時）が「X+2」です（例：コスト3なら「3」「3+1」「3+2」）。支払うMPも通常X、1進化時X＋1、2進化時X＋2です。相手の手札やセット中クリーチャーを見る効果は、条件を満たした時だけ、効果の持ち主のターン終了時まで有効で、手札の公開とセット中の公開は別々に管理されます。</li>
           <li><b>レベルアップ</b>：サモン済みクリーチャーの上に新たなクリーチャーを重ねてセットするとレベルアップ（最大レベル3、セット中のクリーチャーには重ねられません）。<b>追加MPはレベル1→2で＋1、レベル2→3で＋2</b>必要です（空き枠への通常セットは通常コストのみ）。再び裏向きになり、次のターンにサモンされます。レベルが上がるごとに<svg class="stat-icon sword" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 3 12.6 17.6 6.4 11.4Z"/><path fill="currentColor" d="M6 11.5 12.5 18 10.6 19.9 4.1 13.4Z"/><path fill="currentColor" d="M7.1 14.5 9.5 16.9 5.1 21.3 2.7 18.9Z"/><circle fill="currentColor" cx="3.6" cy="20.4" r="2.1"/></svg><b>+1</b>・<svg class="stat-icon shield" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 19.2 5.4v5.8c0 5.2-3 8.7-7.2 10.2C7.8 19.9 4.8 16.4 4.8 11.2V5.4Z"/></svg><b>+2</b>されます（カード左下の青い丸が攻撃力、右下の赤い丸がライフ）（重ねたカードの数値が基準）。同じレジェンダリークリーチャーは自分の場に1体までしか出せません（すでに出ている同じレジェンダリーに重ねてレベルアップすることはできます）。</li>
           <li><b>攻撃</b>：サモン済みクリーチャーは1ターンに1回、相手のサモン済みクリーチャーか相手リーダーを攻撃できます。<b>反射ダメージはありません</b>（反撃を持つクリーチャーは除きます）。ライフが0以下になったクリーチャーは破壊されます。</li>
           <li><b>未攻撃クリーチャーのMP回復</b>：ターン終了時に、そのターン攻撃しなかった<b>サモン済み</b>クリーチャーがいる場合、その体数分のMPが回復（加算）されます。セット中のクリーチャーは対象になりません。</li>
@@ -7763,7 +7798,7 @@
         </ul>
         <h3>カードの見方</h3>
         <ul>
-          <li><b>カードの見方</b>：カード面には名前ではなく、カード名や種族から決めた主モチーフ（竜・騎士・姫・魔女・獣などの姿）を大きく描いた、ダークファンタジー×歯車×エーテルの光の厚塗りイラストが表示されます。同じモチーフのカードも、名前の言葉に合わせた色と右上のエンブレム（炎・雪・波・月・王冠など）、向きで見分けられます。進化後の姿は元の姿と同じ絵柄でより豪華に、スタイル違いは同じ絵柄でスートの紋章だけが変わります。マジックは雷・炎・矢・盾などの効果モチーフのイラストです。左上の緑の丸がコストで、クリーチャーは左真ん中がタイプアイコン、左下の青い丸（剣）が攻撃力、右下の赤い丸（盾）がライフです。レアリティは枠の色に加え、イラスト自体の大きさ・鮮やかさ・光でも表されます（コモンは小さく淡く質素に、レア度が上がるほど大きく鮮やかに、レジェンダリーは金枠＋虹色の光で最も豪華に）。カード面に名前はなく、名前・レアリティ・効果文はカードをタップした詳細表示で確認できます。<b>マジック</b>はタイプがないためタイプアイコンがなく、紫の枠で攻撃力／ライフの丸もなく、MPを払って即時発動します。「〜の場合、代わりに〜」と書かれた条件達成マジックは、条件を満たすと通常の効果ではなく「代わりに」の効果だけが発動します。</li>
+          <li><b>カードの見方</b>：カード面には名前ではなく、属性色の地の上に、カード名や種族から決めた主モチーフの紋章（竜・剣・王冠・獣の足跡など）が大きく表示されます。同じモチーフのカードも、地の色の濃淡と右上のエンブレム（炎・雪・波・月・王冠など）で見分けられます。マジックは雷・炎・矢・盾などの効果モチーフの紋章です。元のイラストは、カードをタップした詳細表示で確認できます。左上の緑の丸がコストで、クリーチャーは左真ん中がタイプアイコン、左下の青い丸（剣）が攻撃力、右下の赤い丸（盾）がライフです。レアリティは右上のプレート（C／R／SR／L）と枠の色で表されます。カード面に名前はなく、名前・レアリティ・効果文はカードをタップした詳細表示で確認できます。<b>マジック</b>はタイプがないためタイプアイコンがなく、紫の枠で攻撃力／ライフの丸もなく、MPを払って即時発動します。「〜の場合、代わりに〜」と書かれた条件達成マジックは、条件を満たすと通常の効果ではなく「代わりに」の効果だけが発動します。</li>
         </ul>
         <h3>CPUと操作</h3>
         <ul>
@@ -7802,7 +7837,7 @@
   <section id="menuScreen" aria-label="メニュー">
     <div class="menu-top">
       <h1 class="menu-logo">エーテルリンク</h1>
-      <span class="game-version" id="gameVersion">v1.10.22</span>
+      <span class="game-version" id="gameVersion">v1.10.23</span>
     </div>
 
     <div class="menu-arena" aria-hidden="true"></div>
@@ -9032,7 +9067,7 @@ function cardThumbHTML(card){
   var tint = (ELEMENTS[card.el] || {}).color || "#8a6d2f";
   return '<span class="card-thumb'+(card.effect ? " is-magic" : "")+'" aria-hidden="true"'
     + ' data-thumb-id="'+esc(card.id)+'"'
-    + ' style="background:linear-gradient(160deg,'+tint+'66,#171208 78%)">'
+    + ' style="background-color:'+flatBgFor(card)+'">'
     + '<span class="thumb-cost">'+card.cost+'</span>'
     + cardRarityHTML(card)
     + cardTypesHTML(card.types, !!card.effect)
@@ -9894,13 +9929,57 @@ function artMagicCell(card, motif, category){
       earth:"crystal", light:"holy", dark:"vortex"}[el] || "holy"};
   return byCat[category] || "holy";
 }
+/* v1.10.23: flat card faces. Small / normal faces (hand, board,
+   mulligan, foe-hand reveal, editor thumbs, dex tiles) no longer
+   use the painted sprite sheets at all: each face is one flat
+   solid colour from the card's element (three shades per element,
+   picked deterministically from the name, so cards sharing an
+   element still differ) plus two reused emblem assets -- the
+   motif emblem (art-emblem, from the resolved motif cell) large
+   in the centre and the name-modifier emblem (art-mod) at the
+   upper right. No filter, no gradient, no shade layer, no
+   sparkles, no glow. The detail view ({detail:true}) keeps the
+   painted cell but renders it plain: exact cell, no filter, no
+   transform, no shade / sparkles / gloss layers. */
+var ART_MOTIF_EMBLEM = {
+  dragon:"dragon", edragon:"dragon", knight:"sword", samurai:"sword",
+  witch:"book", miko:"sun", angel:"wing", demon:"demon",
+  reaper:"skull", fairy:"flower", wolf:"paw", phoenix:"flame",
+  spider:"eye", golem:"shield", ninja:"star", pirate:"gem",
+  fox:"paw", cat:"paw", dog:"paw", boar:"paw", frog:"drop",
+  butterfly:"flower", bee:"flower", turtle:"wave", crab:"wave",
+  fish:"wave", whale:"wave", elephant:"paw", bear:"paw",
+  tiger:"claw", lion:"claw", eagle:"wing", owl:"eye", crow:"moon",
+  bat:"moon", goat:"leaf", cow:"leaf", sheep:"cloud", deer:"leaf",
+  rabbit:"flower", monkey:"paw", tanuki:"leaf", skeleton:"skull",
+  ghost:"moon", robot:"gear", ship:"wave", king:"crown",
+  queen:"crown", lightning:"bolt", flame:"flame", arrow:"arrow",
+  shieldFx:"shield", bookFx:"book", potionFx:"flask",
+  waveFx:"wave", holy:"sun", vortex:"moon", iceFx:"snow",
+  poisonFx:"flask", crystal:"gem", reviveFx:"heart",
+  meteor:"star", tornado:"wind", flowerFx:"flower"
+};
+var FLAT_BG = {
+  fire:["#a03a1c","#8f3318","#b04424"],
+  water:["#1f5da8","#1a4f8f","#2668ba"],
+  wind:["#14755c","#116550","#188569"],
+  earth:["#7d5a1e","#6e4f1a","#8c6624"],
+  light:["#8a6a10","#7c5e0e","#9a7814"],
+  dark:["#55309e","#4a2a8a","#6038b0"]
+};
+function flatBgFor(card){
+  var arr = FLAT_BG[card.el] || ["#4a4238","#423b32","#524a40"];
+  return arr[artHash(artNameKey(card.name || "")) % arr.length];
+}
 function cardArtHTML(card, options){
   var opt = typeof options === "string" ? {variant:options} : (options || {});
   var types = opt.types || card.types || card.req || [];
   var uniqueTypes = [];
   types.forEach(function(t){ if(uniqueTypes.indexOf(t) < 0) uniqueTypes.push(t); });
+  var isDetail = !!opt.detail;
   var cacheKey = (card.id || card.name || "card") + "|"
-    + (opt.skill ? "skill" : "card") + "|" + uniqueTypes.join(",");
+    + (opt.skill ? "skill" : "card") + "|" + (isDetail ? "detail" : "flat")
+    + "|" + uniqueTypes.join(",");
   if(cardArtCache[cacheKey]) return cardArtCache[cacheKey];
 
   var isMagic = !!opt.skill || !!card.effect;
@@ -9928,115 +10007,56 @@ function cardArtHTML(card, options){
   var cell = ART_CELLS[cellName] || ART_CELLS.knight;
   var sheet = cell[0] + 1, col = cell[1] % 4, row = Math.floor(cell[1] / 4);
 
-  /* deterministic per-card variation: cards sharing one painted
-     motif still read as different cards. On top of that, the
-     presentation itself is graduated by rarity (v1.3.6, with the
-     motif size / matte / aura in CSS): C is pale and flat with the
-     whole motif cell shown small, R is the standard rendering,
-     SR/L are progressively more vivid, brighter and more cropped
-     so the figure looms larger. The per-rarity zoom ranges do not
-     overlap, so the step survives the per-card variation. Evolved
-     forms present at least as SR whatever their base rarity. */
-  var artRarity = card.evolved && (rarity === "C" || rarity === "R")
-    ? "SR" : rarity;
-  var artPres = {
-    C:  {sat:.58,  bri:.94,  con:.88,  zoom:4.03, zoomVar:.09},
-    R:  {sat:.94,  bri:1,    con:1,    zoom:4.20, zoomVar:.13},
-    SR: {sat:1.18, bri:1.06, con:1.06, zoom:4.44, zoomVar:.15},
-    L:  {sat:1.34, bri:1.12, con:1.10, zoom:4.70, zoomVar:.18},
-    T:  {sat:.8,   bri:.97,  con:.95,  zoom:4.10, zoomVar:.1}
-  }[artRarity] || {sat:.94, bri:1, con:1, zoom:4.20, zoomVar:.13};
-  var variant = opt.skill ? null : artVariantMap()[nameKey];
-  var hue = variant ? variant.hue : (mod.tint
-    ? [-28,-14,0,14,28][Math.floor(rv[5] * 5) % 5]
-    : Math.round((((artHash(nameKey) * 0.6180339887) % 1) * 120 - 60) / 6) * 6);
-  var sat = ((0.92 + rv[6] * 0.34) * artPres.sat).toFixed(2);
-  var bri = ((0.90 + rv[7] * 0.20) * artPres.bri).toFixed(2);
-  var flip = variant ? variant.flip : rv[37] < .5;
-  var zoom = artPres.zoom + rv[38] * artPres.zoomVar;
-  if(card.evolved && rarity === "L") zoom += 0.06;
-  var panX = (rv[39] - .5) * 0.08, panY = (rv[15] - .5) * 0.08;
-  var figScale = artFigScale(nameKey);
-  function pos(c, pan){
-    var p = (c * zoom / 4 + zoom / 8 - .5 + pan) / (zoom - 1);
-    return (Math.max(0, Math.min(1, p)) * 100).toFixed(2);
-  }
-  var imgStyle = "background-position:" + pos(col, panX) + "% " + pos(row, panY) + "%;"
-    + "background-size:" + (zoom * 100).toFixed(1) + "% " + (zoom * 100).toFixed(1) + "%;"
-    + "filter:hue-rotate(" + hue + "deg) saturate(" + sat + ") brightness(" + bri + ")"
-    + " contrast(" + artPres.con + ");"
-    + (flip || figScale !== 1
-      ? "transform:" + (flip ? "scaleX(-1) " : "")
-        + (figScale !== 1 ? "scale(" + figScale + ")" : "") + ";"
-      : "");
-
-  var elTint = mod.tint || {fire:"255,122,60", water:"70,160,255",
-    wind:"80,220,170", earth:"230,180,90", light:"255,224,140",
-    dark:"170,110,255"}[card.el] || "240,215,154";
-  var modEmblem = "";
-  if(mod.emblem && ART_EMBLEM_PATHS[mod.emblem]){
-    var modW = resolved.motif === "princess" && mod.emblem === "crown"
-      ? 22 : (resolved.motif === "queen" || resolved.motif === "king")
-        && mod.emblem === "crown" ? 36 : 31;
-    var personColor = nameParts.length > 1
-      ? ART_PERSON_COLORS[nameParts.slice(1).join("・")] : null;
-    modEmblem = '<svg class="art-mod" viewBox="0 0 24 24" aria-hidden="true"'
-      + ' focusable="false" style="width:' + modW + '%;color:'
-      + (personColor || mod.color || "rgb(" + elTint + ")") + '">'
-      + ART_EMBLEM_PATHS[mod.emblem] + '</svg>';
-  }
-  var suits = uniqueTypes.filter(function(t){
-    return ART_SUIT_TYPES.indexOf(t) >= 0;
-  });
-  var emblem = suits.length
-    ? '<svg class="art-emblem" viewBox="-30 -30 60 60" aria-hidden="true" focusable="false">'
-      + artSuitEmblem(suits[0], "rgb(" + elTint + ")", .15) + '</svg>' : "";
-  /* particles: none for C, a couple of faint motes for R, then
-     more, larger and more colourful for SR and L */
-  var sparkles = "";
-  var spCount = artRarity === "L" ? 13 : artRarity === "SR" ? 7
-    : artRarity === "R" ? 2 : artRarity === "T" ? 2 : 0;
-  if(card.evolved) spCount = Math.max(spCount, 9);
-  if(spCount){
-    var spColors = artRarity === "L"
-      ? ["#ffe9a8", "#ffb8d9", "#a8e2ff", "#d3b8ff"]
-      : artRarity === "SR" ? ["#ffe9a8", "#c9a8ff"]
-      : artRarity === "T" ? ["#a8e8da"] : ["#cfe2ff"];
-    var spScale = artRarity === "L" ? 1.3
-      : artRarity === "SR" ? 1.05 : .8;
-    var spPaths = spColors.map(function(){ return ""; });
-    for(var s2 = 0; s2 < spCount; s2++){
-      var px = 8 + ((rv[(s2 * 3 + 16) % 40] * 104 + s2 * 29) % 104);
-      var py = 10 + ((rv[(s2 * 5 + 18) % 40] * 128 + s2 * 37) % 128);
-      var pr = (1.7 + (s2 % 3) * .9) * spScale;
-      spPaths[s2 % spColors.length] +=
-        "M" + px.toFixed(1) + " " + (py - pr * 1.9).toFixed(1)
-        + "L" + (px + pr).toFixed(1) + " " + py.toFixed(1)
-        + "L" + px.toFixed(1) + " " + (py + pr * 1.9).toFixed(1)
-        + "L" + (px - pr).toFixed(1) + " " + py.toFixed(1) + "Z";
-    }
-    sparkles = '<svg class="art-sparkles" viewBox="0 0 120 160"'
-      + ' preserveAspectRatio="xMidYMid slice" aria-hidden="true"'
-      + ' focusable="false">'
-      + spPaths.map(function(d, ci){
-          return d ? '<path d="' + d + '" fill="' + spColors[ci]
-            + '" opacity=".85"/>' : "";
-        }).join("")
-      + '</svg>';
-  }
   var cls = "card-art sheet-" + sheet + " rar-" + rarity
     + (isMagic ? " is-magic-art" : "")
     + (card.evolved ? " is-evolved" : "")
     + (card.isToken || rarity === "T" ? " is-token" : "");
-  var html = '<span class="' + cls + '" aria-hidden="true"'
-    + ' style="--art-tint:' + elTint + '">'
-    + '<span class="art-img" style="' + imgStyle + '"></span>'
-    + '<span class="art-shade"></span>' + emblem + modEmblem
-    + sparkles + '</span>';
+  var html;
+  if(isDetail){
+    /* plain painted cell: exact 4x4 position, 400% size, nothing else */
+    var imgStyle = "background-position:" + (col * 100 / 3).toFixed(2)
+      + "% " + (row * 100 / 3).toFixed(2)
+      + "%;background-size:400% 400%;";
+    html = '<span class="' + cls + ' is-detail" aria-hidden="true">'
+      + '<span class="art-img" style="' + imgStyle + '"></span></span>';
+  } else {
+    var elTint = mod.tint || {fire:"255,122,60", water:"70,160,255",
+      wind:"80,220,170", earth:"230,180,90", light:"255,224,140",
+      dark:"170,110,255"}[card.el] || "240,215,154";
+    var modEmblem = "";
+    if(mod.emblem && ART_EMBLEM_PATHS[mod.emblem]){
+      var modW = resolved.motif === "princess" && mod.emblem === "crown"
+        ? 22 : (resolved.motif === "queen" || resolved.motif === "king")
+          && mod.emblem === "crown" ? 36 : 31;
+      var personColor = nameParts.length > 1
+        ? ART_PERSON_COLORS[nameParts.slice(1).join("・")] : null;
+      modEmblem = '<svg class="art-mod" viewBox="0 0 24 24" aria-hidden="true"'
+        + ' focusable="false" style="width:' + modW + '%;color:'
+        + (personColor || mod.color || "rgb(" + elTint + ")") + '">'
+        + ART_EMBLEM_PATHS[mod.emblem] + '</svg>';
+    }
+    var emblem = "";
+    var motifKey = ART_MOTIF_EMBLEM[cellName];
+    if(motifKey && ART_EMBLEM_PATHS[motifKey]){
+      emblem = '<svg class="art-emblem art-motif" viewBox="0 0 24 24"'
+        + ' aria-hidden="true" focusable="false" style="color:#fff8e6">'
+        + ART_EMBLEM_PATHS[motifKey] + '</svg>';
+    } else {
+      var suits = uniqueTypes.filter(function(t){
+        return ART_SUIT_TYPES.indexOf(t) >= 0;
+      });
+      if(suits.length)
+        emblem = '<svg class="art-emblem" viewBox="-30 -30 60 60"'
+          + ' aria-hidden="true" focusable="false">'
+          + artSuitEmblem(suits[0], "#fff8e6", .92) + '</svg>';
+    }
+    html = '<span class="' + cls + ' flat-art" aria-hidden="true"'
+      + ' style="background-color:' + flatBgFor(card) + '">'
+      + emblem + modEmblem + '</span>';
+  }
   cardArtCache[cacheKey] = html;
   return html;
-}
-/* attack = sword, life = shield; numbers only, no text labels */
+}/* attack = sword, life = shield; numbers only, no text labels */
 var SWORD_SVG = '<svg class="stat-icon sword" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
   + '<path fill="currentColor" d="M21 3 12.6 17.6 6.4 11.4Z"/>'
   + '<path d="M17.2 6.8 11 13" stroke="rgba(0,0,0,.18)" stroke-width="1.6" stroke-linecap="round" fill="none"/>'
@@ -17582,7 +17602,7 @@ function positionGhost(x, y){
   /* touch drags ride liftY px above the fingertip so the card
      stays visible; the grabbed point is otherwise kept exact */
   d.ghost.style.transform =
-    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY - (d.liftY || 0)) + "px) scale(1.08) rotate(-2deg)";
+    "translate(" + (x - d.grabDX) + "px," + (y - d.grabDY - (d.liftY || 0)) + "px)";
 }
 function centerDropRect(){
   var bar = document.querySelector(".center-bar");
@@ -17655,23 +17675,25 @@ function startDrag(x, y){
 
   var src = sourceElementFor(info);
   if(!src){ hintOverride = null; render(); return; }
-  var rect = src.getBoundingClientRect();
   var w = src.offsetWidth, h = src.offsetHeight;
-  var ghost = src.cloneNode(true);
-  ghost.removeAttribute("data-act");
-  ghost.classList.add("drag-ghost");
-  ghost.style.position = "fixed"; /* v1.9.4: same inline footing as the editor ghost */
-  ghost.style.display = "block";
-  ghost.style.left = "0";
-  ghost.style.top = "0";
-  ghost.style.transition = "none"; /* v1.9.2: the clone inherits .hand-card's transform transition; kill it inline so nothing eases the follow (v1.9.5: drops are instant too, no fly-back) */
-  ghost.classList.remove("targetable");
-  var fxInGhost = ghost.querySelectorAll(".fx");
-  for(var fi=0; fi<fxInGhost.length; fi++) fxInGhost[fi].parentNode.removeChild(fxInGhost[fi]);
+  /* v1.10.23: the battle ghost is the same lightweight placeholder
+     as the editor's (v1.10.22): a flat frame with the cost and the
+     card name. The old cloneNode copy of the full card face (sprite,
+     gradients, glows) is gone, so a drag repaints one flat box. */
+  var dragCard = info.kind === "hand" ? info.card
+    : (G.player.board[info.slot] ? G.player.board[info.slot].card : null);
+  var ghost = document.createElement("div");
+  ghost.className = "de-drag-ghost";
+  var ghostCost = document.createElement("span");
+  ghostCost.className = "de-ghost-cost";
+  ghostCost.textContent = dragCard ? "MP " + dragCard.cost : "";
+  var ghostName = document.createElement("span");
+  ghostName.className = "de-ghost-name";
+  ghostName.textContent = dragCard ? dragCard.name : "";
+  ghost.appendChild(ghostCost);
+  ghost.appendChild(ghostName);
   ghost.style.width = w + "px";
   ghost.style.height = h + "px";
-  ghost.style.zIndex = "60";
-  ghost.style.transformOrigin = p.grabDX + "px " + p.grabDY + "px";
   document.body.appendChild(ghost);
   src.classList.add("drag-source");
 
@@ -19327,7 +19349,7 @@ function renderEditorCardDetail(){
     + '</div>'
     + '<div class="dex-detail-main">'
     +   '<div class="dex-detail-art">'
-    +     cardArtHTML(c) + dexArtOverlaysHTML(c)
+    +     cardArtHTML(c, {detail:true}) + dexArtOverlaysHTML(c)
     +   '</div>'
     +   '<div class="dex-detail-info">'
     +     '<h3>' + esc(c.name) + '</h3>'
@@ -20863,7 +20885,7 @@ function dexTileHTML(entry, index){
     + ' data-key="' + esc(entry.key) + '" data-index="' + index + '"'
     + ' aria-label="' + esc(label) + '">'
     + '<span class="dex-art" data-dex-art="' + esc(entry.key) + '"'
-    +   ' style="background:linear-gradient(160deg,' + tint + '66,#171208 78%)">'
+    +   ' style="background-color:' + flatBgFor(c) + '">'
     +   dexArtOverlaysHTML(c)
     + '</span>'
     + '<span class="dex-meta">'
@@ -20995,7 +21017,7 @@ function renderDexDetail(){
     + '</div>'
     + '<div class="dex-detail-main">'
     +   '<div class="dex-detail-art scope-' + entry.scope + '">'
-    +     cardArtHTML(c) + dexArtOverlaysHTML(c)
+    +     cardArtHTML(c, {detail:true}) + dexArtOverlaysHTML(c)
     +   '</div>'
     +   '<div class="dex-detail-info">'
     +     '<h3>' + esc(c.name) + '</h3>'
@@ -21286,7 +21308,7 @@ if(window.visualViewport) window.visualViewport.addEventListener("resize", onVie
    until the snapshot resync completes. */
 var ONLINE_PEER_PREFIX = "ether-link-room-";
 var ONLINE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var GAME_VERSION = "1.10.22"; /* bump on every release; shown on the menu
+var GAME_VERSION = "1.10.23"; /* bump on every release; shown on the menu
    screen and in the online menu so an update is visible at a glance */
 var ONLINE_PROTOCOL_V = 2;
 var ONLINE_STORAGE_KEY = "ether-link-online-session-v2";
